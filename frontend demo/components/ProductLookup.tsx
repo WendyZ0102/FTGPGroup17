@@ -67,7 +67,7 @@ export default function ProductLookup() {
             placeholder="Product ID or Hex Hash"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="glass-input pl-12"
+            className="glass-input !pl-12"
             required
           />
         </div>
