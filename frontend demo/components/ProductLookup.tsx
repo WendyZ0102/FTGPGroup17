@@ -72,7 +72,7 @@ export default function ProductLookup() {
           />
         </div>
         <button type="submit" disabled={isLoading} className="glass-button flex items-center justify-center gap-2 min-w-[140px]">
-          {isLoading ? <Loader2 className="animate-spin" size={20} /> : "Query State"}
+          {isLoading ? <Loader2 className="animate-spin" size={20} /> : "Lookup"}
         </button>
       </form>
 
