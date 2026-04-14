@@ -69,6 +69,7 @@ export default function ProductLookup() {
             onChange={(e) => setSearchInput(e.target.value)}
             className="glass-input !pl-12"
             required
+            autoFocus
           />
         </div>
         <button type="submit" disabled={isLoading} className="glass-button flex items-center justify-center gap-2 min-w-[140px]">
