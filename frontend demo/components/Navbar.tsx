@@ -13,7 +13,7 @@ export default function Navbar() {
         <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
           <Wallet className="text-white" size={20} />
         </div>
-        <span className="font-bold text-xl tracking-tight">PassportRegistry</span>
+        <span className="font-bold text-xl tracking-tight">DigitalPassportRegistry</span>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4 items-center w-full sm:w-auto mt-2 sm:mt-0">
