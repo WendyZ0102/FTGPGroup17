@@ -1,0 +1,59 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __filenameV4 = fileURLToPath(import.meta.url);
+const __dirnameV4 = path.dirname(__filenameV4);
+const projectRootDirV4 = path.resolve(__dirnameV4, "..");
+
+function parseBooleanEnvV4(rawValue, fallbackValue) {
+  if (rawValue == null || rawValue === "") return fallbackValue;
+  return ["1", "true", "yes", "on"].includes(String(rawValue).toLowerCase());
+}
+
+function parseNumberEnvV4(rawValue, fallbackValue) {
+  const parsed = Number(rawValue);
+  return Number.isFinite(parsed) ? parsed : fallbackValue;
+}
+
+function resolveProjectPathV4(inputPath, fallbackRelativePath) {
+  const candidatePath = inputPath && inputPath.trim().length > 0 ? inputPath : fallbackRelativePath;
+  return path.isAbsolute(candidatePath)
+    ? candidatePath
+    : path.resolve(projectRootDirV4, candidatePath);
+}
+
+export function createConfigV4() {
+  const port = parseNumberEnvV4(process.env.PORT, 8788);
+  const publicBaseUrl = (process.env.PUBLIC_BASE_URL || `http://localhost:${port}`).replace(/\/$/, "");
+  const databaseFilePath = resolveProjectPathV4(process.env.DATABASE_FILE_PATH, "./data/offchain.sqlite");
+  const storageRootDir = resolveProjectPathV4(process.env.STORAGE_ROOT_DIR, "./data/storage");
+  const keyRootDir = resolveProjectPathV4("./data/keys", "./data/keys");
+  const allowedOrigins = (process.env.ALLOWED_ORIGIN || "http://localhost:3000,http://localhost:3001")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  const config = {
+    port,
+    publicBaseUrl,
+    databaseFilePath,
+    storageRootDir,
+    keyRootDir,
+    allowedOrigins,
+    indexerEnabled: parseBooleanEnvV4(process.env.INDEXER_ENABLED, false),
+    indexerRpcUrl: (process.env.INDEXER_RPC_URL || "").trim(),
+    indexerContractAddress: (process.env.INDEXER_CONTRACT_ADDRESS || "").trim(),
+    indexerStartBlock: process.env.INDEXER_START_BLOCK ? parseNumberEnvV4(process.env.INDEXER_START_BLOCK, 0) : null,
+    indexerPollIntervalMs: parseNumberEnvV4(process.env.INDEXER_POLL_INTERVAL_MS, 15000),
+    indexerBlockBatchSize: parseNumberEnvV4(process.env.INDEXER_BLOCK_BATCH_SIZE, 500)
+  };
+
+  fs.mkdirSync(path.dirname(config.databaseFilePath), { recursive: true });
+  fs.mkdirSync(config.storageRootDir, { recursive: true });
+  fs.mkdirSync(config.keyRootDir, { recursive: true });
+
+  return config;
+}
+
+export { projectRootDirV4 };

@@ -1,173 +1,172 @@
-# Digital Product Passport (DPP) - V1
+# DPP Group 17
 
-This V1 milestone delivers a minimum viable on-chain Product Passport Registry that works with Remix, Sepolia, MetaMask, and ethers.js.
+## 1. Project Overview
 
-> The contract stores only compact registry metadata (indexes, pointers, hashes, status).
-> Large files should stay off-chain (IPFS or object storage).
-> Product timelines are primarily built from events by indexers and backend services.
+This repository contains a Digital Product Passport (DPP) system split into three layers:
 
----
+- `contracts/` for on-chain business logic
+- `services/` for off-chain storage, indexing, signing, and aggregation APIs
+- `frontend/` for user interaction and visual workflows
 
-## Contract Overview: `ProductPassportRegistry` / `ProductPassportRegistryV1`
+The goal of this structure is to keep contract logic, backend logic, and UI logic separated so each layer can evolve independently.
 
-### Core Responsibilities
+## 2. Repository Structure
 
-1. **Who can register**
-- Only addresses granted `MANUFACTURER_ROLE` by admin can register products.
+```text
+DPP_Group17/
+├─ contracts/
+│  ├─ ProductPassportCoreRegistry.sol
+│  ├─ ProductPassportRegistry.sol
+│  ├─ core/
+│  │  ├─ ProductPassportErrors.sol
+│  │  ├─ ProductPassportEvents.sol
+│  │  ├─ ProductPassportStorage.sol
+│  │  └─ ProductPassportTypes.sol
+│  └─ finance/
+│     ├─ ProductPassportFinanceErrors.sol
+│     ├─ ProductPassportFinanceEvents.sol
+│     └─ ProductPassportFinanceTypes.sol
+├─ frontend/
+│  ├─ app/
+│  │  ├─ globals.css
+│  │  ├─ layout.tsx
+│  │  └─ page.tsx
+│  ├─ components/
+│  │  ├─ ActionPanel.tsx
+│  │  ├─ AdminRoleManager.tsx
+│  │  ├─ Navbar.tsx
+│  │  ├─ ProductLookup.tsx
+│  │  └─ RegistrationForm.tsx
+│  ├─ lib/
+│  │  ├─ Web3Context.tsx
+│  │  ├─ contractABI.ts
+│  │  ├─ contractFinanceABI.ts
+│  │  ├─ contractService.ts
+│  │  ├─ financialContractService.ts
+│  │  ├─ hashCore.ts
+│  │  ├─ offchainService.ts
+│  │  ├─ roleMatrix.ts
+│  │  ├─ runtimeConfig.ts
+│  │  └─ walletService.ts
+│  ├─ types/
+│  │  └─ ethereumGlobal.d.ts
+│  ├─ next.config.ts
+│  ├─ package.json
+│  ├─ postcss.config.mjs
+│  └─ tsconfig.json
+├─ services/
+│  ├─ data/
+│  │  ├─ keys/
+│  │  │  ├─ evidencePrivateKey.pem
+│  │  │  └─ evidencePublicKey.pem
+│  │  ├─ storage/
+│  │  │  ├─ evidence/
+│  │  │  └─ metadata/
+│  │  └─ offchain.sqlite
+│  ├─ scripts/
+│  │  └─ dev.sh
+│  ├─ src/
+│  │  ├─ app.mjs
+│  │  ├─ config.mjs
+│  │  ├─ server.mjs
+│  │  ├─ core/
+│  │  │  └─ hashCore.mjs
+│  │  ├─ database/
+│  │  │  └─ database.mjs
+│  │  ├─ indexer/
+│  │  │  └─ contractIndexer.mjs
+│  │  ├─ routes/
+│  │  │  ├─ adminRoutes.mjs
+│  │  │  ├─ evidenceRoutes.mjs
+│  │  │  ├─ healthRoutes.mjs
+│  │  │  ├─ prepareRoutes.mjs
+│  │  │  └─ timelineRoutes.mjs
+│  │  ├─ signing/
+│  │  │  └─ evidenceSigner.mjs
+│  │  └─ storage/
+│  │     └─ localObjectStorage.mjs
+│  ├─ tests/
+│  │  ├─ evidenceSigner.test.mjs
+│  │  └─ hashCore.test.mjs
+│  ├─ .env.example
+│  └─ package.json
+├─ scripts/
+│  ├─ runChecks.sh
+│  ├─ runFrontend.sh
+│  └─ runServices.sh
+├─ docs/
+│  ├─ project-structure.md
+│  └─ development-guide.md
+├─ .github/workflows/ci.yml
+├─ LICENSE
+└─ remix.config.json
+```
 
-2. **Who can update**
-- `updateProductMetadata` and `updateProductStatus` allow only the product's original manufacturer path or admin.
-- Manufacturer-path writes require the caller to still hold `MANUFACTURER_ROLE` (revocation takes effect immediately).
-- `addTraceRecord` allows product manufacturer path, auditor, or admin.
-- `verifyProduct` is restricted to `AUDITOR_ROLE`.
+## 3. Folder Responsibilities
 
-3. **How status is constrained**
-- Product status is represented by `uint8` with enum-bound validation in-contract.
+### 3.1 `contracts/` - On-chain layer
 
-4. **Which commitments are tamper-evident**
-- `metadataHash`: main passport document hash.
-- `recordHash`: per trace record content hash.
-- `verificationHash`: verification evidence hash.
-- `lastTraceHash`: head commitment of the trace hash chain.
+- `ProductPassportCoreRegistry.sol`: core product passport workflow, including registration, status management, verification, and permission checks
+- `ProductPassportRegistry.sol`: main contract that extends the core layer with payment escrow and investment financing
+- `core/ProductPassportTypes.sol`: product status enums and product data structures
+- `core/ProductPassportErrors.sol`: core business custom errors
+- `core/ProductPassportEvents.sol`: core business events
+- `core/ProductPassportStorage.sol`: permission rules, state machine, and shared internal logic
+- `finance/ProductPassportFinanceTypes.sol`: investment term and investor position structures
+- `finance/ProductPassportFinanceErrors.sol`: payment and investment module errors
+- `finance/ProductPassportFinanceEvents.sol`: payment and investment module events
 
-5. **Verification consistency**
-- Any mutation of product business data (`metadata/status/trace`) invalidates previous verification fields automatically, forcing re-verification.
+### 3.2 `frontend/` - UI and interaction layer
 
-6. **Basic input hygiene**
-- Write APIs reject empty/zero-critical inputs (e.g. zero `productId` on register, empty URI, zero hash).
+- `app/`: Next.js entry pages and global styles
+- `components/`: feature-oriented UI components for lookup, registration, management, and administration
+- `lib/`: wallet integration, contract calls, off-chain API calls, role matrix, and hashing utilities
+- `types/ethereumGlobal.d.ts`: browser wallet injection type definitions
+- `package.json`: frontend dependencies and scripts
 
----
+### 3.3 `services/` - Off-chain service layer
 
-## Roles and Permissions
+- `src/`: core backend code
+- `src/routes/`: HTTP API routes
+- `src/database/`: SQLite persistence layer
+- `src/indexer/`: on-chain event indexer
+- `src/storage/`: local object storage
+- `src/signing/`: evidence signing and verification
+- `tests/`: backend unit tests
+- `data/`: local database, sample objects, and signing keys
+- `scripts/dev.sh`: backend development startup script
 
-- **`DEFAULT_ADMIN_ROLE` (Admin)**
-- `grantManufacturer` / `revokeManufacturer`
-- `grantAuditor` / `revokeAuditor`
-- `pause` / `unpause`
+### 3.4 `scripts/` - Project-level helpers
 
-- **`MANUFACTURER_ROLE` (Manufacturer/Registrar)**
-- `registerProduct`
-- `updateProductMetadata` (own registered products)
-- `updateProductStatus` (own registered products)
-- `addTraceRecord` (own registered products)
+- `runServices.sh`: start the off-chain services
+- `runFrontend.sh`: start the frontend and configure the default off-chain endpoint
+- `runChecks.sh`: run backend tests and frontend type checking
 
-- **`AUDITOR_ROLE` (Auditor)**
-- `verifyProduct`
-- `addTraceRecord` (audit/compliance trail entries)
+### 3.5 `docs/` - Project documentation
 
-Notes:
-- `AccessControl` emits `RoleGranted` / `RoleRevoked`.
-- `Pausable` emits `Paused` / `Unpaused`.
+- `project-structure.md`: detailed explanation of the directory layout and module responsibilities
+- `development-guide.md`: local development, startup, and integration guide
 
----
+## 4. Quick Start
 
-## Product Data Model (Minimal On-Chain Metadata)
+### 4.1 Start the backend services
 
-`Product` includes:
-- `exists`, `manufacturer`
-- `metadataURI`, `metadataHash`
-- `status`, `createdAt`, `updatedAt`
-- `traceCount`, `lastTraceHash` (minimal trace-chain commitment)
-- `verified`, `auditor`, `verifiedAt`, `verificationNote`, `verificationHash`
+```bash
+cd /.../DPP_Group17
+./scripts/runServices.sh
+```
 
----
+### 4.2 Start the frontend
 
-## Public Functions (V1)
+```bash
+cd /.../DPP_Group17
+./scripts/runFrontend.sh
+```
 
-### Role Management
+### 4.3 Run checks
 
-- `grantManufacturer(address account)`
-- `revokeManufacturer(address account)`
-- `grantAuditor(address account)`
-- `revokeAuditor(address account)`
+```bash
+cd /.../DPP_Group17
+./scripts/runChecks.sh
+```
 
-### Product Writes
-
-- `registerProduct(bytes32 productId, string metadataURI, bytes32 metadataHash)`
-- `updateProductMetadata(bytes32 productId, string metadataURI, bytes32 metadataHash)`
-- `addTraceRecord(bytes32 productId, string recordURI, bytes32 recordHash)`
-- `updateProductStatus(bytes32 productId, uint8 newStatus)`
-- `verifyProduct(bytes32 productId, bool passed, string note, bytes32 evidenceHash)`
-
-### Reads
-
-- `getProduct(bytes32 productId) returns (Product)`
-- `exists(bytes32 productId) returns (bool)`
-
-### Pause Control
-
-- `pause()`
-- `unpause()`
-
----
-
-## Events (Indexer / Frontend / Audit)
-
-- `ProductRegistered`
-- `ProductMetadataUpdated`
-- `TraceRecordAdded`
-- `ProductStatusUpdated`
-- `ProductVerified`
-
-Recommended approach:
-- Build timeline views from events in an off-chain indexer.
-- Keep contract state compact with `traceCount` + `lastTraceHash` as the integrity checkpoint.
-
----
-
-## Remix + Sepolia Quick Deployment
-
-1. Open Remix and create `contracts/ProductPassportRegistry.sol` (or `ProductPassportRegistryV1.sol`) with contract code.
-2. Solidity compiler:
-- Version `0.8.24` (or compatible `0.8.x`).
-3. Deploy & Run:
-- Environment: **Injected Provider / Browser Extension** (MetaMask).
-- Switch MetaMask network to Sepolia.
-4. Deploy and confirm transaction.
-
-### Suggested Post-Deployment Checks
-
-1. Admin account:
-- `grantManufacturer(<address>)`
-- `grantAuditor(<address>)`
-
-2. Manufacturer account:
-- `registerProduct(productId, metadataURI, metadataHash)`
-- `addTraceRecord(productId, recordURI, recordHash)`
-- `updateProductStatus(productId, status)`
-
-3. Auditor account:
-- `verifyProduct(productId, true/false, note, evidenceHash)`
-
----
-
-## Integration Notes (Frontend / Wallet / Backend)
-
-### Wallet Layer (MetaMask)
-
-- Connect wallet accounts.
-- Handle `accountsChanged` / `chainChanged`.
-- Sign transactions for write methods.
-
-### Frontend Layer (ethers.js)
-
-- Use `Provider` for reads.
-- Use `Signer` for writes.
-- Instantiate `Contract` with ABI + address.
-- Subscribe to events (e.g. `ProductRegistered`, `TraceRecordAdded`) to render timeline views.
-
-### Off-Chain Service Layer (Recommended Early)
-
-- Store large documents (JSON/PDF/images) and generate URI/CID.
-- Compute and return `bytes32` hashes (`metadataHash`, `recordHash`, `evidenceHash`).
-- Listen to contract events and build product-centric indexes.
-- Support search by SKU, batch number, serial number, brand, etc.
-
----
-
-## Future Extensions (V2+ with Interface Compatibility in Mind)
-
-- Additional roles: logistics, repair, recycling, regulator, etc.
-- Public/restricted data layering with encryption + access control.
-- Account abstraction / meta-transactions via relayers.
-- Upgradeable architecture (UUPS / Transparent proxy) when governance and ops are ready.
