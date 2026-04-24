@@ -98,7 +98,7 @@ function PermissionHintV5({ label, description }: { label: string; description: 
 }
 
 export default function FinancePanel() {
-  const { provider, signer, address, contractAddress, isSepolia, currentRoleProfile } = useWeb3V4();
+  const { provider, signer, address, investmentContractAddress, isSepolia, currentRoleProfile } = useWeb3V4();
   const permissions = buildPermissionMatrixV4(currentRoleProfile);
 
   const [productId, setProductId] = useState("EV-BATTERY-PACK-001");
@@ -124,8 +124,8 @@ export default function FinancePanel() {
     if (!productId.trim()) {
       throw new Error("Please enter the product ID first.");
     }
-    if (!signer || !address || !contractAddress) {
-      throw new Error("Please connect your wallet and enter the current Registry contract address first.");
+    if (!signer || !address || !investmentContractAddress) {
+      throw new Error("Please connect your wallet and enter the Investment module contract address first.");
     }
     if (!isSepolia) {
       throw new Error("Please switch to Sepolia before submitting finance transactions.");
@@ -133,8 +133,8 @@ export default function FinancePanel() {
   };
 
   const loadFinanceState = async () => {
-    if (!provider || !contractAddress || !productId.trim()) {
-      setFeedback("Please connect wallet, set contract address, and enter a Product ID before loading finance state.");
+    if (!provider || !investmentContractAddress || !productId.trim()) {
+      setFeedback("Please connect wallet, set the Investment module contract address, and enter a Product ID before loading finance state.");
       return;
     }
 
@@ -142,9 +142,9 @@ export default function FinancePanel() {
       setLoading(true);
       setFeedback("Loading finance state from the contract...");
       const [nextTerms, nextPosition, nextAvailableCapital] = await Promise.all([
-        getInvestmentTermsV5(provider, contractAddress, productId),
-        address ? getInvestorPositionV5(provider, contractAddress, productId, address) : Promise.resolve(EMPTY_POSITION_V5),
-        getAvailableInvestmentCapitalV5(provider, contractAddress, productId).catch(() => BigInt(0))
+        getInvestmentTermsV5(provider, investmentContractAddress, productId),
+        address ? getInvestorPositionV5(provider, investmentContractAddress, productId, address) : Promise.resolve(EMPTY_POSITION_V5),
+        getAvailableInvestmentCapitalV5(provider, investmentContractAddress, productId).catch(() => BigInt(0))
       ]);
 
       setTerms(nextTerms);
@@ -152,12 +152,12 @@ export default function FinancePanel() {
       setAvailableCapitalWei(nextAvailableCapital);
 
       if (investEth.trim()) {
-        const quote = await quoteInvestmentUnitsV5(provider, contractAddress, productId, parseEther(investEth));
+        const quote = await quoteInvestmentUnitsV5(provider, investmentContractAddress, productId, parseEther(investEth));
         setQuotedUnits(quote);
       }
 
       if (redeemUnits.trim()) {
-        const preview = await previewInvestmentRedemptionV5(provider, contractAddress, productId, BigInt(redeemUnits));
+        const preview = await previewInvestmentRedemptionV5(provider, investmentContractAddress, productId, BigInt(redeemUnits));
         setPreviewRedeemWei(preview);
       } else {
         setPreviewRedeemWei(null);
@@ -194,7 +194,7 @@ export default function FinancePanel() {
 
     void executeFinanceTx(
       () =>
-        configureInvestmentTermsV5(signer!, contractAddress, {
+        configureInvestmentTermsV5(signer!, investmentContractAddress, {
           productId,
           basePriceWei: parseEthInputV5(basePriceEth, "Base price"),
           slopeWei: parseEthInputV5(slopeEth, "Slope"),
@@ -207,7 +207,7 @@ export default function FinancePanel() {
   const handleInvest = () => {
     void executeFinanceTx(
       () =>
-        investInProductV5(signer!, contractAddress, {
+        investInProductV5(signer!, investmentContractAddress, {
           productId,
           valueWei: parseEthInputV5(investEth, "Investment amount")
         }),
@@ -223,7 +223,7 @@ export default function FinancePanel() {
 
     void executeFinanceTx(
       () =>
-        withdrawInvestmentCapitalV5(signer!, contractAddress, {
+        withdrawInvestmentCapitalV5(signer!, investmentContractAddress, {
           productId,
           amountWei: parseEthInputV5(withdrawEth, "Withdraw amount")
         }),
@@ -234,7 +234,7 @@ export default function FinancePanel() {
   const handleDepositReturn = () => {
     void executeFinanceTx(
       () =>
-        depositInvestmentReturnV5(signer!, contractAddress, {
+        depositInvestmentReturnV5(signer!, investmentContractAddress, {
           productId,
           valueWei: parseEthInputV5(returnEth, "Return pool amount")
         }),
@@ -249,7 +249,7 @@ export default function FinancePanel() {
     }
 
     void executeFinanceTx(
-      () => openInvestmentRedemptionV5(signer!, contractAddress, { productId }),
+      () => openInvestmentRedemptionV5(signer!, investmentContractAddress, { productId }),
       "Investment redemption opened."
     );
   };
@@ -257,7 +257,7 @@ export default function FinancePanel() {
   const handleRedeem = () => {
     void executeFinanceTx(
       () =>
-        redeemInvestmentUnitsV5(signer!, contractAddress, {
+        redeemInvestmentUnitsV5(signer!, investmentContractAddress, {
           productId,
           units: parseUnitsInputV5(redeemUnits)
         }),

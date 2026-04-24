@@ -6,6 +6,11 @@ import { PRODUCT_PASSPORT_ABI_V4 } from "./contractABI";
 import { getRoleProfileV4, RoleProfileV4 } from "./contractService";
 import { EMPTY_ROLE_PROFILE_V4 } from "./roleMatrix";
 import {
+  getDefaultCoreContractAddressV4,
+  getDefaultEscrowContractAddressV4,
+  getDefaultInvestmentContractAddressV4
+} from "./runtimeConfig";
+import {
   WalletProviderOptionV4,
   attachWalletListenersV4,
   createBrowserProviderV4,
@@ -23,7 +28,9 @@ import {
  * - The page layer only needs to consume the context instead of repeating wallet discovery and role lookup logic.
  */
 
-const STORAGE_KEY_CONTRACT_ADDRESS_V4 = "dpp_v4_contract_address";
+const STORAGE_KEY_CORE_CONTRACT_ADDRESS_V4 = "dpp_v4_core_contract_address";
+const STORAGE_KEY_ESCROW_CONTRACT_ADDRESS_V4 = "dpp_v4_escrow_contract_address";
+const STORAGE_KEY_INVESTMENT_CONTRACT_ADDRESS_V4 = "dpp_v4_investment_contract_address";
 const STORAGE_KEY_SELECTED_WALLET_ID_V4 = "dpp_v4_selected_wallet_id";
 
 interface Web3StateV4 {
@@ -35,12 +42,18 @@ interface Web3StateV4 {
   address: string | null;
   chainIdHex: string | null;
   contractAddress: string;
+  coreContractAddress: string;
+  escrowContractAddress: string;
+  investmentContractAddress: string;
   contract: Contract | null;
   isSepolia: boolean;
   currentRoleProfile: RoleProfileV4;
   refreshWalletOptions: () => Promise<void>;
   setSelectedWalletId: (walletId: string) => void;
   setContractAddress: (address: string) => void;
+  setCoreContractAddress: (address: string) => void;
+  setEscrowContractAddress: (address: string) => void;
+  setInvestmentContractAddress: (address: string) => void;
   connectWallet: () => Promise<void>;
   ensureSepolia: () => Promise<void>;
   disconnectWallet: () => void;
@@ -55,7 +68,9 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
   const [signer, setSigner] = useState<JsonRpcSigner | null>(null);
   const [address, setAddress] = useState<string | null>(null);
   const [chainIdHex, setChainIdHex] = useState<string | null>(null);
-  const [contractAddress, setContractAddressState] = useState<string>("");
+  const [coreContractAddress, setCoreContractAddressState] = useState<string>("");
+  const [escrowContractAddress, setEscrowContractAddressState] = useState<string>("");
+  const [investmentContractAddress, setInvestmentContractAddressState] = useState<string>("");
   const [currentRoleProfile, setCurrentRoleProfile] = useState<RoleProfileV4>(EMPTY_ROLE_PROFILE_V4);
 
   const selectedWalletOption = useMemo(() => {
@@ -88,9 +103,13 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const cachedContractAddress = window.localStorage.getItem(STORAGE_KEY_CONTRACT_ADDRESS_V4) || "";
+    const cachedCoreContractAddress = window.localStorage.getItem(STORAGE_KEY_CORE_CONTRACT_ADDRESS_V4) || getDefaultCoreContractAddressV4();
+    const cachedEscrowContractAddress = window.localStorage.getItem(STORAGE_KEY_ESCROW_CONTRACT_ADDRESS_V4) || getDefaultEscrowContractAddressV4();
+    const cachedInvestmentContractAddress = window.localStorage.getItem(STORAGE_KEY_INVESTMENT_CONTRACT_ADDRESS_V4) || getDefaultInvestmentContractAddressV4();
     const cachedWalletId = window.localStorage.getItem(STORAGE_KEY_SELECTED_WALLET_ID_V4);
-    setContractAddressState(cachedContractAddress);
+    setCoreContractAddressState(cachedCoreContractAddress);
+    setEscrowContractAddressState(cachedEscrowContractAddress);
+    setInvestmentContractAddressState(cachedInvestmentContractAddress);
     if (cachedWalletId) {
       setSelectedWalletIdState(cachedWalletId);
     }
@@ -152,13 +171,13 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
     let active = true;
 
     async function loadRoleProfileV4() {
-      if (!provider || !address || !contractAddress) {
+      if (!provider || !address || !coreContractAddress) {
         if (active) setCurrentRoleProfile(EMPTY_ROLE_PROFILE_V4);
         return;
       }
 
       try {
-        const roleProfile = await getRoleProfileV4(provider, contractAddress, address);
+        const roleProfile = await getRoleProfileV4(provider, coreContractAddress, address);
         if (active) setCurrentRoleProfile(roleProfile);
       } catch {
         if (active) setCurrentRoleProfile(EMPTY_ROLE_PROFILE_V4);
@@ -169,7 +188,7 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [provider, address, contractAddress]);
+  }, [provider, address, coreContractAddress]);
 
   const setSelectedWalletId = (walletId: string) => {
     setSelectedWalletIdState(walletId);
@@ -178,11 +197,29 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
     }
   };
 
-  const setContractAddress = (value: string) => {
-    setContractAddressState(value);
+  const setCoreContractAddress = (value: string) => {
+    setCoreContractAddressState(value);
     if (typeof window !== "undefined") {
-      window.localStorage.setItem(STORAGE_KEY_CONTRACT_ADDRESS_V4, value);
+      window.localStorage.setItem(STORAGE_KEY_CORE_CONTRACT_ADDRESS_V4, value);
     }
+  };
+
+  const setEscrowContractAddress = (value: string) => {
+    setEscrowContractAddressState(value);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(STORAGE_KEY_ESCROW_CONTRACT_ADDRESS_V4, value);
+    }
+  };
+
+  const setInvestmentContractAddress = (value: string) => {
+    setInvestmentContractAddressState(value);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(STORAGE_KEY_INVESTMENT_CONTRACT_ADDRESS_V4, value);
+    }
+  };
+
+  const setContractAddress = (value: string) => {
+    setCoreContractAddress(value);
   };
 
   const connectWallet = useCallback(async () => {
@@ -219,9 +256,9 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
   };
 
   const contract = useMemo(() => {
-    if (!provider || !contractAddress) return null;
-    return new Contract(contractAddress, PRODUCT_PASSPORT_ABI_V4, signer ?? provider);
-  }, [provider, signer, contractAddress]);
+    if (!provider || !coreContractAddress) return null;
+    return new Contract(coreContractAddress, PRODUCT_PASSPORT_ABI_V4, signer ?? provider);
+  }, [provider, signer, coreContractAddress]);
 
   const selectedWalletLabel = selectedWalletOption?.name || null;
   const isSepolia = chainIdHex?.toLowerCase() === SEPOLIA_CHAIN_ID_HEX_V4;
@@ -236,13 +273,19 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
         signer,
         address,
         chainIdHex,
-        contractAddress,
+        contractAddress: coreContractAddress,
+        coreContractAddress,
+        escrowContractAddress,
+        investmentContractAddress,
         contract,
         isSepolia,
         currentRoleProfile,
         refreshWalletOptions,
         setSelectedWalletId,
         setContractAddress,
+        setCoreContractAddress,
+        setEscrowContractAddress,
+        setInvestmentContractAddress,
         connectWallet,
         ensureSepolia,
         disconnectWallet
