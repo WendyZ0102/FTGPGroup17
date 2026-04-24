@@ -149,6 +149,15 @@ DPP_Group17/
 
 ## 4. Quick Start
 
+### 4.0 Start the full local stack
+
+```bash
+cd /.../DPP_Group17
+./scripts/runAll.sh
+```
+
+This starts the off-chain services and the frontend together.
+
 ### 4.1 Start the backend services
 
 ```bash
@@ -170,3 +179,8 @@ cd /.../DPP_Group17
 ./scripts/runChecks.sh
 ```
 
+## 5. Demo Guide
+
+- Product-backed finance explanation and demo flow: [`docs/finance-demo-guide.md`](docs/finance-demo-guide.md)
+- End-to-end presentation script: [`docs/end-to-end-demo-script.md`](docs/end-to-end-demo-script.md)
+- Local development guide: [`docs/development-guide.md`](docs/development-guide.md)

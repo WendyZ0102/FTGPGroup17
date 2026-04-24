@@ -28,7 +28,7 @@ const verifySchemaV4 = z.object({
 export function createEvidenceRouterV4({ storage, database, evidenceSigner }) {
   const router = Router();
 
-  router.post("/v4/evidence/upload", uploadMiddlewareV4.single("file"), (req, res, next) => {
+  router.post("/v4/evidence/upload", uploadMiddlewareV4.single("file"), async (req, res, next) => {
     try {
       if (!req.file) {
         throw new Error("An evidence file must be uploaded.");
@@ -47,7 +47,7 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner }) {
         mimeType: req.file.mimetype
       });
 
-      const objectRecord = database.insertObjectRecordV4({
+      const objectRecord = await database.insertObjectRecordV4({
         id: savedFile.objectId,
         objectType: "evidence",
         productIdRaw,
@@ -80,7 +80,7 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner }) {
 
       const signedManifest = evidenceSigner.signEvidenceManifestV4(manifest);
       const recordId = `evidence-${savedFile.objectId}`;
-      const evidenceRecord = database.insertEvidenceRecordV4({
+      const evidenceRecord = await database.insertEvidenceRecordV4({
         id: recordId,
         productIdRaw,
         productIdNormalized,
@@ -111,7 +111,7 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner }) {
     }
   });
 
-  router.post("/v4/evidence/verify", (req, res, next) => {
+  router.post("/v4/evidence/verify", async (req, res, next) => {
     try {
       const payload = verifySchemaV4.parse(req.body);
       let manifest = payload.manifest || null;
@@ -119,7 +119,7 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner }) {
       let publicKeyPem = payload.publicKeyPem || null;
 
       if (payload.recordId) {
-        const existingRecord = database.getEvidenceRecordByIdV4(payload.recordId);
+        const existingRecord = await database.getEvidenceRecordByIdV4(payload.recordId);
         if (!existingRecord) {
           throw new Error("The specified evidence record was not found.");
         }
@@ -143,9 +143,9 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner }) {
     }
   });
 
-  router.get("/v4/evidence/:recordId", (req, res, next) => {
+  router.get("/v4/evidence/:recordId", async (req, res, next) => {
     try {
-      const record = database.getEvidenceRecordByIdV4(req.params.recordId);
+      const record = await database.getEvidenceRecordByIdV4(req.params.recordId);
       if (!record) {
         res.status(404).json({ message: "Evidence record does not exist" });
         return;

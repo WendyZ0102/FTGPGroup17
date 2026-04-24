@@ -11,11 +11,11 @@ import { normalizeProductIdV4 } from "../core/hashCore.mjs";
 export function createTimelineRouterV4({ database }) {
   const router = Router();
 
-  router.get("/v4/products/:productId/timeline", (req, res, next) => {
+  router.get("/v4/products/:productId/timeline", async (req, res, next) => {
     try {
       const productIdRaw = req.params.productId;
       const productIdNormalized = normalizeProductIdV4(productIdRaw);
-      const timeline = database.getTimelineByProductIdV4(productIdNormalized);
+      const timeline = await database.getTimelineByProductIdV4(productIdNormalized);
       res.json(timeline);
     } catch (error) {
       next(error);

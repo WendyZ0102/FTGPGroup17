@@ -15,7 +15,22 @@ const INDEXER_ABI_V4 = [
   "event TraceRecordAdded(bytes32 indexed productId, uint64 indexed index, address indexed operator, string recordURI, bytes32 recordHash, bytes32 prevTraceHash, bytes32 newTraceHash, uint64 timestamp)",
   "event ProductStatusUpdated(bytes32 indexed productId, address indexed operator, uint8 prevStatus, uint8 newStatus, uint64 timestamp)",
   "event ProductVerified(bytes32 indexed productId, address indexed auditor, bool passed, string note, bytes32 evidenceHash, uint64 timestamp)",
-  "event ProductVerifiedWithURI(bytes32 indexed productId, address indexed auditor, bool passed, string note, string evidenceURI, bytes32 evidenceHash, uint64 timestamp)"
+  "event ProductVerifiedWithURI(bytes32 indexed productId, address indexed auditor, bool passed, string note, string evidenceURI, bytes32 evidenceHash, uint64 timestamp)",
+  "event ProductCustomerAssignedV5(bytes32 indexed productId, address indexed customer, address indexed operator, uint64 timestamp)",
+  "event PaymentCustodianConfiguredV5(bytes32 indexed productId, address indexed custodian, address indexed operator, uint64 timestamp)",
+  "event SupplyChainParticipantApprovedV5(bytes32 indexed productId, address indexed participant, address indexed operator, uint64 timestamp)",
+  "event SupplyChainParticipantRevokedV5(bytes32 indexed productId, address indexed participant, address indexed operator, uint64 timestamp)",
+  "event CustomerPaymentFundedV5(bytes32 indexed productId, address indexed customer, uint256 depositedWei, uint256 mintedUnits, uint256 paymentReserveWei, uint64 timestamp)",
+  "event PaymentUnitsAllocatedV5(bytes32 indexed productId, address indexed participant, address indexed operator, uint256 units, bool custodial, uint64 timestamp)",
+  "event CustodiedPaymentReleasedV5(bytes32 indexed productId, address indexed participant, address indexed custodian, uint256 units, uint64 timestamp)",
+  "event PaymentUnitsRedeemedV5(bytes32 indexed productId, address indexed participant, uint256 burnedUnits, uint256 redeemedWei, uint64 timestamp)",
+  "event CustomerPaymentRefundedV5(bytes32 indexed productId, address indexed customer, uint256 burnedUnits, uint256 refundedWei, uint64 timestamp)",
+  "event InvestmentTermsConfiguredV5(bytes32 indexed productId, address indexed capitalReceiver, address indexed operator, uint256 basePriceWei, uint256 slopeWei, uint64 timestamp)",
+  "event ProductInvestmentMintedV5(bytes32 indexed productId, address indexed investor, uint256 investedWei, uint256 mintedUnits, uint256 totalUnitsOutstanding, uint64 timestamp)",
+  "event InvestmentCapitalWithdrawnV5(bytes32 indexed productId, address indexed receiver, address indexed operator, uint256 amountWei, uint64 timestamp)",
+  "event InvestmentReturnDepositedV5(bytes32 indexed productId, address indexed payer, uint256 amountWei, uint256 returnPoolWei, uint64 timestamp)",
+  "event InvestmentRedemptionOpenedV5(bytes32 indexed productId, address indexed operator, uint64 timestamp)",
+  "event InvestmentUnitsRedeemedV5(bytes32 indexed productId, address indexed investor, uint256 burnedUnits, uint256 redeemedWei, uint64 timestamp)"
 ];
 
 const EVENT_TYPE_MAP_V4 = {
@@ -24,8 +39,25 @@ const EVENT_TYPE_MAP_V4 = {
   TraceRecordAdded: "trace",
   ProductStatusUpdated: "status",
   ProductVerified: "verify",
-  ProductVerifiedWithURI: "verify"
+  ProductVerifiedWithURI: "verify",
+  ProductCustomerAssignedV5: "finance_customer_assigned",
+  PaymentCustodianConfiguredV5: "finance_custodian_configured",
+  SupplyChainParticipantApprovedV5: "finance_participant_approved",
+  SupplyChainParticipantRevokedV5: "finance_participant_revoked",
+  CustomerPaymentFundedV5: "finance_payment_funded",
+  PaymentUnitsAllocatedV5: "finance_payment_allocated",
+  CustodiedPaymentReleasedV5: "finance_payment_released",
+  PaymentUnitsRedeemedV5: "finance_payment_redeemed",
+  CustomerPaymentRefundedV5: "finance_payment_refunded",
+  InvestmentTermsConfiguredV5: "finance_investment_terms",
+  ProductInvestmentMintedV5: "finance_investment_minted",
+  InvestmentCapitalWithdrawnV5: "finance_capital_withdrawn",
+  InvestmentReturnDepositedV5: "finance_return_deposited",
+  InvestmentRedemptionOpenedV5: "finance_redemption_opened",
+  InvestmentUnitsRedeemedV5: "finance_investment_redeemed"
 };
+
+const INDEXED_EVENT_NAMES_V4 = Object.keys(EVENT_TYPE_MAP_V4);
 
 export function createContractIndexerV4({ config, database }) {
   let provider = null;
@@ -39,7 +71,7 @@ export function createContractIndexerV4({ config, database }) {
     contractAddress: config.indexerContractAddress || null,
     rpcUrl: config.indexerRpcUrl || null,
     lastRunAt: null,
-    lastSyncedBlock: database.getIndexerStateV4("last_synced_block"),
+    lastSyncedBlock: null,
     lastIndexedEvents: 0,
     healthy: false,
     lastError: null
@@ -73,18 +105,24 @@ export function createContractIndexerV4({ config, database }) {
     try {
       const { provider: activeProvider, contract: activeContract } = await getProviderAndContractV4();
       const latestBlock = await activeProvider.getBlockNumber();
-      const cursorValue = database.getIndexerStateV4("last_synced_block");
+      const network = await activeProvider.getNetwork();
+      const cursorContext = {
+        chainId: Number(network.chainId),
+        contractAddress: config.indexerContractAddress
+      };
+      const cursorValue = await database.getIndexerStateV4("last_synced_block", cursorContext);
       const initialCursor = cursorValue == null
         ? (config.indexerStartBlock ?? latestBlock)
         : Number(cursorValue);
 
       const fromBlock = cursorValue == null ? initialCursor : initialCursor + 1;
       if (cursorValue == null) {
-        database.setIndexerStateV4("last_synced_block", Math.max(fromBlock - 1, 0));
+        await database.setIndexerStateV4("last_synced_block", Math.max(fromBlock - 1, 0), cursorContext);
       }
 
       if (fromBlock > latestBlock) {
         status.lastRunAt = new Date().toISOString();
+        status.lastSyncedBlock = cursorValue;
         status.healthy = true;
         status.lastError = null;
         return;
@@ -93,14 +131,11 @@ export function createContractIndexerV4({ config, database }) {
       const toBlock = Math.min(fromBlock + config.indexerBlockBatchSize - 1, latestBlock);
       const blockCache = new Map();
 
-      const eventGroups = await Promise.all([
-        activeContract.queryFilter(activeContract.filters.ProductRegistered(), fromBlock, toBlock),
-        activeContract.queryFilter(activeContract.filters.ProductMetadataUpdatedV3(), fromBlock, toBlock),
-        activeContract.queryFilter(activeContract.filters.TraceRecordAdded(), fromBlock, toBlock),
-        activeContract.queryFilter(activeContract.filters.ProductStatusUpdated(), fromBlock, toBlock),
-        activeContract.queryFilter(activeContract.filters.ProductVerified(), fromBlock, toBlock),
-        activeContract.queryFilter(activeContract.filters.ProductVerifiedWithURI(), fromBlock, toBlock)
-      ]);
+      const eventGroups = await Promise.all(
+        INDEXED_EVENT_NAMES_V4.map((eventName) =>
+          activeContract.queryFilter(activeContract.filters[eventName](), fromBlock, toBlock)
+        )
+      );
 
       const mergedEvents = eventGroups.flat().sort((left, right) => {
         const blockDiff = Number(left.blockNumber) - Number(right.blockNumber);
@@ -115,10 +150,11 @@ export function createContractIndexerV4({ config, database }) {
         const timestamp = await getBlockTimestampIsoV4(Number(eventLog.blockNumber), blockCache);
         const eventKey = `${String(eventLog.transactionHash)}:${Number(eventLog.index ?? 0)}:${String(eventLog.eventName)}`;
 
-        database.insertTimelineItemV4({
+        await database.insertTimelineItemV4({
           eventKey,
           productId,
           eventType,
+          eventName: eventLog.eventName,
           txHash: String(eventLog.transactionHash),
           blockNumber: Number(eventLog.blockNumber),
           logIndex: Number(eventLog.index ?? 0),
@@ -126,10 +162,23 @@ export function createContractIndexerV4({ config, database }) {
           payload,
           source: "chain-indexer-v4",
           createdAt: new Date().toISOString()
-        });
+        }, cursorContext);
+
+        if (typeof database.insertFinanceLedgerEventV5 === "function") {
+          await database.insertFinanceLedgerEventV5({
+            eventName: eventLog.eventName,
+            eventType,
+            productId,
+            txHash: String(eventLog.transactionHash),
+            blockNumber: Number(eventLog.blockNumber),
+            logIndex: Number(eventLog.index ?? 0),
+            timestamp,
+            payload
+          }, cursorContext);
+        }
       }
 
-      database.setIndexerStateV4("last_synced_block", toBlock);
+      await database.setIndexerStateV4("last_synced_block", toBlock, cursorContext);
       status.lastRunAt = new Date().toISOString();
       status.lastSyncedBlock = String(toBlock);
       status.lastIndexedEvents = mergedEvents.length;

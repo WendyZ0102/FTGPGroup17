@@ -23,7 +23,7 @@ const traceSchemaV4 = z.object({
 export function createPrepareRouterV4({ storage, database }) {
   const router = Router();
 
-  router.post("/v4/metadata/prepare", (req, res, next) => {
+  router.post("/v4/metadata/prepare", async (req, res, next) => {
     try {
       const payload = metadataSchemaV4.parse(req.body);
       const now = new Date().toISOString();
@@ -40,7 +40,7 @@ export function createPrepareRouterV4({ storage, database }) {
         }
       });
 
-      database.insertObjectRecordV4({
+      await database.insertObjectRecordV4({
         id: savedObject.objectId,
         objectType: "metadata",
         productIdRaw: payload.productId,
@@ -67,7 +67,7 @@ export function createPrepareRouterV4({ storage, database }) {
     }
   });
 
-  router.post("/v4/trace/prepare", (req, res, next) => {
+  router.post("/v4/trace/prepare", async (req, res, next) => {
     try {
       const payload = traceSchemaV4.parse(req.body);
       const now = new Date().toISOString();
@@ -83,7 +83,7 @@ export function createPrepareRouterV4({ storage, database }) {
         }
       });
 
-      database.insertObjectRecordV4({
+      await database.insertObjectRecordV4({
         id: savedObject.objectId,
         objectType: "trace",
         productIdRaw: payload.productId,

@@ -14,18 +14,23 @@ export function createAdminRouterV4({ config, database, indexer, evidenceSigner 
     res.json(indexer.getStatusV4());
   });
 
-  router.get("/v4/admin/summary", (_req, res) => {
-    res.json({
-      service: "offchain-v4",
-      publicBaseUrl: config.publicBaseUrl,
-      allowedOrigins: config.allowedOrigins,
-      summary: database.getServiceSummaryV4(),
-      indexer: indexer.getStatusV4(),
-      signer: {
-        algorithm: "ed25519",
-        publicKeyPem: evidenceSigner.getPublicKeyPemV4()
-      }
-    });
+  router.get("/v4/admin/summary", async (_req, res, next) => {
+    try {
+      res.json({
+        service: "offchain-v4",
+        publicBaseUrl: config.publicBaseUrl,
+        allowedOrigins: config.allowedOrigins,
+        databaseDriver: config.databaseDriver,
+        summary: await database.getServiceSummaryV4(),
+        indexer: indexer.getStatusV4(),
+        signer: {
+          algorithm: "ed25519",
+          publicKeyPem: evidenceSigner.getPublicKeyPemV4()
+        }
+      });
+    } catch (error) {
+      next(error);
+    }
   });
 
   return router;

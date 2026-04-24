@@ -26,7 +26,10 @@ function resolveProjectPathV4(inputPath, fallbackRelativePath) {
 export function createConfigV4() {
   const port = parseNumberEnvV4(process.env.PORT, 8788);
   const publicBaseUrl = (process.env.PUBLIC_BASE_URL || `http://localhost:${port}`).replace(/\/$/, "");
+  const databaseDriver = (process.env.DATABASE_DRIVER || "sqlite").trim().toLowerCase();
   const databaseFilePath = resolveProjectPathV4(process.env.DATABASE_FILE_PATH, "./data/offchain.sqlite");
+  const postgresConnectionString = (process.env.POSTGRES_CONNECTION_STRING || process.env.DATABASE_URL || "").trim();
+  const postgresSsl = parseBooleanEnvV4(process.env.POSTGRES_SSL, false);
   const storageRootDir = resolveProjectPathV4(process.env.STORAGE_ROOT_DIR, "./data/storage");
   const keyRootDir = resolveProjectPathV4("./data/keys", "./data/keys");
   const allowedOrigins = (process.env.ALLOWED_ORIGIN || "http://localhost:3000,http://localhost:3001")
@@ -37,7 +40,10 @@ export function createConfigV4() {
   const config = {
     port,
     publicBaseUrl,
+    databaseDriver,
     databaseFilePath,
+    postgresConnectionString,
+    postgresSsl,
     storageRootDir,
     keyRootDir,
     allowedOrigins,
@@ -49,7 +55,9 @@ export function createConfigV4() {
     indexerBlockBatchSize: parseNumberEnvV4(process.env.INDEXER_BLOCK_BATCH_SIZE, 500)
   };
 
-  fs.mkdirSync(path.dirname(config.databaseFilePath), { recursive: true });
+  if (config.databaseDriver === "sqlite") {
+    fs.mkdirSync(path.dirname(config.databaseFilePath), { recursive: true });
+  }
   fs.mkdirSync(config.storageRootDir, { recursive: true });
   fs.mkdirSync(config.keyRootDir, { recursive: true });
 

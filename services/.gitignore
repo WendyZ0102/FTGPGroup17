@@ -1,2 +1,6 @@
 node_modules/
+.env
 dataV4/*.sqlite
+data/*.sqlite
+data/*.sqlite-*
+data/keys/*V4.pem
