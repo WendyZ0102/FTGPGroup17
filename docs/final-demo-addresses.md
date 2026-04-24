@@ -20,7 +20,7 @@ This file records the final Sepolia deployment addresses and the intended wallet
 - Manufacturer: `0x994f58922Eb30F30fB38DDB5BC44A77a94b68fe3`
 - Auditor / Custodian: `0xdb2E3932eC87Be627532391946aD2Fc3Eed5B7D0`
 - Customer: `0xdae714405420C48B959F16f7950963d529fad10D`
-- Investor: `0x6E38...a8C6` (copy the full address from MetaMask before final submission)
+- Investor: `0x6E389132546962489B828194c821cd7D3681a8C6`
 
 ## Operational Mapping
 
