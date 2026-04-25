@@ -712,7 +712,9 @@ export async function createPostgresDatabaseV4({
     },
 
     async getServiceSummaryV4(context = {}) {
-      const cursorValue = await this.getIndexerStateV4("last_synced_block", context);
+      const cursorValue = context?.contractAddress
+        ? await this.getIndexerStateV4("last_synced_block", context)
+        : await this.getLatestIndexerStateV4("last_synced_block");
       const result = await pool.query(`
         SELECT
           (SELECT COUNT(*) FROM object_records) AS "objectCount",
@@ -732,6 +734,18 @@ export async function createPostgresDatabaseV4({
         paymentAllocationCount: Number(row.paymentAllocationCount || 0),
         lastSyncedBlock: cursorValue
       };
+    },
+
+    async getLatestIndexerStateV4(cursorName = "last_synced_block") {
+      const result = await pool.query(
+        `
+          SELECT MAX(cursor_value)::text AS cursor_value
+          FROM indexer_cursors
+          WHERE cursor_name = $1
+        `,
+        [cursorName]
+      );
+      return result.rows[0]?.cursor_value ? String(result.rows[0].cursor_value) : null;
     }
   };
 }

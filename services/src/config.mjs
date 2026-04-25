@@ -36,6 +36,16 @@ export function createConfigV4() {
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
+  const legacyIndexerContractAddress = (process.env.INDEXER_CONTRACT_ADDRESS || "").trim();
+  const indexerCoreContractAddress = (process.env.INDEXER_CORE_CONTRACT_ADDRESS || "").trim();
+  const indexerEscrowContractAddress = (process.env.INDEXER_ESCROW_CONTRACT_ADDRESS || "").trim();
+  const indexerInvestmentContractAddress = (process.env.INDEXER_INVESTMENT_CONTRACT_ADDRESS || "").trim();
+
+  const resolvedIndexerCoreContractAddress = indexerCoreContractAddress || (
+    legacyIndexerContractAddress && !indexerEscrowContractAddress && !indexerInvestmentContractAddress
+      ? legacyIndexerContractAddress
+      : ""
+  );
 
   const config = {
     port,
@@ -49,10 +59,14 @@ export function createConfigV4() {
     allowedOrigins,
     indexerEnabled: parseBooleanEnvV4(process.env.INDEXER_ENABLED, false),
     indexerRpcUrl: (process.env.INDEXER_RPC_URL || "").trim(),
-    indexerContractAddress: (process.env.INDEXER_CONTRACT_ADDRESS || "").trim(),
+    indexerContractAddress: legacyIndexerContractAddress,
+    indexerCoreContractAddress: resolvedIndexerCoreContractAddress,
+    indexerEscrowContractAddress,
+    indexerInvestmentContractAddress,
     indexerStartBlock: process.env.INDEXER_START_BLOCK ? parseNumberEnvV4(process.env.INDEXER_START_BLOCK, 0) : null,
     indexerPollIntervalMs: parseNumberEnvV4(process.env.INDEXER_POLL_INTERVAL_MS, 15000),
-    indexerBlockBatchSize: parseNumberEnvV4(process.env.INDEXER_BLOCK_BATCH_SIZE, 500)
+    indexerBlockBatchSize: parseNumberEnvV4(process.env.INDEXER_BLOCK_BATCH_SIZE, 500),
+    indexerMaxBatchesPerRun: parseNumberEnvV4(process.env.INDEXER_MAX_BATCHES_PER_RUN, 1)
   };
 
   if (config.databaseDriver === "sqlite") {

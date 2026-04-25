@@ -1,4 +1,7 @@
-import "dotenv/config";
+import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import dotenv from "dotenv";
 import { createAppV4 } from "./app.mjs";
 import { createConfigV4 } from "./config.mjs";
 import { createDatabaseV4 } from "./database/database.mjs";
@@ -13,6 +16,16 @@ import { createLocalObjectStorageV4 } from "./storage/localObjectStorage.mjs";
  * - This assembles configuration, database, object storage, signer, indexer, and the Express app.
  * - It is the actual runnable entry point for `services`.
  */
+
+const serviceRootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const localEnvPath = resolve(serviceRootDir, ".env.local");
+const defaultEnvPath = resolve(serviceRootDir, ".env");
+
+if (existsSync(localEnvPath)) {
+  dotenv.config({ path: localEnvPath });
+} else if (existsSync(defaultEnvPath)) {
+  dotenv.config({ path: defaultEnvPath });
+}
 
 const config = createConfigV4();
 if (config.databaseDriver === "postgres" && !config.postgresConnectionString) {
@@ -33,6 +46,7 @@ const indexer = createContractIndexerV4({ config, database });
 const app = createAppV4({ config, database, storage, evidenceSigner, indexer });
 
 const server = app.listen(config.port, () => {
+  const indexerStatus = indexer.getStatusV4();
   console.log(`[offchain-v4] server running at ${config.publicBaseUrl}`);
   console.log(`[offchain-v4] database driver: ${config.databaseDriver}`);
   if (config.databaseDriver === "postgres") {
@@ -41,7 +55,10 @@ const server = app.listen(config.port, () => {
     console.log(`[offchain-v4] sqlite database: ${config.databaseFilePath}`);
   }
   console.log(`[offchain-v4] object storage: ${config.storageRootDir}`);
-  console.log(`[offchain-v4] indexer enabled: ${indexer.getStatusV4().enabled}`);
+  console.log(`[offchain-v4] indexer enabled: ${indexerStatus.enabled}`);
+  if (indexerStatus.enabled) {
+    console.log(`[offchain-v4] indexer contracts: ${JSON.stringify(indexerStatus.contractAddresses || {})}`);
+  }
 });
 
 indexer.startV4();
