@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { Package, Search, Settings, ShieldCheck } from "lucide-react";
+import { HandCoins, Landmark, Package, Search, Settings, ShieldCheck } from "lucide-react";
 import ActionPanel from "../components/ActionPanel";
 import AdminRoleManager from "../components/AdminRoleManager";
+import EscrowPanel from "../components/EscrowPanel";
+import FinancePanel from "../components/FinancePanel";
 import ProductLookup from "../components/ProductLookup";
 import RegistrationForm from "../components/RegistrationForm";
 
@@ -14,7 +16,7 @@ import RegistrationForm from "../components/RegistrationForm";
  * - This cleanly separates the customer-facing business flow from the back-office system management flow.
  */
 export default function Home() {
-  const [activeTab, setActiveTab] = useState<"lookup" | "register" | "actions" | "admin">("lookup");
+  const [activeTab, setActiveTab] = useState<"lookup" | "register" | "actions" | "escrow" | "finance" | "admin">("lookup");
 
   return (
     <main className="max-w-7xl mx-auto px-6 py-12">
@@ -28,7 +30,7 @@ export default function Home() {
       </div>
 
       <div className="flex justify-center mb-8">
-        <div className="glass-panel p-1.5 flex flex-wrap gap-2 w-full max-w-3xl">
+        <div className="glass-panel p-1.5 flex flex-wrap gap-2 w-full max-w-4xl">
           <button type="button" onClick={() => setActiveTab("lookup")} className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${activeTab === "lookup" ? "bg-slate-800 text-white shadow" : "text-slate-400 hover:text-slate-200"}`}>
             <Search size={16} /> Lookup
           </button>
@@ -37,6 +39,12 @@ export default function Home() {
           </button>
           <button type="button" onClick={() => setActiveTab("actions")} className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${activeTab === "actions" ? "bg-slate-800 text-white shadow" : "text-slate-400 hover:text-slate-200"}`}>
             <Settings size={16} /> Manage
+          </button>
+          <button type="button" onClick={() => setActiveTab("escrow")} className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${activeTab === "escrow" ? "bg-slate-800 text-white shadow" : "text-slate-400 hover:text-slate-200"}`}>
+            <HandCoins size={16} /> Escrow
+          </button>
+          <button type="button" onClick={() => setActiveTab("finance")} className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${activeTab === "finance" ? "bg-slate-800 text-white shadow" : "text-slate-400 hover:text-slate-200"}`}>
+            <Landmark size={16} /> Finance
           </button>
           <button type="button" onClick={() => setActiveTab("admin")} className={`flex-1 min-w-[120px] flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-medium transition-all ${activeTab === "admin" ? "bg-slate-800 text-white shadow" : "text-slate-400 hover:text-slate-200"}`}>
             <ShieldCheck size={16} /> Admin
@@ -48,6 +56,8 @@ export default function Home() {
         {activeTab === "lookup" && <ProductLookup />}
         {activeTab === "register" && <RegistrationForm />}
         {activeTab === "actions" && <ActionPanel />}
+        {activeTab === "escrow" && <EscrowPanel />}
+        {activeTab === "finance" && <FinancePanel />}
         {activeTab === "admin" && <AdminRoleManager />}
       </div>
     </main>

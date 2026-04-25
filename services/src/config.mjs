@@ -26,30 +26,52 @@ function resolveProjectPathV4(inputPath, fallbackRelativePath) {
 export function createConfigV4() {
   const port = parseNumberEnvV4(process.env.PORT, 8788);
   const publicBaseUrl = (process.env.PUBLIC_BASE_URL || `http://localhost:${port}`).replace(/\/$/, "");
+  const databaseDriver = (process.env.DATABASE_DRIVER || "sqlite").trim().toLowerCase();
   const databaseFilePath = resolveProjectPathV4(process.env.DATABASE_FILE_PATH, "./data/offchain.sqlite");
+  const postgresConnectionString = (process.env.POSTGRES_CONNECTION_STRING || process.env.DATABASE_URL || "").trim();
+  const postgresSsl = parseBooleanEnvV4(process.env.POSTGRES_SSL, false);
   const storageRootDir = resolveProjectPathV4(process.env.STORAGE_ROOT_DIR, "./data/storage");
   const keyRootDir = resolveProjectPathV4("./data/keys", "./data/keys");
   const allowedOrigins = (process.env.ALLOWED_ORIGIN || "http://localhost:3000,http://localhost:3001")
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
+  const legacyIndexerContractAddress = (process.env.INDEXER_CONTRACT_ADDRESS || "").trim();
+  const indexerCoreContractAddress = (process.env.INDEXER_CORE_CONTRACT_ADDRESS || "").trim();
+  const indexerEscrowContractAddress = (process.env.INDEXER_ESCROW_CONTRACT_ADDRESS || "").trim();
+  const indexerInvestmentContractAddress = (process.env.INDEXER_INVESTMENT_CONTRACT_ADDRESS || "").trim();
+
+  const resolvedIndexerCoreContractAddress = indexerCoreContractAddress || (
+    legacyIndexerContractAddress && !indexerEscrowContractAddress && !indexerInvestmentContractAddress
+      ? legacyIndexerContractAddress
+      : ""
+  );
 
   const config = {
     port,
     publicBaseUrl,
+    databaseDriver,
     databaseFilePath,
+    postgresConnectionString,
+    postgresSsl,
     storageRootDir,
     keyRootDir,
     allowedOrigins,
     indexerEnabled: parseBooleanEnvV4(process.env.INDEXER_ENABLED, false),
     indexerRpcUrl: (process.env.INDEXER_RPC_URL || "").trim(),
-    indexerContractAddress: (process.env.INDEXER_CONTRACT_ADDRESS || "").trim(),
+    indexerContractAddress: legacyIndexerContractAddress,
+    indexerCoreContractAddress: resolvedIndexerCoreContractAddress,
+    indexerEscrowContractAddress,
+    indexerInvestmentContractAddress,
     indexerStartBlock: process.env.INDEXER_START_BLOCK ? parseNumberEnvV4(process.env.INDEXER_START_BLOCK, 0) : null,
     indexerPollIntervalMs: parseNumberEnvV4(process.env.INDEXER_POLL_INTERVAL_MS, 15000),
-    indexerBlockBatchSize: parseNumberEnvV4(process.env.INDEXER_BLOCK_BATCH_SIZE, 500)
+    indexerBlockBatchSize: parseNumberEnvV4(process.env.INDEXER_BLOCK_BATCH_SIZE, 500),
+    indexerMaxBatchesPerRun: parseNumberEnvV4(process.env.INDEXER_MAX_BATCHES_PER_RUN, 1)
   };
 
-  fs.mkdirSync(path.dirname(config.databaseFilePath), { recursive: true });
+  if (config.databaseDriver === "sqlite") {
+    fs.mkdirSync(path.dirname(config.databaseFilePath), { recursive: true });
+  }
   fs.mkdirSync(config.storageRootDir, { recursive: true });
   fs.mkdirSync(config.keyRootDir, { recursive: true });
 

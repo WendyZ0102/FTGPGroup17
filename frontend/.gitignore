@@ -21,3 +21,4 @@ yarn-error.log*
 # local database and cache state (.sst, .meta from embedded DBs / Next.js compilation)
 *.sst
 *.meta
+tsconfig.tsbuildinfo

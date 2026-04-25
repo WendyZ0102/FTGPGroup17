@@ -10,6 +10,12 @@ import { DatabaseSync } from "node:sqlite";
 export function createDatabaseV4({ databaseFilePath }) {
   const database = new DatabaseSync(databaseFilePath);
 
+  function buildIndexerCursorKeyV4(cursorName, context = {}) {
+    const chainId = Number(context.chainId ?? 0);
+    const contractAddress = String(context.contractAddress || "offchain").toLowerCase();
+    return `${chainId}:${contractAddress}:${cursorName}`;
+  }
+
   database.exec(`
     PRAGMA journal_mode = WAL;
     PRAGMA synchronous = NORMAL;
@@ -196,14 +202,14 @@ export function createDatabaseV4({ databaseFilePath }) {
       }));
     },
 
-    getIndexerStateV4(cursorName = "last_synced_block") {
-      const row = getIndexerStateStatement.get(cursorName);
+    getIndexerStateV4(cursorName = "last_synced_block", context = {}) {
+      const row = getIndexerStateStatement.get(buildIndexerCursorKeyV4(cursorName, context));
       return row ? row.cursor_value : null;
     },
 
-    setIndexerStateV4(cursorName, cursorValue) {
+    setIndexerStateV4(cursorName, cursorValue, context = {}) {
       upsertIndexerStateStatement.run({
-        cursorName,
+        cursorName: buildIndexerCursorKeyV4(cursorName, context),
         cursorValue: String(cursorValue),
         updatedAt: new Date().toISOString()
       });
@@ -237,11 +243,17 @@ export function createDatabaseV4({ databaseFilePath }) {
 
     getServiceSummaryV4() {
       const row = getSummaryStatement.get();
+      const cursorRows = database.prepare(`
+        SELECT cursor_value FROM indexer_state_v4 WHERE cursor_name LIKE ?
+      `).all(`%:last_synced_block`);
+      const latestCursorValue = cursorRows.length > 0
+        ? cursorRows.reduce((maxValue, item) => Math.max(maxValue, Number(item.cursor_value || 0)), 0)
+        : null;
       return {
         objectCount: Number(row.objectCount || 0),
         timelineCount: Number(row.timelineCount || 0),
         evidenceCount: Number(row.evidenceCount || 0),
-        lastSyncedBlock: this.getIndexerStateV4("last_synced_block")
+        lastSyncedBlock: latestCursorValue == null ? null : String(latestCursorValue)
       };
     }
   };

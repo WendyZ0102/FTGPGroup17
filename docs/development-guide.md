@@ -32,11 +32,26 @@ Default address: `http://localhost:3000`
 Backend default configuration reference:
 
 - File: `services/.env.example`
-- Database: `./data/offchain.sqlite`
+- Database: PostgreSQL by default for the team demo, with SQLite still available for local fallback
 - Storage directory: `./data/storage`
 - Key directory: `./data/keys`
 
 You can copy `.env.example` to `.env` and then override the values for your local environment.
+The backend loads `services/.env` automatically on startup, so after the file is configured you can use the normal `npm run dev` command.
+
+PostgreSQL mode:
+
+```bash
+DATABASE_DRIVER=postgres
+POSTGRES_CONNECTION_STRING=postgres://postgres:postgres@localhost:5432/dpp_group17
+```
+
+SQLite fallback mode:
+
+```bash
+DATABASE_DRIVER=sqlite
+DATABASE_FILE_PATH=./data/offchain.sqlite
+```
 
 ## 4. Validation Command
 
@@ -49,6 +64,8 @@ This command runs:
 
 1. Backend tests: `services/tests/*.test.mjs`
 2. Frontend type checking: `tsc --noEmit` in `frontend`
+
+When `INDEXER_ENABLED=true`, the off-chain service indexes both core DPP events and V5 finance events. Core events populate the product timeline, while finance events also populate PostgreSQL ledger tables such as investment mints, capital withdrawals, return-pool deposits, investment redemptions, payment allocations, and payment redemptions.
 
 ## 5. Common Issues
 
@@ -75,4 +92,3 @@ Check:
 - Whether the key files exist under `services/data/keys`
 - Whether the returned `recordId` is valid
 - Whether the verification request uses the same record
-

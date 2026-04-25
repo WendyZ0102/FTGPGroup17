@@ -23,7 +23,12 @@ export default function Navbar() {
     connectWallet,
     disconnectWallet,
     contractAddress,
-    setContractAddress,
+    coreContractAddress,
+    escrowContractAddress,
+    investmentContractAddress,
+    setCoreContractAddress,
+    setEscrowContractAddress,
+    setInvestmentContractAddress,
     ensureSepolia,
     isSepolia,
     chainIdHex,
@@ -50,7 +55,7 @@ export default function Navbar() {
           </div>
         </div>
 
-        <div className="grid w-full xl:w-auto xl:grid-cols-[220px_320px_auto_auto_auto] gap-3 items-center">
+        <div className="grid w-full xl:w-auto xl:grid-cols-[220px_260px_260px_260px_auto_auto_auto] gap-3 items-center">
           <div className="flex gap-2 items-center">
             <select
               className="glass-input !py-2.5"
@@ -79,9 +84,35 @@ export default function Navbar() {
             <input
               type="text"
               className="w-full pl-10 pr-4 py-2.5 bg-slate-900/50 border border-slate-700/50 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl text-sm transition-all"
-              placeholder="V3 Contract Address (0x...)"
-              value={contractAddress}
-              onChange={(event) => setContractAddress(event.target.value.trim())}
+              placeholder="Core Contract Address (0x...)"
+              value={coreContractAddress}
+              onChange={(event) => setCoreContractAddress(event.target.value.trim())}
+            />
+          </div>
+
+          <div className="relative w-full group">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Settings2 size={16} className="text-slate-400 group-focus-within:text-indigo-400 transition-colors" />
+            </div>
+            <input
+              type="text"
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-900/50 border border-slate-700/50 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl text-sm transition-all"
+              placeholder="Escrow Contract Address (0x...)"
+              value={escrowContractAddress}
+              onChange={(event) => setEscrowContractAddress(event.target.value.trim())}
+            />
+          </div>
+
+          <div className="relative w-full group">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Settings2 size={16} className="text-slate-400 group-focus-within:text-indigo-400 transition-colors" />
+            </div>
+            <input
+              type="text"
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-900/50 border border-slate-700/50 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl text-sm transition-all"
+              placeholder="Investment Contract Address (0x...)"
+              value={investmentContractAddress}
+              onChange={(event) => setInvestmentContractAddress(event.target.value.trim())}
             />
           </div>
 
