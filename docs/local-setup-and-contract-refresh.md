@@ -23,6 +23,25 @@ These files only describe the required variables. They should not hold the team'
 
 These hold the real contract addresses and the real Sepolia RPC URL for local use.
 
+## 1.1 Platform Notes
+
+### macOS
+
+- The shell commands in this guide work directly in Terminal.
+- The PostgreSQL examples below assume Homebrew PostgreSQL 16.
+
+### Windows
+
+- Use **Git Bash** or **WSL** for the shell commands in this guide.
+- Do not run `bootstrap-demo.sh` from plain `cmd.exe`.
+- If PostgreSQL was installed with the official Windows installer, the binaries are usually under:
+
+```text
+C:\Program Files\PostgreSQL\16\bin
+```
+
+- If that directory is not already in `PATH`, either add it to `PATH` or call the binaries with their full path.
+
 ## 2. What You Need Before Starting
 
 - Node.js and npm installed
@@ -36,6 +55,8 @@ These hold the real contract addresses and the real Sepolia RPC URL for local us
 - One reusable Sepolia RPC URL
 
 ## 3. Create The PostgreSQL Database
+
+### macOS
 
 If PostgreSQL is not running yet:
 
@@ -53,6 +74,40 @@ Check that it exists:
 
 ```bash
 /opt/homebrew/opt/postgresql@16/bin/psql -d dpp_group17 -c "select current_database();"
+```
+
+### Windows
+
+If PostgreSQL was installed with the official installer, first make sure the PostgreSQL service is running.
+
+You can do that from:
+
+- `Services`
+- or `pgAdmin`
+
+Then create the database.
+
+If PostgreSQL `bin` is already in `PATH`:
+
+```bash
+createdb dpp_group17
+psql -d dpp_group17 -c "select current_database();"
+```
+
+If PostgreSQL `bin` is not in `PATH`, use the full path.
+
+In **Git Bash**:
+
+```bash
+"/c/Program Files/PostgreSQL/16/bin/createdb.exe" dpp_group17
+"/c/Program Files/PostgreSQL/16/bin/psql.exe" -d dpp_group17 -c "select current_database();"
+```
+
+In **PowerShell**:
+
+```powershell
+& "C:\Program Files\PostgreSQL\16\bin\createdb.exe" dpp_group17
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -d dpp_group17 -c "select current_database();"
 ```
 
 Expected output:
@@ -130,6 +185,8 @@ cd "/path/to/DPP_Group17/frontend" && npm install
 cd "/path/to/DPP_Group17/services" && npm install
 ```
 
+On Windows, run these in **Git Bash** or **WSL**.
+
 ### Step 3
 
 Create the PostgreSQL database as described in section 3.
@@ -160,6 +217,15 @@ INDEXER_BLOCK_BATCH_SIZE=10
 INDEXER_MAX_BATCHES_PER_RUN=1
 ```
 
+### Copying The Config File On Windows
+
+In File Explorer:
+
+1. open the repository root
+2. copy `demo.env.example`
+3. rename the copy to `demo.env.local`
+4. edit it with VS Code, Cursor, or Notepad++
+
 ### Step 5
 
 Run the bootstrap script:
@@ -167,6 +233,8 @@ Run the bootstrap script:
 ```bash
 bash "./scripts/bootstrap-demo.sh" --config "./demo.env.local"
 ```
+
+On Windows, run this in **Git Bash** or **WSL**.
 
 This will:
 
@@ -202,6 +270,8 @@ Then rerun:
 ```bash
 bash "./scripts/bootstrap-demo.sh" --config "./demo.env.local"
 ```
+
+On Windows, again run this in **Git Bash** or **WSL**.
 
 ## 8. What The Bootstrap Script Actually Does
 
@@ -253,6 +323,18 @@ and PostgreSQL:
 
 ```bash
 /opt/homebrew/opt/postgresql@16/bin/psql -d dpp_group17 -c "select count(*) from onchain_events;"
+```
+
+Windows equivalent in **Git Bash**, if PostgreSQL `bin` is not in `PATH`:
+
+```bash
+"/c/Program Files/PostgreSQL/16/bin/psql.exe" -d dpp_group17 -c "select count(*) from onchain_events;"
+```
+
+Windows equivalent in **PowerShell**:
+
+```powershell
+& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -d dpp_group17 -c "select count(*) from onchain_events;"
 ```
 
 If the count is greater than zero after startup, the indexer is writing chain events into PostgreSQL.
