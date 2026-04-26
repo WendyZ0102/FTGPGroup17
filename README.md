@@ -8,7 +8,7 @@ This repository contains a Digital Product Passport (DPP) system split into thre
 - `services/` for off-chain storage, indexing, signing, and aggregation APIs
 - `frontend/` for user interaction and visual workflows
 
-The current deployable stack uses core registry contracts plus separate escrow and investment modules, a SQLite-backed off-chain service, and a route-based Next.js frontend. The goal of this structure is to keep contract logic, backend logic, and UI logic separated so each layer can evolve independently.
+The current deployable stack uses core registry contracts plus separate escrow and investment modules, a SQLite-backed off-chain service, and a route-based Next.js frontend. The backend now normalizes legacy `DATABASE_DRIVER=postgres` values to sqlite so older local `.env.local` files keep working without code changes. The goal of this structure is to keep contract logic, backend logic, and UI logic separated so each layer can evolve independently.
 
 Operational notes:
 
@@ -168,10 +168,11 @@ DPP_Group17/
 - `scripts/dev.sh`: backend development startup script
 
 When `ADMIN_API_KEY` is configured, the backend protects `/v4/admin/*`, `/v4/metadata/prepare`, `/v4/trace/prepare`, and `/v4/evidence/upload`.
-The frontend keeps that key in memory on `/admin/system` and sends it automatically for those protected off-chain requests during the current browser session.
+The frontend keeps that key in memory on `/admin/system` and sends it automatically via `Authorization: Bearer <ADMIN_API_KEY>` or `x-admin-key: <ADMIN_API_KEY>` for those protected off-chain requests during the current browser session.
 The evidence verification and read-only endpoints remain public so the frontend can still inspect stored records.
 The off-chain service stores runtime-generated Ed25519 key material under `services/data/keys/` and local JSON/binary objects under `services/data/storage/`. The tracked files in those folders are only placeholders or documentation, and the PEM/object payloads are created at runtime.
 The product timeline endpoint uses the backend's configured contract addresses by default; the frontend does not need to pass the addresses manually unless you want to override the filter.
+If you still have an older local config with `DATABASE_DRIVER=postgres`, startup now treats it as sqlite automatically.
 
 ### 3.4 `scripts/` - Project-level helpers
 

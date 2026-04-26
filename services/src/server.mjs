@@ -27,9 +27,6 @@ if (existsSync(localEnvPath)) {
 }
 
 const config = createConfigV4();
-if (config.databaseDriver !== "sqlite") {
-  throw new Error(`Unsupported DATABASE_DRIVER: ${config.databaseDriver}. This project now runs in sqlite-only mode.`);
-}
 const database = createDatabaseV4({ databaseFilePath: config.databaseFilePath });
 const storage = createLocalObjectStorageV4({
   storageRootDir: config.storageRootDir,

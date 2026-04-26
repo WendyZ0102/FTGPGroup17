@@ -46,7 +46,8 @@ function migrateLegacyDatabaseFileNameV4({ configuredPath, explicitPathFromEnv }
 export function createConfigV4() {
   const port = parseNumberEnvV4(process.env.PORT, 8788);
   const publicBaseUrl = (process.env.PUBLIC_BASE_URL || `http://localhost:${port}`).replace(/\/$/, "");
-  const databaseDriver = (process.env.DATABASE_DRIVER || "sqlite").trim().toLowerCase();
+  const rawDatabaseDriver = (process.env.DATABASE_DRIVER || "sqlite").trim().toLowerCase();
+  const databaseDriver = rawDatabaseDriver === "postgres" ? "sqlite" : rawDatabaseDriver;
   const databasePathFromEnv = process.env.DATABASE_FILE_PATH;
   const databaseFilePath = resolveProjectPathV4(databasePathFromEnv, "./data/dpp.sqlite");
   const storageRootDir = resolveProjectPathV4(process.env.STORAGE_ROOT_DIR, "./data/storage");

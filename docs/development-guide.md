@@ -46,6 +46,11 @@ DATABASE_DRIVER=sqlite
 DATABASE_FILE_PATH=./data/dpp.sqlite
 ```
 
+Legacy configs:
+
+- If an older local `.env.local` still sets `DATABASE_DRIVER=postgres`, the service now normalizes it to sqlite at startup.
+- You can still update the file to `DATABASE_DRIVER=sqlite` manually, but it is no longer required for local development.
+
 Legacy file name migration:
 
 - If an older local file `services/data/offchain.sqlite` exists, startup will automatically rename it to `services/data/dpp.sqlite` (including `-shm` / `-wal` sidecar files when present).
@@ -61,7 +66,6 @@ When configured, requests to `/v4/admin/*`, `/v4/metadata/prepare`, `/v4/trace/p
 must include one of:
 - `Authorization: Bearer <ADMIN_API_KEY>`
 - `x-admin-key: <ADMIN_API_KEY>`
-- `?adminKey=<ADMIN_API_KEY>` (recommended only for local debugging)
 
 The evidence verification endpoint and the read-only storage/timeline endpoints remain public.
 

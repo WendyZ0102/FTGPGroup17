@@ -16,8 +16,7 @@ import { createTimelineRouterV4 } from "./routes/timelineRoutes.mjs";
 export function isAdminRequestAuthorizedV4({
   adminApiKey,
   authorizationHeader,
-  adminKeyHeader,
-  adminKeyQuery
+  adminKeyHeader
 }) {
   if (!adminApiKey) return true;
 
@@ -25,8 +24,7 @@ export function isAdminRequestAuthorizedV4({
   const bearerPrefix = "Bearer ";
   const bearerValue = authHeader.startsWith(bearerPrefix) ? authHeader.slice(bearerPrefix.length).trim() : "";
   const headerValue = String(adminKeyHeader || "").trim();
-  const queryValue = String(adminKeyQuery || "").trim();
-  const suppliedKey = bearerValue || headerValue || queryValue;
+  const suppliedKey = bearerValue || headerValue;
   return suppliedKey.length > 0 && suppliedKey === adminApiKey;
 }
 
@@ -37,8 +35,7 @@ export function createAppV4({ config, database, storage, evidenceSigner, indexer
     if (!isAdminRequestAuthorizedV4({
       adminApiKey: config.adminApiKey,
       authorizationHeader: req.get("authorization"),
-      adminKeyHeader: req.get("x-admin-key"),
-      adminKeyQuery: req.query.adminKey
+      adminKeyHeader: req.get("x-admin-key")
     })) {
       res.status(401).json({ message: "Unauthorized admin request." });
       return;

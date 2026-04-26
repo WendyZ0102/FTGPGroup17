@@ -26,6 +26,7 @@ export const PRODUCT_PASSPORT_ABI_V4 = [
   "function unpause() external",
   "function paused() external view returns (bool)",
   "event ProductRegistered(bytes32 indexed productId, address indexed manufacturer, string metadataURI, bytes32 metadataHash, uint64 timestamp)",
+  "event ProductMetadataUpdated(bytes32 indexed productId, address indexed operator, string metadataURI, bytes32 metadataHash, uint64 timestamp)",
   "event ProductMetadataUpdatedV3(bytes32 indexed productId, address indexed operator, string oldMetadataURI, string newMetadataURI, bytes32 oldMetadataHash, bytes32 newMetadataHash, uint64 timestamp)",
   "event TraceRecordAdded(bytes32 indexed productId, uint64 indexed index, address indexed operator, string recordURI, bytes32 recordHash, bytes32 prevTraceHash, bytes32 newTraceHash, uint64 timestamp)",
   "event ProductStatusUpdated(bytes32 indexed productId, address indexed operator, uint8 prevStatus, uint8 newStatus, uint64 timestamp)",

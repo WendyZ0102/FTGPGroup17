@@ -153,7 +153,7 @@ export async function loadProductHistoryV4(
 
   const eventGroups = await Promise.all([
     contract.queryFilter(contract.filters.ProductRegistered(productIdBytes32), 0, "latest"),
-    contract.queryFilter(contract.filters.ProductMetadataUpdatedV3(productIdBytes32), 0, "latest"),
+    contract.queryFilter(contract.filters.ProductMetadataUpdated(productIdBytes32), 0, "latest"),
     contract.queryFilter(contract.filters.TraceRecordAdded(productIdBytes32), 0, "latest"),
     contract.queryFilter(contract.filters.ProductStatusUpdated(productIdBytes32), 0, "latest"),
     contract.queryFilter(contract.filters.ProductVerified(productIdBytes32), 0, "latest"),
