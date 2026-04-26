@@ -1,4 +1,5 @@
 import { Router } from "express";
+import fs from "node:fs";
 import { z } from "zod";
 import { normalizeProductIdV4, toBytes32HexV4 } from "../core/hashCore.mjs";
 
@@ -24,11 +25,12 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
   const router = Router();
 
   router.post("/v4/metadata/prepare", requireAdminV4, async (req, res, next) => {
+    let savedObject;
     try {
       const payload = metadataSchemaV4.parse(req.body);
       const now = new Date().toISOString();
       const normalizedProductId = normalizeProductIdV4(payload.productId);
-      const savedObject = storage.saveJsonObjectV4({
+      savedObject = storage.saveJsonObjectV4({
         objectType: "metadata",
         productId: payload.productId,
         payload: {
@@ -40,20 +42,22 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
         }
       });
 
-      await database.insertObjectRecordV4({
-        id: savedObject.objectId,
-        objectType: "metadata",
-        productIdRaw: payload.productId,
-        productIdNormalized: normalizedProductId,
-        ownerAddress: payload.manufacturerAddress,
-        objectUri: savedObject.objectUri,
-        contentHash: toBytes32HexV4(savedObject.digestHex),
-        digestHex: savedObject.digestHex,
-        storagePath: savedObject.storagePath,
-        fileName: savedObject.objectId,
-        mimeType: savedObject.mimeType,
-        metadataJson: payload.metadata,
-        createdAt: now
+      database.withTransactionV4(() => {
+        database.insertObjectRecordV4({
+          id: savedObject.objectId,
+          objectType: "metadata",
+          productIdRaw: payload.productId,
+          productIdNormalized: normalizedProductId,
+          ownerAddress: payload.manufacturerAddress,
+          objectUri: savedObject.objectUri,
+          contentHash: toBytes32HexV4(savedObject.digestHex),
+          digestHex: savedObject.digestHex,
+          storagePath: savedObject.storagePath,
+          fileName: savedObject.objectId,
+          mimeType: savedObject.mimeType,
+          metadataJson: payload.metadata,
+          createdAt: now
+        });
       });
 
       res.json({
@@ -63,16 +67,20 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
         storageMode: "local-object-storage-v4"
       });
     } catch (error) {
+      if (savedObject?.storagePath && fs.existsSync(savedObject.storagePath)) {
+        fs.unlinkSync(savedObject.storagePath);
+      }
       next(error);
     }
   });
 
   router.post("/v4/trace/prepare", requireAdminV4, async (req, res, next) => {
+    let savedObject;
     try {
       const payload = traceSchemaV4.parse(req.body);
       const now = new Date().toISOString();
       const normalizedProductId = normalizeProductIdV4(payload.productId);
-      const savedObject = storage.saveJsonObjectV4({
+      savedObject = storage.saveJsonObjectV4({
         objectType: "trace",
         productId: payload.productId,
         payload: {
@@ -83,20 +91,22 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
         }
       });
 
-      await database.insertObjectRecordV4({
-        id: savedObject.objectId,
-        objectType: "trace",
-        productIdRaw: payload.productId,
-        productIdNormalized: normalizedProductId,
-        ownerAddress: null,
-        objectUri: savedObject.objectUri,
-        contentHash: toBytes32HexV4(savedObject.digestHex),
-        digestHex: savedObject.digestHex,
-        storagePath: savedObject.storagePath,
-        fileName: savedObject.objectId,
-        mimeType: savedObject.mimeType,
-        metadataJson: payload.tracePayload,
-        createdAt: now
+      database.withTransactionV4(() => {
+        database.insertObjectRecordV4({
+          id: savedObject.objectId,
+          objectType: "trace",
+          productIdRaw: payload.productId,
+          productIdNormalized: normalizedProductId,
+          ownerAddress: null,
+          objectUri: savedObject.objectUri,
+          contentHash: toBytes32HexV4(savedObject.digestHex),
+          digestHex: savedObject.digestHex,
+          storagePath: savedObject.storagePath,
+          fileName: savedObject.objectId,
+          mimeType: savedObject.mimeType,
+          metadataJson: payload.tracePayload,
+          createdAt: now
+        });
       });
 
       res.json({
@@ -106,6 +116,9 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
         storageMode: "local-object-storage-v4"
       });
     } catch (error) {
+      if (savedObject?.storagePath && fs.existsSync(savedObject.storagePath)) {
+        fs.unlinkSync(savedObject.storagePath);
+      }
       next(error);
     }
   });

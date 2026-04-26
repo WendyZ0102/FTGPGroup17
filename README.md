@@ -115,6 +115,8 @@ DPP_Group17/
 │  ├─ .env.example
 │  └─ package.json
 ├─ scripts/
+│  ├─ bootstrap-demo.sh
+│  ├─ runAll.sh
 │  ├─ runChecks.sh
 │  ├─ runFrontend.sh
 │  └─ runServices.sh
@@ -152,7 +154,7 @@ DPP_Group17/
 - `src/`: core backend code
 - `src/routes/`: HTTP API routes for health, prepare, evidence, timeline, and admin flows
 - `src/database/`: SQLite persistence layer
-- `src/indexer/`: on-chain event indexer; on a fresh database it backfills from block `0` unless `INDEXER_START_BLOCK` is set
+- `src/indexer/`: on-chain event indexer; on a fresh database it backfills from block `0` unless `INDEXER_START_BLOCK` is set, and it can track either a single legacy registry address or the separate core / escrow / investment module addresses
 - `src/storage/`: local object storage
 - `src/signing/`: evidence signing and verification
 - `tests/`: backend unit tests
@@ -163,12 +165,15 @@ When `ADMIN_API_KEY` is configured, the backend protects `/v4/admin/*`, `/v4/met
 The frontend stores that key locally on `/admin/system` and sends it automatically for those protected off-chain requests.
 The evidence verification and read-only endpoints remain public so the frontend can still inspect stored records.
 The off-chain service stores runtime-generated Ed25519 key material under `services/data/keys/` and local JSON/binary objects under `services/data/storage/`. The tracked files in those folders are only placeholders or documentation, and the PEM/object payloads are created at runtime.
+The product timeline endpoint uses the backend's configured contract addresses by default; the frontend does not need to pass the addresses manually unless you want to override the filter.
 
 ### 3.4 `scripts/` - Project-level helpers
 
 - `runServices.sh`: start the off-chain services
 - `runFrontend.sh`: start the frontend and configure the default off-chain endpoint
 - `runChecks.sh`: run backend tests and frontend TypeScript type checking
+- `runAll.sh`: start the off-chain services and frontend together
+- `bootstrap-demo.sh`: generate local `.env` files for a deployed demo stack, then optionally start the app
 
 ### 3.5 `docs/` - Project documentation
 

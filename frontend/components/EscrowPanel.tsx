@@ -56,6 +56,13 @@ export default function EscrowPanel() {
   const [feedback, setFeedback] = useState("");
 
   const canConfigureEscrow = permissions.canManageRoles || currentRoleProfile.isManufacturer;
+  const canSetCustodian = Boolean(
+    permissions.canManageRoles ||
+    currentRoleProfile.isManufacturer ||
+    (address &&
+      escrowState.customer !== EMPTY_ESCROW_STATE_V5.customer &&
+      address.toLowerCase() === escrowState.customer.toLowerCase())
+  );
 
   const ensureReadyV5 = () => {
     if (!productId.trim()) {
@@ -197,7 +204,7 @@ export default function EscrowPanel() {
         <section className="space-y-4">
           <div className="rounded-2xl border border-slate-800 bg-slate-950/40 p-4 space-y-3">
             <h3 className="font-semibold text-white">1. Bind Customer And Custodian</h3>
-            <PermissionHintV5 label="Admin / Manufacturer" description="Use the core owner role to bind the product to an end customer and to prepare the escrow roles." />
+            <PermissionHintV5 label="Admin / Manufacturer / Customer" description="Use the core owner role or the bound customer to configure the payment custodian." />
             <input className="glass-input" value={customerAddress} onChange={(event) => setCustomerAddress(event.target.value)} placeholder="Customer address (0x...)" />
             <button
               type="button"
@@ -215,7 +222,7 @@ export default function EscrowPanel() {
             <input className="glass-input" value={custodianAddress} onChange={(event) => setCustodianAddress(event.target.value)} placeholder="Custodian address (0x...)" />
             <button
               type="button"
-              disabled={loading}
+              disabled={loading || !canSetCustodian}
               onClick={() =>
                 void executeEscrowTx(
                   () => setPaymentCustodianV5(signer!, escrowContractAddress, { productId, custodian: custodianAddress.trim() }),

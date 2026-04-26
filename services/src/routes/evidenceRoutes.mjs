@@ -1,4 +1,5 @@
 import { Router } from "express";
+import fs from "node:fs";
 import multer from "multer";
 import { z } from "zod";
 import { createEvidenceManifestV4 } from "../signing/evidenceSigner.mjs";
@@ -29,6 +30,7 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner, requ
   const router = Router();
 
   router.post("/v4/evidence/upload", requireAdminV4, uploadMiddlewareV4.single("file"), async (req, res, next) => {
+    let savedFile;
     try {
       if (!req.file) {
         throw new Error("An evidence file must be uploaded.");
@@ -39,31 +41,12 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner, requ
       const operatorAddress = String(req.body.operatorAddress || "").trim() || null;
       const uploadedAt = new Date().toISOString();
 
-      const savedFile = storage.saveBinaryObjectV4({
+      savedFile = storage.saveBinaryObjectV4({
         objectType: "evidence",
         productId: productIdRaw || "evidence",
         buffer: req.file.buffer,
         originalFileName: req.file.originalname,
         mimeType: req.file.mimetype
-      });
-
-      const objectRecord = await database.insertObjectRecordV4({
-        id: savedFile.objectId,
-        objectType: "evidence",
-        productIdRaw,
-        productIdNormalized,
-        ownerAddress: operatorAddress,
-        objectUri: savedFile.objectUri,
-        contentHash: toBytes32HexV4(savedFile.digestHex),
-        digestHex: savedFile.digestHex,
-        storagePath: savedFile.storagePath,
-        fileName: savedFile.fileName,
-        mimeType: savedFile.mimeType,
-        metadataJson: {
-          fileSize: req.file.size,
-          fieldName: req.file.fieldname
-        },
-        createdAt: uploadedAt
       });
 
       const manifest = createEvidenceManifestV4({
@@ -80,18 +63,39 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner, requ
 
       const signedManifest = evidenceSigner.signEvidenceManifestV4(manifest);
       const recordId = `evidence-${savedFile.objectId}`;
-      const evidenceRecord = await database.insertEvidenceRecordV4({
-        id: recordId,
-        productIdRaw,
-        productIdNormalized,
-        objectRecordId: objectRecord.id,
-        evidenceUri: savedFile.objectUri,
-        evidenceHash: toBytes32HexV4(savedFile.digestHex),
-        manifest,
-        signatureBase64: signedManifest.signatureBase64,
-        publicKeyPem: signedManifest.publicKeyPem,
-        algorithm: signedManifest.algorithm,
-        createdAt: uploadedAt
+      const evidenceRecord = database.withTransactionV4(() => {
+        const objectRecord = database.insertObjectRecordV4({
+          id: savedFile.objectId,
+          objectType: "evidence",
+          productIdRaw,
+          productIdNormalized,
+          ownerAddress: operatorAddress,
+          objectUri: savedFile.objectUri,
+          contentHash: toBytes32HexV4(savedFile.digestHex),
+          digestHex: savedFile.digestHex,
+          storagePath: savedFile.storagePath,
+          fileName: savedFile.fileName,
+          mimeType: savedFile.mimeType,
+          metadataJson: {
+            fileSize: req.file.size,
+            fieldName: req.file.fieldname
+          },
+          createdAt: uploadedAt
+        });
+
+        return database.insertEvidenceRecordV4({
+          id: recordId,
+          productIdRaw,
+          productIdNormalized,
+          objectRecordId: objectRecord.id,
+          evidenceUri: savedFile.objectUri,
+          evidenceHash: toBytes32HexV4(savedFile.digestHex),
+          manifest,
+          signatureBase64: signedManifest.signatureBase64,
+          publicKeyPem: signedManifest.publicKeyPem,
+          algorithm: signedManifest.algorithm,
+          createdAt: uploadedAt
+        });
       });
 
       res.json({
@@ -107,6 +111,9 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner, requ
         stored: evidenceRecord != null
       });
     } catch (error) {
+      if (savedFile?.storagePath && fs.existsSync(savedFile.storagePath)) {
+        fs.unlinkSync(savedFile.storagePath);
+      }
       next(error);
     }
   });

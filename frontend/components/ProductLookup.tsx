@@ -27,7 +27,7 @@ type ChainHistoryEntryV4 = {
 };
 
 export default function ProductLookup() {
-  const { provider, contractAddress, coreContractAddress, escrowContractAddress, investmentContractAddress } = useWeb3V4();
+  const { provider, contractAddress, escrowContractAddress, investmentContractAddress } = useWeb3V4();
   const [searchInput, setSearchInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [productData, setProductData] = useState<ProductViewV4 | null>(null);
@@ -76,11 +76,7 @@ export default function ProductLookup() {
           [...coreHistory, ...financeHistory].sort(compareChainHistoryItemsV4) as ChainHistoryEntryV4[]
         ),
         offchainEnabled
-          ? getProductTimelineV4(offchainBaseUrl, searchInput.trim(), {
-              contractAddress: [coreContractAddress, escrowContractAddress, investmentContractAddress].filter(
-                (value): value is string => Boolean(value)
-              )
-            }).catch((timelineErrorValue: any) => {
+          ? getProductTimelineV4(offchainBaseUrl, searchInput.trim()).catch((timelineErrorValue: any) => {
               setTimelineError(timelineErrorValue?.message || "The off-chain timeline is temporarily unavailable.");
               return [] as TimelineItemV4[];
             })

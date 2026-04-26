@@ -250,6 +250,22 @@ export function createDatabaseV4({ databaseFilePath }) {
   }
 
   return {
+    withTransactionV4(callback) {
+      database.exec("BEGIN IMMEDIATE TRANSACTION;");
+      try {
+        const result = callback();
+        database.exec("COMMIT;");
+        return result;
+      } catch (error) {
+        try {
+          database.exec("ROLLBACK;");
+        } catch {
+          // Ignore rollback failures so the original error is preserved.
+        }
+        throw error;
+      }
+    },
+
     closeV4() {
       database.close();
     },
