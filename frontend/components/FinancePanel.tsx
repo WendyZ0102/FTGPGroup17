@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
+import { parseEther } from "ethers";
 import { AlertCircle, Banknote, CircleDollarSign, ClipboardList, Loader2, RefreshCcw, TrendingUp } from "lucide-react";
-import { formatEther, parseEther } from "ethers";
 import { useWeb3V4 } from "../lib/Web3Context";
 import {
   InvestmentTermsV5,
@@ -20,6 +20,7 @@ import {
   withdrawInvestmentCapitalV5
 } from "../lib/financialContractService";
 import { buildPermissionMatrixV4 } from "../lib/roleMatrix";
+import { PermissionHintV5, formatEthV5, parseEthInputV5, parseUnitsInputV5 } from "./financeShared";
 
 /*
  * V5 finance panel.
@@ -67,36 +68,6 @@ const DEMO_VALUES_V5 = [
   ["Capital withdrawal", "0.02 ETH"],
   ["Return pool deposit", "0.06 ETH"]
 ];
-
-function formatEthV5(value: bigint): string {
-  return `${formatEther(value)} ETH`;
-}
-
-function parseEthInputV5(value: string, fieldName: string): bigint {
-  const trimmedValue = value.trim();
-  if (!trimmedValue) {
-    throw new Error(`${fieldName} is required.`);
-  }
-  return parseEther(trimmedValue);
-}
-
-function parseUnitsInputV5(value: string): bigint {
-  const trimmedValue = value.trim();
-  if (!trimmedValue) {
-    throw new Error("Redeem units are required.");
-  }
-  return BigInt(trimmedValue);
-}
-
-function PermissionHintV5({ label, description }: { label: string; description: string }) {
-  return (
-    <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/10 px-3 py-2 text-xs text-cyan-100">
-      <span className="font-semibold text-cyan-200">Allowed: {label}</span>
-      <span className="block mt-1 text-cyan-100/80">{description}</span>
-    </div>
-  );
-}
-
 export default function FinancePanel() {
   const { provider, signer, address, investmentContractAddress, isSepolia, currentRoleProfile } = useWeb3V4();
   const permissions = buildPermissionMatrixV4(currentRoleProfile);
@@ -118,7 +89,15 @@ export default function FinancePanel() {
   const [feedback, setFeedback] = useState("");
 
   const canConfigureTerms = permissions.canManageRoles || currentRoleProfile.isManufacturer;
-  const canWithdrawCapital = permissions.canManageRoles || currentRoleProfile.isManufacturer;
+  const canOpenRedemption = permissions.canManageRoles || currentRoleProfile.isManufacturer;
+  const canWithdrawCapital = permissions.canManageRoles
+    || currentRoleProfile.isManufacturer
+    || Boolean(
+      address &&
+      terms.capitalReceiver &&
+      terms.capitalReceiver !== "0x0000000000000000000000000000000000000000" &&
+      address.toLowerCase() === terms.capitalReceiver.toLowerCase()
+    );
 
   const ensureReadyV5 = () => {
     if (!productId.trim()) {
@@ -243,7 +222,7 @@ export default function FinancePanel() {
   };
 
   const handleOpenRedemption = () => {
-    if (!canWithdrawCapital) {
+    if (!canOpenRedemption) {
       setFeedback("Only an admin or product manufacturer can open redemption.");
       return;
     }
@@ -259,7 +238,7 @@ export default function FinancePanel() {
       () =>
         redeemInvestmentUnitsV5(signer!, investmentContractAddress, {
           productId,
-          units: parseUnitsInputV5(redeemUnits)
+          units: parseUnitsInputV5(redeemUnits, "Redeem units")
         }),
       "Investment units redeemed."
     );
@@ -420,7 +399,7 @@ export default function FinancePanel() {
                 description="Confirms that the product has reached a settlement-ready lifecycle state before investors redeem."
               />
               <p className="text-xs text-slate-400">The product must be in a post-delivery status such as Sold, Repaired, Recycled, or Retired.</p>
-              <button type="button" onClick={handleOpenRedemption} disabled={loading || !canWithdrawCapital} className="glass-button-muted w-full">
+              <button type="button" onClick={handleOpenRedemption} disabled={loading || !canOpenRedemption} className="glass-button-muted w-full">
                 Open Redemption
               </button>
             </div>

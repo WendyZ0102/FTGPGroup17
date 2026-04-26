@@ -11,6 +11,14 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SERVICE_PID=""
 FRONTEND_PID=""
 
+ensure_dependencies() {
+  local app_dir="$1"
+  if [ ! -d "$app_dir/node_modules" ]; then
+    printf '[runAll] installing dependencies in %s\n' "$app_dir"
+    (cd "$app_dir" && npm ci)
+  fi
+}
+
 cleanup() {
   if [ -n "$SERVICE_PID" ] && kill -0 "$SERVICE_PID" 2>/dev/null; then
     kill "$SERVICE_PID" 2>/dev/null || true
@@ -21,6 +29,9 @@ cleanup() {
 }
 
 trap cleanup EXIT INT TERM
+
+ensure_dependencies "$ROOT_DIR/services"
+ensure_dependencies "$ROOT_DIR/frontend"
 
 printf '\n[runAll] starting off-chain services\n'
 (

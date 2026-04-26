@@ -82,7 +82,9 @@ export function createConfigV4() {
     indexerCoreContractAddress: resolvedIndexerCoreContractAddress,
     indexerEscrowContractAddress,
     indexerInvestmentContractAddress,
-    indexerStartBlock: process.env.INDEXER_START_BLOCK ? parseNumberEnvV4(process.env.INDEXER_START_BLOCK, 0) : null,
+    indexerStartBlock: process.env.INDEXER_START_BLOCK != null && process.env.INDEXER_START_BLOCK !== ""
+      ? parseNumberEnvV4(process.env.INDEXER_START_BLOCK, 0)
+      : null,
     indexerPollIntervalMs: parseNumberEnvV4(process.env.INDEXER_POLL_INTERVAL_MS, 15000),
     indexerBlockBatchSize: parseNumberEnvV4(process.env.INDEXER_BLOCK_BATCH_SIZE, 500),
     indexerMaxBatchesPerRun: parseNumberEnvV4(process.env.INDEXER_MAX_BATCHES_PER_RUN, 1)

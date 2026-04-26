@@ -61,9 +61,6 @@ export function createAppV4({ config, database, storage, evidenceSigner, indexer
   app.use(express.json({ limit: "2mb" }));
 
   app.use("/v4/admin", requireAdminV4);
-  app.use("/v4/metadata/prepare", requireAdminV4);
-  app.use("/v4/trace/prepare", requireAdminV4);
-  app.use("/v4/evidence/upload", requireAdminV4);
 
   app.use(createHealthRouterV4({ config, indexer }));
   app.use(createPrepareRouterV4({ storage, database }));
@@ -73,7 +70,11 @@ export function createAppV4({ config, database, storage, evidenceSigner, indexer
 
   app.use((error, _req, res, _next) => {
     const message = error instanceof Error ? error.message : String(error);
-    res.status(400).json({ message });
+    const statusCode =
+      (typeof error?.statusCode === "number" && error.statusCode) ||
+      (typeof error?.status === "number" && error.status) ||
+      (error?.name === "ZodError" ? 400 : 500);
+    res.status(statusCode).json({ message });
   });
 
   return app;

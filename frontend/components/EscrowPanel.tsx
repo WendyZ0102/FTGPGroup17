@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { AlertCircle, HandCoins, Loader2, RefreshCcw, ShieldCheck, Wallet } from "lucide-react";
-import { formatEther, parseEther } from "ethers";
 import { useWeb3V4 } from "../lib/Web3Context";
 import {
   PaymentEscrowStateV5,
@@ -20,6 +19,7 @@ import {
   setPaymentCustodianV5
 } from "../lib/financialContractService";
 import { buildPermissionMatrixV4 } from "../lib/roleMatrix";
+import { PermissionHintV5, formatEthV5, parseEthInputV5, parseUnitsInputV5 } from "./financeShared";
 
 const EMPTY_ESCROW_STATE_V5: PaymentEscrowStateV5 = {
   customer: "0x0000000000000000000000000000000000000000",
@@ -33,35 +33,6 @@ const EMPTY_PARTICIPANT_STATE_V5: ParticipantPaymentStateV5 = {
   releasedUnits: BigInt(0),
   custodiedUnits: BigInt(0)
 };
-
-function formatEthV5(value: bigint): string {
-  return `${formatEther(value)} ETH`;
-}
-
-function parseEthInputV5(value: string, fieldName: string): bigint {
-  const trimmedValue = value.trim();
-  if (!trimmedValue) {
-    throw new Error(`${fieldName} is required.`);
-  }
-  return parseEther(trimmedValue);
-}
-
-function parseUnitsInputV5(value: string, fieldName: string): bigint {
-  const trimmedValue = value.trim();
-  if (!trimmedValue) {
-    throw new Error(`${fieldName} is required.`);
-  }
-  return BigInt(trimmedValue);
-}
-
-function PermissionHintV5({ label, description }: { label: string; description: string }) {
-  return (
-    <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/10 px-3 py-2 text-xs text-cyan-100">
-      <span className="font-semibold text-cyan-200">Allowed: {label}</span>
-      <span className="block mt-1 text-cyan-100/80">{description}</span>
-    </div>
-  );
-}
 
 export default function EscrowPanel() {
   const { provider, signer, address, escrowContractAddress, isSepolia, currentRoleProfile } = useWeb3V4();

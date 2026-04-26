@@ -1,3 +1,5 @@
+import { getStoredAdminApiKeyV4 } from "./runtimeConfig";
+
 /*
  * V4 off-chain service client layer.
  * Notes:
@@ -95,13 +97,26 @@ export interface AdminSummaryResponseV4 {
   };
 }
 
-async function jsonFetchV4<T>(url: string, init: RequestInit): Promise<T> {
+async function jsonFetchV4<T>(
+  url: string,
+  init: RequestInit,
+  options: { includeAdminAuth?: boolean } = {}
+): Promise<T> {
+  const headers = new Headers(init.headers || undefined);
+  if (!(init.body instanceof FormData) && !headers.has("content-type")) {
+    headers.set("content-type", "application/json");
+  }
+
+  if (options.includeAdminAuth) {
+    const adminApiKey = getStoredAdminApiKeyV4();
+    if (adminApiKey && !headers.has("x-admin-key") && !headers.has("authorization")) {
+      headers.set("x-admin-key", adminApiKey);
+    }
+  }
+
   const response = await fetch(url, {
     ...init,
-    headers: {
-      ...(init.body instanceof FormData ? {} : { "content-type": "application/json" }),
-      ...(init.headers || {})
-    }
+    headers
   });
 
   if (!response.ok) {
@@ -193,9 +208,9 @@ export async function getHealthV4(baseUrl: string): Promise<HealthResponseV4> {
 }
 
 export async function getIndexerStatusV4(baseUrl: string): Promise<IndexerStatusV4> {
-  return jsonFetchV4(`${baseUrl}/v4/admin/indexer/status`, { method: "GET" });
+  return jsonFetchV4(`${baseUrl}/v4/admin/indexer/status`, { method: "GET" }, { includeAdminAuth: true });
 }
 
 export async function getAdminSummaryV4(baseUrl: string): Promise<AdminSummaryResponseV4> {
-  return jsonFetchV4(`${baseUrl}/v4/admin/summary`, { method: "GET" });
+  return jsonFetchV4(`${baseUrl}/v4/admin/summary`, { method: "GET" }, { includeAdminAuth: true });
 }

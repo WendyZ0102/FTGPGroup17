@@ -8,7 +8,7 @@ This repository contains a Digital Product Passport (DPP) system split into thre
 - `services/` for off-chain storage, indexing, signing, and aggregation APIs
 - `frontend/` for user interaction and visual workflows
 
-The goal of this structure is to keep contract logic, backend logic, and UI logic separated so each layer can evolve independently.
+The current deployable stack uses core registry contracts plus separate escrow and investment modules, a SQLite-backed off-chain service, and a route-based Next.js frontend. The goal of this structure is to keep contract logic, backend logic, and UI logic separated so each layer can evolve independently.
 
 ## 2. Repository Structure
 
@@ -16,7 +16,7 @@ The goal of this structure is to keep contract logic, backend logic, and UI logi
 DPP_Group17/
 ├─ contracts/
 │  ├─ ProductPassportCoreRegistry.sol
-│  ├─ ProductPassportRegistry.sol
+│  ├─ ProductPassportRegistry.sol   # legacy monolithic registry kept for reference
 │  ├─ core/
 │  │  ├─ ProductPassportErrors.sol
 │  │  ├─ ProductPassportEvents.sol
@@ -34,6 +34,7 @@ DPP_Group17/
 │  ├─ components/
 │  │  ├─ ActionPanel.tsx
 │  │  ├─ AdminRoleManager.tsx
+│  │  ├─ ContractSettingsPanel.tsx
 │  │  ├─ Navbar.tsx
 │  │  ├─ ProductLookup.tsx
 │  │  └─ RegistrationForm.tsx
@@ -43,6 +44,7 @@ DPP_Group17/
 │  │  ├─ contractFinanceABI.ts
 │  │  ├─ contractService.ts
 │  │  ├─ financialContractService.ts
+│  │  ├─ financeShared.tsx
 │  │  ├─ hashCore.ts
 │  │  ├─ offchainService.ts
 │  │  ├─ roleMatrix.ts
@@ -57,8 +59,8 @@ DPP_Group17/
 ├─ services/
 │  ├─ data/
 │  │  ├─ keys/
-│  │  │  ├─ evidencePrivateKey.pem
-│  │  │  └─ evidencePublicKey.pem
+│  │  │  ├─ evidencePrivateKeyV4.pem
+│  │  │  └─ evidencePublicKeyV4.pem
 │  │  ├─ storage/
 │  │  │  ├─ evidence/
 │  │  │  └─ metadata/
@@ -107,7 +109,7 @@ DPP_Group17/
 ### 3.1 `contracts/` - On-chain layer
 
 - `ProductPassportCoreRegistry.sol`: core product passport workflow, including registration, status management, verification, and permission checks
-- `ProductPassportRegistry.sol`: main contract that extends the core layer with payment escrow and investment financing
+- `ProductPassportRegistry.sol`: legacy monolithic registry kept for reference; current deployments use `ProductPassportCoreRegistry.sol`, `ProductPassportEscrowModule.sol`, and `ProductPassportInvestmentModule.sol`
 - `core/ProductPassportTypes.sol`: product status enums and product data structures
 - `core/ProductPassportErrors.sol`: core business custom errors
 - `core/ProductPassportEvents.sol`: core business events
@@ -119,8 +121,8 @@ DPP_Group17/
 ### 3.2 `frontend/` - UI and interaction layer
 
 - `app/`: Next.js entry pages and global styles
-- `components/`: feature-oriented UI components for lookup, registration, management, and administration
-- `lib/`: wallet integration, contract calls, off-chain API calls, role matrix, and hashing utilities
+- `components/`: feature-oriented UI components for lookup, registration, management, settings, and administration
+- `lib/`: wallet integration, contract calls, off-chain API calls, role matrix, finance helpers, and hashing utilities
 - `types/ethereumGlobal.d.ts`: browser wallet injection type definitions
 - `package.json`: frontend dependencies and scripts
 
@@ -129,7 +131,7 @@ DPP_Group17/
 - `src/`: core backend code
 - `src/routes/`: HTTP API routes
 - `src/database/`: SQLite persistence layer
-- `src/indexer/`: on-chain event indexer
+- `src/indexer/`: on-chain event indexer; on a fresh database it backfills from block `0` unless `INDEXER_START_BLOCK` is set
 - `src/storage/`: local object storage
 - `src/signing/`: evidence signing and verification
 - `tests/`: backend unit tests
@@ -149,7 +151,7 @@ DPP_Group17/
 
 ## 4. Quick Start
 
-### 4.0 Start the full local stack
+### 4.1 Start the full local stack
 
 ```bash
 cd /.../DPP_Group17
@@ -158,29 +160,12 @@ cd /.../DPP_Group17
 
 This starts the off-chain services and the frontend together.
 
-### 4.1 Start the backend services
 
-```bash
-cd /.../DPP_Group17
-./scripts/runServices.sh
-```
 
-### 4.2 Start the frontend
-
-```bash
-cd /.../DPP_Group17
-./scripts/runFrontend.sh
-```
-
-### 4.3 Run checks
+### 4.2 Run checks
 
 ```bash
 cd /.../DPP_Group17
 ./scripts/runChecks.sh
 ```
 
-## 5. Demo Guide
-
-- Product-backed finance explanation and demo flow: [`docs/finance-demo-guide.md`](docs/finance-demo-guide.md)
-- End-to-end presentation script: [`docs/end-to-end-demo-script.md`](docs/end-to-end-demo-script.md)
-- Local development guide: [`docs/development-guide.md`](docs/development-guide.md)

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, CheckCircle2, Database, Loader2, RefreshCcw, ServerCog, Shield, ToggleLeft, ToggleRight } from "lucide-react";
 import { useWeb3V4 } from "../lib/Web3Context";
 import {
@@ -46,29 +46,35 @@ export default function AdminRoleManager() {
   const [feedback, setFeedback] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const loadSystemStatus = async () => {
+  const loadSystemStatus = useCallback(async () => {
     if (!offchainEnabled) {
       setBackendHealth("Backend not enabled");
       return;
     }
 
     try {
-      const [health, summaryValue, indexer] = await Promise.all([
-        getHealthV4(offchainBaseUrl),
-        getAdminSummaryV4(offchainBaseUrl),
-        getIndexerStatusV4(offchainBaseUrl)
-      ]);
+      const health = await getHealthV4(offchainBaseUrl);
       setBackendHealth(health.ok ? "Healthy" : "Unhealthy");
-      setSummary(summaryValue);
-      setIndexerStatus(indexer);
+      try {
+        const [summaryValue, indexer] = await Promise.all([
+          getAdminSummaryV4(offchainBaseUrl),
+          getIndexerStatusV4(offchainBaseUrl)
+        ]);
+        setSummary(summaryValue);
+        setIndexerStatus(indexer);
+      } catch {
+        setSummary(null);
+        setIndexerStatus(null);
+        setBackendHealth(`${health.ok ? "Healthy" : "Unhealthy"} (admin data unavailable)`);
+      }
     } catch (error: any) {
       setBackendHealth(`Unavailable: ${error?.message || "unknown"}`);
     }
-  };
+  }, [offchainBaseUrl, offchainEnabled]);
 
   useEffect(() => {
     void loadSystemStatus();
-  }, [offchainBaseUrl]);
+  }, [loadSystemStatus]);
 
   useEffect(() => {
     let active = true;

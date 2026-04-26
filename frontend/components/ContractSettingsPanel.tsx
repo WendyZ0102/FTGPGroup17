@@ -1,8 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { RefreshCcw, Save, Settings2, Wallet } from "lucide-react";
 import { useWeb3V4 } from "../lib/Web3Context";
+import {
+  getStoredAdminApiKeyV4,
+  setStoredAdminApiKeyV4
+} from "../lib/runtimeConfig";
 
 export default function ContractSettingsPanel() {
   const {
@@ -18,6 +22,11 @@ export default function ContractSettingsPanel() {
     setInvestmentContractAddress,
     selectedWalletLabel
   } = useWeb3V4();
+  const [adminApiKey, setAdminApiKey] = useState("");
+
+  useEffect(() => {
+    setAdminApiKey(getStoredAdminApiKeyV4());
+  }, []);
 
   return (
     <div className="glass-panel p-6 sm:p-8 space-y-6">
@@ -49,6 +58,32 @@ export default function ContractSettingsPanel() {
           </button>
         </div>
         <p className="text-xs text-slate-400">Current wallet source: {selectedWalletLabel || "None"}</p>
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex items-center gap-2 text-slate-100">
+          <Save size={16} className="text-indigo-300" />
+          <h3 className="font-semibold">Admin API Key</h3>
+        </div>
+        <div>
+          <label className="mb-1.5 block text-xs text-slate-400">
+            Stored locally for backend admin requests when `ADMIN_API_KEY` is enabled.
+          </label>
+          <input
+            type="password"
+            className="glass-input"
+            placeholder="Paste admin API key here"
+            value={adminApiKey}
+            onChange={(event) => {
+              const nextValue = event.target.value;
+              setAdminApiKey(nextValue);
+              setStoredAdminApiKeyV4(nextValue);
+            }}
+          />
+        </div>
+        <p className="text-xs text-slate-400">
+          This value stays in your browser local storage and is only used to call `/v4/admin/*` endpoints.
+        </p>
       </section>
 
       <section className="space-y-3">

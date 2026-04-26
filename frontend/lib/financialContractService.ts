@@ -41,6 +41,13 @@ export interface InvestorPositionV5 {
   totalRedeemedWei: bigint;
 }
 
+export interface ChainHistoryItemV5 {
+  eventName: string;
+  blockNumber: number;
+  txHash: string;
+  source: string;
+}
+
 export function createProductPassportContractV5(contractAddress: string, runner: ContractRunner): Contract {
   return new Contract(contractAddress, PRODUCT_PASSPORT_ABI_V5, runner);
 }
@@ -146,6 +153,97 @@ export async function getAvailableInvestmentCapitalV5(
 ): Promise<bigint> {
   const contract = createProductPassportContractV5(contractAddress, provider);
   return BigInt(await contract.getAvailableInvestmentCapitalV5(normalizeProductIdV5(productId)));
+}
+
+async function loadHistoryFromContractV5(
+  provider: BrowserProvider,
+  contractAddress: string,
+  productId: string,
+  eventNames: readonly string[],
+  source: string
+): Promise<ChainHistoryItemV5[]> {
+  const contract = createProductPassportContractV5(contractAddress, provider);
+  const productIdBytes32 = normalizeProductIdV5(productId);
+
+  const logs = await Promise.all(
+    eventNames.map(async (eventName) => {
+      const filterFactory = (contract.filters as Record<string, (...args: any[]) => any>)[eventName];
+      if (typeof filterFactory !== "function") {
+        return [];
+      }
+      return contract.queryFilter(filterFactory(productIdBytes32) as any, 0, "latest");
+    })
+  );
+
+  return logs
+    .flat()
+    .sort((left: any, right: any) => {
+      const blockDiff = Number(left.blockNumber) - Number(right.blockNumber);
+      if (blockDiff !== 0) return blockDiff;
+      return Number(left.index ?? left.logIndex ?? 0) - Number(right.index ?? right.logIndex ?? 0);
+    })
+    .map((item: any) => ({
+      eventName: String(item.eventName || ""),
+      blockNumber: Number(item.blockNumber || 0),
+      txHash: String(item.transactionHash || ""),
+      source
+    }));
+}
+
+export async function loadFinanceHistoryV5(
+  provider: BrowserProvider,
+  escrowContractAddress: string | null | undefined,
+  investmentContractAddress: string | null | undefined,
+  productId: string
+): Promise<ChainHistoryItemV5[]> {
+  const historyGroups: Promise<ChainHistoryItemV5[]>[] = [];
+
+  if (escrowContractAddress) {
+    historyGroups.push(
+      loadHistoryFromContractV5(
+        provider,
+        escrowContractAddress,
+        productId,
+        [
+          "ProductCustomerAssignedV5",
+          "PaymentCustodianConfiguredV5",
+          "SupplyChainParticipantApprovedV5",
+          "SupplyChainParticipantRevokedV5",
+          "CustomerPaymentFundedV5",
+          "PaymentUnitsAllocatedV5",
+          "CustodiedPaymentReleasedV5",
+          "PaymentUnitsRedeemedV5",
+          "CustomerPaymentRefundedV5"
+        ],
+        "escrow"
+      )
+    );
+  }
+
+  if (investmentContractAddress) {
+    historyGroups.push(
+      loadHistoryFromContractV5(
+        provider,
+        investmentContractAddress,
+        productId,
+        [
+          "InvestmentTermsConfiguredV5",
+          "ProductInvestmentMintedV5",
+          "InvestmentCapitalWithdrawnV5",
+          "InvestmentReturnDepositedV5",
+          "InvestmentRedemptionOpenedV5",
+          "InvestmentUnitsRedeemedV5"
+        ],
+        "investment"
+      )
+    );
+  }
+
+  return (await Promise.all(historyGroups)).flat().sort((left, right) => {
+    const blockDiff = left.blockNumber - right.blockNumber;
+    if (blockDiff !== 0) return blockDiff;
+    return left.txHash.localeCompare(right.txHash);
+  });
 }
 
 export async function assignProductCustomerV5(

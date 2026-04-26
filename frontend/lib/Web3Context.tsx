@@ -1,8 +1,7 @@
 "use client";
 
 import React, { ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { BrowserProvider, Contract, JsonRpcSigner } from "ethers";
-import { PRODUCT_PASSPORT_ABI_V4 } from "./contractABI";
+import { BrowserProvider, JsonRpcSigner } from "ethers";
 import { getRoleProfileV4, RoleProfileV4 } from "./contractService";
 import { EMPTY_ROLE_PROFILE_V4 } from "./roleMatrix";
 import {
@@ -45,12 +44,10 @@ interface Web3StateV4 {
   coreContractAddress: string;
   escrowContractAddress: string;
   investmentContractAddress: string;
-  contract: Contract | null;
   isSepolia: boolean;
   currentRoleProfile: RoleProfileV4;
   refreshWalletOptions: () => Promise<void>;
   setSelectedWalletId: (walletId: string) => void;
-  setContractAddress: (address: string) => void;
   setCoreContractAddress: (address: string) => void;
   setEscrowContractAddress: (address: string) => void;
   setInvestmentContractAddress: (address: string) => void;
@@ -218,10 +215,6 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
     }
   };
 
-  const setContractAddress = (value: string) => {
-    setCoreContractAddress(value);
-  };
-
   const connectWallet = useCallback(async () => {
     if (!selectedWalletOption) {
       throw new Error("No wallet is available. Please install or enable a wallet extension first.");
@@ -255,11 +248,6 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
     setCurrentRoleProfile(EMPTY_ROLE_PROFILE_V4);
   };
 
-  const contract = useMemo(() => {
-    if (!provider || !coreContractAddress) return null;
-    return new Contract(coreContractAddress, PRODUCT_PASSPORT_ABI_V4, signer ?? provider);
-  }, [provider, signer, coreContractAddress]);
-
   const selectedWalletLabel = selectedWalletOption?.name || null;
   const isSepolia = chainIdHex?.toLowerCase() === SEPOLIA_CHAIN_ID_HEX_V4;
 
@@ -277,12 +265,10 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
         coreContractAddress,
         escrowContractAddress,
         investmentContractAddress,
-        contract,
         isSepolia,
         currentRoleProfile,
         refreshWalletOptions,
         setSelectedWalletId,
-        setContractAddress,
         setCoreContractAddress,
         setEscrowContractAddress,
         setInvestmentContractAddress,

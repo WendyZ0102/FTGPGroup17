@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, FileText, Link2, Loader2, Search, User, XCircle } from "lucide-react";
 import { useWeb3V4 } from "../lib/Web3Context";
 import { ProductViewV4, getProductV4, loadProductHistoryV4 } from "../lib/contractService";
+import { loadFinanceHistoryV5 } from "../lib/financialContractService";
 import { MetadataIntegrityResultV4, verifyMetadataIntegrityFromUrlV4 } from "../lib/hashCore";
 import { TimelineItemV4, getProductTimelineV4 } from "../lib/offchainService";
 import { getOffchainBaseUrlV4, isOffchainEnabledV4 } from "../lib/runtimeConfig";
@@ -17,13 +18,20 @@ import { getOffchainBaseUrlV4, isOffchainEnabledV4 } from "../lib/runtimeConfig"
 
 const STATUS_MAP_V4 = ["Unknown", "Registered", "InMarket", "Sold", "Repaired", "Recalled", "Recycled", "Retired"];
 
+type ChainHistoryEntryV4 = {
+  eventName: string;
+  blockNumber: number;
+  txHash: string;
+  source?: string;
+};
+
 export default function ProductLookup() {
-  const { provider, contractAddress } = useWeb3V4();
+  const { provider, contractAddress, coreContractAddress, escrowContractAddress, investmentContractAddress } = useWeb3V4();
   const [searchInput, setSearchInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [productData, setProductData] = useState<ProductViewV4 | null>(null);
   const [timeline, setTimeline] = useState<TimelineItemV4[]>([]);
-  const [chainHistory, setChainHistory] = useState<{ eventName: string; blockNumber: number; txHash: string }[]>([]);
+  const [chainHistory, setChainHistory] = useState<ChainHistoryEntryV4[]>([]);
   const [metadataIntegrity, setMetadataIntegrity] = useState<MetadataIntegrityResultV4 | null>(null);
   const [metadataIntegrityError, setMetadataIntegrityError] = useState<string | null>(null);
   const [timelineError, setTimelineError] = useState<string | null>(null);
@@ -60,10 +68,21 @@ export default function ProductLookup() {
 
       // The lookup page now recalculates `metadataHash` as part of the consumer-side verification loop.
       const [chainEvents, offchainTimeline, integrityResult] = await Promise.all([
-        loadProductHistoryV4(provider, contractAddress, searchInput.trim()),
+        Promise.all([
+          loadProductHistoryV4(provider, contractAddress, searchInput.trim()),
+          loadFinanceHistoryV5(provider, escrowContractAddress, investmentContractAddress, searchInput.trim())
+        ]).then(([coreHistory, financeHistory]) =>
+          [...coreHistory, ...financeHistory].sort((left, right) => {
+            const blockDiff = left.blockNumber - right.blockNumber;
+            if (blockDiff !== 0) return blockDiff;
+            return left.txHash.localeCompare(right.txHash);
+          }) as ChainHistoryEntryV4[]
+        ),
         offchainEnabled
           ? getProductTimelineV4(offchainBaseUrl, searchInput.trim(), {
-              contractAddress
+              contractAddress: [coreContractAddress, escrowContractAddress, investmentContractAddress].filter(
+                (value): value is string => Boolean(value)
+              )
             }).catch((timelineErrorValue: any) => {
               setTimelineError(timelineErrorValue?.message || "The off-chain timeline is temporarily unavailable.");
               return [] as TimelineItemV4[];
@@ -76,10 +95,11 @@ export default function ProductLookup() {
       ]);
 
       setChainHistory(
-        chainEvents.map((item) => ({
+        chainEvents.map((item: ChainHistoryEntryV4) => ({
           eventName: item.eventName,
           blockNumber: item.blockNumber,
-          txHash: item.txHash
+          txHash: item.txHash,
+          source: item.source
         }))
       );
       setTimeline(offchainTimeline);
@@ -244,6 +264,7 @@ export default function ProductLookup() {
                 <div className="space-y-2">
                   {chainHistory.map((item, index) => (
                     <div key={`${item.txHash}-${index}`} className="text-xs text-slate-300 border border-slate-700/50 rounded-lg p-2">
+                      {item.source ? <p>source: {item.source}</p> : null}
                       <p>event: {item.eventName}</p>
                       <p>block: {item.blockNumber}</p>
                       <p className="break-all">tx: {item.txHash}</p>

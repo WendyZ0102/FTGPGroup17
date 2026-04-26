@@ -221,7 +221,7 @@ export function createContractIndexerV4({ config, database }) {
       };
       const cursorValue = await database.getIndexerStateV4("last_synced_block", cursorContext);
       const initialCursor = cursorValue == null
-        ? (config.indexerStartBlock ?? latestBlock)
+        ? (config.indexerStartBlock ?? 0)
         : Number(cursorValue);
 
       let fromBlock = cursorValue == null ? initialCursor : initialCursor + 1;

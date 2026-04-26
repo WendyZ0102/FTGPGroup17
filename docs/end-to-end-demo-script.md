@@ -99,7 +99,7 @@ Suggested metadata JSON:
 
 Open the frontend and connect the admin or manufacturer wallet.
 
-Set the deployed `ProductPassportRegistry` contract address in the navigation bar.
+Open `System Settings` and set the deployed `Core Registry`, `Escrow Module`, and `Investment Module` contract addresses.
 
 ### Step 2: Grant Roles
 

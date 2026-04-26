@@ -15,7 +15,12 @@ export function getOffchainBaseUrlV4(): string {
 }
 
 export function isOffchainEnabledV4(): boolean {
-  return getOffchainBaseUrlV4().length > 0;
+  const envValue = process.env.NEXT_PUBLIC_OFFCHAIN_ENABLED?.trim().toLowerCase();
+  if (envValue == null || envValue === "") {
+    return true;
+  }
+
+  return !["0", "false", "no", "off"].includes(envValue);
 }
 
 function getTrimmedEnvAddressV4(value: string | undefined): string {
@@ -32,4 +37,27 @@ export function getDefaultEscrowContractAddressV4(): string {
 
 export function getDefaultInvestmentContractAddressV4(): string {
   return getTrimmedEnvAddressV4(process.env.NEXT_PUBLIC_INVESTMENT_CONTRACT_ADDRESS);
+}
+
+export const ADMIN_API_KEY_STORAGE_KEY_V4 = "dpp_v4_admin_api_key";
+
+export function getStoredAdminApiKeyV4(): string {
+  if (typeof window === "undefined") {
+    return "";
+  }
+
+  return window.localStorage.getItem(ADMIN_API_KEY_STORAGE_KEY_V4)?.trim() || "";
+}
+
+export function setStoredAdminApiKeyV4(value: string): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  const trimmedValue = value.trim();
+  if (trimmedValue) {
+    window.localStorage.setItem(ADMIN_API_KEY_STORAGE_KEY_V4, trimmedValue);
+  } else {
+    window.localStorage.removeItem(ADMIN_API_KEY_STORAGE_KEY_V4);
+  }
 }
