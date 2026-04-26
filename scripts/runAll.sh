@@ -11,6 +11,10 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 SERVICE_PID=""
 FRONTEND_PID=""
 
+# shellcheck disable=SC1090
+source "$ROOT_DIR/scripts/load-demo-env.sh"
+load_demo_env_v4 "$ROOT_DIR"
+
 ensure_dependencies() {
   local app_dir="$1"
   if [ ! -d "$app_dir/node_modules" ]; then
@@ -43,7 +47,6 @@ SERVICE_PID=$!
 printf '\n[runAll] starting frontend\n'
 (
   cd "$ROOT_DIR/frontend"
-  export NEXT_PUBLIC_OFFCHAIN_BASE_URL="${NEXT_PUBLIC_OFFCHAIN_BASE_URL:-http://localhost:8788}"
   npm run dev
 ) &
 FRONTEND_PID=$!

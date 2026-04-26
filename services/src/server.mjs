@@ -1,11 +1,10 @@
-import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import dotenv from "dotenv";
 import { createAppV4 } from "./app.mjs";
 import { createConfigV4 } from "./config.mjs";
 import { createDatabaseV4 } from "./database/database.mjs";
 import { createContractIndexerV4 } from "./indexer/contractIndexer.mjs";
+import { loadServiceEnvironmentV4 } from "./envLoader.mjs";
 import { createEvidenceSignerV4 } from "./signing/evidenceSigner.mjs";
 import { createLocalObjectStorageV4 } from "./storage/localObjectStorage.mjs";
 
@@ -17,14 +16,7 @@ import { createLocalObjectStorageV4 } from "./storage/localObjectStorage.mjs";
  */
 
 const serviceRootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const localEnvPath = resolve(serviceRootDir, ".env.local");
-const defaultEnvPath = resolve(serviceRootDir, ".env");
-
-if (existsSync(localEnvPath)) {
-  dotenv.config({ path: localEnvPath });
-} else if (existsSync(defaultEnvPath)) {
-  dotenv.config({ path: defaultEnvPath });
-}
+loadServiceEnvironmentV4({ serviceRootDir });
 
 const config = createConfigV4();
 const database = createDatabaseV4({ databaseFilePath: config.databaseFilePath });
@@ -45,6 +37,8 @@ const server = app.listen(config.port, () => {
   console.log(`[offchain-v4] indexer enabled: ${indexerStatus.enabled}`);
   if (indexerStatus.enabled) {
     console.log(`[offchain-v4] indexer contracts: ${JSON.stringify(indexerStatus.contractAddresses || {})}`);
+  } else {
+    console.warn("[offchain-v4] indexer is disabled. Load demo.env.local or services/.env.local with INDEXER_ENABLED=true, INDEXER_RPC_URL, and core/escrow/investment contract addresses to populate the off-chain timeline.");
   }
 });
 

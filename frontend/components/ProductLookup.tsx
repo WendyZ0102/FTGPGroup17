@@ -24,6 +24,7 @@ type ChainHistoryEntryV4 = {
   txHash: string;
   logIndex?: number;
   source?: string;
+  args?: Record<string, unknown>;
 };
 
 export default function ProductLookup() {
@@ -93,10 +94,11 @@ export default function ProductLookup() {
           eventName: item.eventName,
           blockNumber: item.blockNumber,
           txHash: item.txHash,
-          source: item.source
+          source: item.source,
+          args: item.args
         }))
       );
-      setTimeline(offchainTimeline);
+      setTimeline(offchainTimeline.length > 0 ? offchainTimeline : buildFallbackTimelineV4(chainEvents));
       setMetadataIntegrity(integrityResult);
     } catch (searchError: any) {
       setError(searchError?.message || "Lookup failed.");
@@ -109,6 +111,26 @@ export default function ProductLookup() {
     if (!timestamp || timestamp === BigInt(0)) return "Never";
     return new Date(Number(timestamp) * 1000).toLocaleString();
   };
+
+  const buildFallbackTimelineV4 = (chainEventsInput: ChainHistoryEntryV4[]): TimelineItemV4[] =>
+    chainEventsInput.map((item) => {
+      const rawTimestamp = item.args?.timestamp;
+      const timestamp =
+        typeof rawTimestamp === "number" || typeof rawTimestamp === "bigint"
+          ? new Date(Number(rawTimestamp) * 1000).toISOString()
+          : typeof rawTimestamp === "string" && rawTimestamp.trim().length > 0
+            ? rawTimestamp
+            : "n/a";
+
+      return {
+        type: item.eventName,
+        txHash: item.txHash,
+        blockNumber: item.blockNumber,
+        timestamp,
+        payload: item.args || {},
+        source: "chain-fallback"
+      };
+    });
 
   return (
     <div className="glass-panel p-6 sm:p-8 space-y-6">

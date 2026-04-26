@@ -11,9 +11,6 @@ abstract contract ProductPassportFinanceErrors {
     // Generic invalid input: amount or unit count cannot be zero.
     error InvalidAmount();
 
-    // Invalid address: zero address is not allowed.
-    error InvalidAddress();
-
     // The product customer is already bound and the caller is trying to bind a different address.
     error ProductCustomerConflict(bytes32 productId, address currentCustomer, address requestedCustomer);
 
