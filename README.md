@@ -8,13 +8,6 @@ This repository contains a Digital Product Passport (DPP) system split into thre
 - `services/` for off-chain storage, indexing, signing, and aggregation APIs
 - `frontend/` for user interaction and visual workflows
 
-The current deployable stack uses core registry contracts plus separate escrow and investment modules, a SQLite-backed off-chain service, and a route-based Next.js frontend. The backend now normalizes legacy `DATABASE_DRIVER=postgres` values to sqlite so older local `.env.local` files keep working without code changes. The goal of this structure is to keep contract logic, backend logic, and UI logic separated so each layer can evolve independently.
-
-Operational notes:
-
-- The frontend keeps the admin API key only in browser memory for the current session.
-- The off-chain storage endpoint returns evidence and metadata as forced downloads to avoid same-origin active-content execution.
-- The admin console includes a recent system-event feed for role and pause activity indexed from the core contract.
 
 ## 2. Repository Structure
 
@@ -167,12 +160,6 @@ DPP_Group17/
 - `data/`: local database, sample objects, and signing keys
 - `scripts/dev.sh`: backend development startup script
 
-When `ADMIN_API_KEY` is configured, the backend protects `/v4/admin/*`, `/v4/metadata/prepare`, `/v4/trace/prepare`, and `/v4/evidence/upload`.
-The frontend keeps that key in memory on `/admin/system` and sends it automatically via `Authorization: Bearer <ADMIN_API_KEY>` or `x-admin-key: <ADMIN_API_KEY>` for those protected off-chain requests during the current browser session.
-The evidence verification and read-only endpoints remain public so the frontend can still inspect stored records.
-The off-chain service stores runtime-generated Ed25519 key material under `services/data/keys/` and local JSON/binary objects under `services/data/storage/`. The tracked files in those folders are only placeholders or documentation, and the PEM/object payloads are created at runtime.
-The product timeline endpoint uses the backend's configured contract addresses by default; the frontend does not need to pass the addresses manually unless you want to override the filter.
-If you still have an older local config with `DATABASE_DRIVER=postgres`, startup now treats it as sqlite automatically.
 
 ### 3.4 `scripts/` - Project-level helpers
 
@@ -182,7 +169,6 @@ If you still have an older local config with `DATABASE_DRIVER=postgres`, startup
 - `runAll.sh`: start the off-chain services and frontend together
 - `bootstrap-demo.sh`: generate local `.env` files for a deployed demo stack, then optionally start the app
 
-The admin console also surfaces recent system events such as `RoleGranted`, `RoleRevoked`, `Paused`, and `Unpaused` when the core contract indexer is enabled.
 
 ### 3.5 `docs/` - Project documentation
 
@@ -198,8 +184,6 @@ cd /.../DPP_Group17
 ./scripts/runAll.sh
 ```
 
-This starts the off-chain services and the frontend together.
-
 ### 4.2 Run checks
 
 ```bash
@@ -207,4 +191,3 @@ cd /.../DPP_Group17
 ./scripts/runChecks.sh
 ```
 
-This runs `services` unit tests and `frontend` type checking.
