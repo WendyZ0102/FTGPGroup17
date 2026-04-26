@@ -20,10 +20,10 @@ const traceSchemaV4 = z.object({
   tracePayload: z.record(z.string(), z.unknown())
 });
 
-export function createPrepareRouterV4({ storage, database }) {
+export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_req, _res, next) => next() }) {
   const router = Router();
 
-  router.post("/v4/metadata/prepare", async (req, res, next) => {
+  router.post("/v4/metadata/prepare", requireAdminV4, async (req, res, next) => {
     try {
       const payload = metadataSchemaV4.parse(req.body);
       const now = new Date().toISOString();
@@ -67,7 +67,7 @@ export function createPrepareRouterV4({ storage, database }) {
     }
   });
 
-  router.post("/v4/trace/prepare", async (req, res, next) => {
+  router.post("/v4/trace/prepare", requireAdminV4, async (req, res, next) => {
     try {
       const payload = traceSchemaV4.parse(req.body);
       const now = new Date().toISOString();

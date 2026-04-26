@@ -88,7 +88,7 @@ export interface AdminSummaryResponseV4 {
     objectCount: number;
     timelineCount: number;
     evidenceCount: number;
-    lastSyncedBlock: string | null;
+    lastSyncedBlock: number | null;
   };
   indexer: IndexerStatusV4;
   signer: {
@@ -134,7 +134,7 @@ export async function prepareMetadataV4(
   return jsonFetchV4(`${baseUrl}/v4/metadata/prepare`, {
     method: "POST",
     body: JSON.stringify(request)
-  });
+  }, { includeAdminAuth: true });
 }
 
 export async function prepareTraceV4(
@@ -144,7 +144,7 @@ export async function prepareTraceV4(
   return jsonFetchV4(`${baseUrl}/v4/trace/prepare`, {
     method: "POST",
     body: JSON.stringify(request)
-  });
+  }, { includeAdminAuth: true });
 }
 
 export async function getProductTimelineV4(
@@ -190,7 +190,7 @@ export async function uploadEvidenceFileV4(
   return jsonFetchV4(`${baseUrl}/v4/evidence/upload`, {
     method: "POST",
     body: formData
-  });
+  }, { includeAdminAuth: true });
 }
 
 export async function verifyEvidenceSignatureV4(

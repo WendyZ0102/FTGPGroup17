@@ -15,8 +15,6 @@ The purpose of this split is to let each layer evolve independently without mixi
 
 - `ProductPassportCoreRegistry.sol`:
   focuses on the core product passport workflow, including registration, status changes, verification, and permission checks
-- `ProductPassportRegistry.sol`:
-  legacy monolithic registry kept for reference; current deployments use `ProductPassportCoreRegistry.sol`, `ProductPassportEscrowModule.sol`, and `ProductPassportInvestmentModule.sol`
 - `core/`:
   stores stable types, errors, events, the state machine, and permission logic
 - `finance/`:

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { RefreshCcw, Save, Settings2, Wallet } from "lucide-react";
 import { useWeb3V4 } from "../lib/Web3Context";
 import {
@@ -22,11 +22,7 @@ export default function ContractSettingsPanel() {
     setInvestmentContractAddress,
     selectedWalletLabel
   } = useWeb3V4();
-  const [adminApiKey, setAdminApiKey] = useState("");
-
-  useEffect(() => {
-    setAdminApiKey(getStoredAdminApiKeyV4());
-  }, []);
+  const [adminApiKey, setAdminApiKey] = useState(() => getStoredAdminApiKeyV4());
 
   return (
     <div className="glass-panel p-6 sm:p-8 space-y-6">

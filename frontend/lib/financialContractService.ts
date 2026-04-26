@@ -1,4 +1,5 @@
-import { BrowserProvider, Contract, ContractRunner, id, isHexString } from "ethers";
+import { BrowserProvider, Contract, ContractRunner } from "ethers";
+import { compareChainHistoryItemsV4, normalizeProductIdV4 } from "./contractService";
 import { PRODUCT_PASSPORT_ABI_V5 } from "./contractFinanceABI";
 
 /*
@@ -45,6 +46,7 @@ export interface ChainHistoryItemV5 {
   eventName: string;
   blockNumber: number;
   txHash: string;
+  logIndex?: number;
   source: string;
 }
 
@@ -52,9 +54,7 @@ export function createProductPassportContractV5(contractAddress: string, runner:
   return new Contract(contractAddress, PRODUCT_PASSPORT_ABI_V5, runner);
 }
 
-export function normalizeProductIdV5(input: string): string {
-  return isHexString(input, 32) ? input : id(input);
-}
+export const normalizeProductIdV5 = normalizeProductIdV4;
 
 export async function getPaymentEscrowStateV5(
   provider: BrowserProvider,
@@ -177,15 +177,12 @@ async function loadHistoryFromContractV5(
 
   return logs
     .flat()
-    .sort((left: any, right: any) => {
-      const blockDiff = Number(left.blockNumber) - Number(right.blockNumber);
-      if (blockDiff !== 0) return blockDiff;
-      return Number(left.index ?? left.logIndex ?? 0) - Number(right.index ?? right.logIndex ?? 0);
-    })
+    .sort(compareChainHistoryItemsV4)
     .map((item: any) => ({
       eventName: String(item.eventName || ""),
       blockNumber: Number(item.blockNumber || 0),
       txHash: String(item.transactionHash || ""),
+      logIndex: Number(item.logIndex ?? item.index ?? 0),
       source
     }));
 }
@@ -240,9 +237,7 @@ export async function loadFinanceHistoryV5(
   }
 
   return (await Promise.all(historyGroups)).flat().sort((left, right) => {
-    const blockDiff = left.blockNumber - right.blockNumber;
-    if (blockDiff !== 0) return blockDiff;
-    return left.txHash.localeCompare(right.txHash);
+    return compareChainHistoryItemsV4(left, right);
   });
 }
 

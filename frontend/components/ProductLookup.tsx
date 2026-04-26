@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, FileText, Link2, Loader2, Search, User, XCircle } from "lucide-react";
 import { useWeb3V4 } from "../lib/Web3Context";
-import { ProductViewV4, getProductV4, loadProductHistoryV4 } from "../lib/contractService";
+import { compareChainHistoryItemsV4, ProductViewV4, getProductV4, loadProductHistoryV4 } from "../lib/contractService";
 import { loadFinanceHistoryV5 } from "../lib/financialContractService";
 import { MetadataIntegrityResultV4, verifyMetadataIntegrityFromUrlV4 } from "../lib/hashCore";
 import { TimelineItemV4, getProductTimelineV4 } from "../lib/offchainService";
@@ -22,6 +22,7 @@ type ChainHistoryEntryV4 = {
   eventName: string;
   blockNumber: number;
   txHash: string;
+  logIndex?: number;
   source?: string;
 };
 
@@ -72,11 +73,7 @@ export default function ProductLookup() {
           loadProductHistoryV4(provider, contractAddress, searchInput.trim()),
           loadFinanceHistoryV5(provider, escrowContractAddress, investmentContractAddress, searchInput.trim())
         ]).then(([coreHistory, financeHistory]) =>
-          [...coreHistory, ...financeHistory].sort((left, right) => {
-            const blockDiff = left.blockNumber - right.blockNumber;
-            if (blockDiff !== 0) return blockDiff;
-            return left.txHash.localeCompare(right.txHash);
-          }) as ChainHistoryEntryV4[]
+          [...coreHistory, ...financeHistory].sort(compareChainHistoryItemsV4) as ChainHistoryEntryV4[]
         ),
         offchainEnabled
           ? getProductTimelineV4(offchainBaseUrl, searchInput.trim(), {

@@ -380,11 +380,12 @@ export function createDatabaseV4({ databaseFilePath }) {
     getServiceSummaryV4() {
       const row = getSummaryStatement.get();
       const cursorRows = database.prepare(`
-        SELECT cursor_value FROM indexer_state_v4 WHERE cursor_name LIKE ?
+        SELECT cursor_name, cursor_value FROM indexer_state_v4 WHERE cursor_name LIKE ?
       `).all(`%:last_synced_block`);
-      const latestCursorValue = cursorRows.length > 0
-        ? cursorRows.reduce((maxValue, item) => Math.max(maxValue, Number(item.cursor_value || 0)), 0)
-        : null;
+      const cursorValues = cursorRows
+        .map((item) => Number(item.cursor_value))
+        .filter((value) => Number.isFinite(value));
+      const latestCursorValue = cursorValues.length > 0 ? Math.max(...cursorValues) : null;
       return {
         objectCount: Number(row.objectCount || 0),
         timelineCount: Number(row.timelineCount || 0),
@@ -392,7 +393,7 @@ export function createDatabaseV4({ databaseFilePath }) {
         investmentMintCount: Number(row.investmentMintCount || 0),
         investmentRedemptionCount: Number(row.investmentRedemptionCount || 0),
         paymentAllocationCount: Number(row.paymentAllocationCount || 0),
-        lastSyncedBlock: latestCursorValue == null ? null : String(latestCursorValue)
+        lastSyncedBlock: latestCursorValue
       };
     },
 

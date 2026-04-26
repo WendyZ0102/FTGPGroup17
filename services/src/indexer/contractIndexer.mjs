@@ -1,4 +1,4 @@
-import { Contract, Interface, JsonRpcProvider } from "ethers";
+import { Interface, JsonRpcProvider } from "ethers";
 import { normalizeValueForJsonV4 } from "../core/hashCore.mjs";
 
 /*
@@ -151,7 +151,6 @@ export function createContractIndexerV4({ config, database }) {
   let moduleRunOffset = 0;
 
   const modules = buildIndexerModulesV4(config);
-  const contracts = new Map();
   const interfaces = new Map(
     modules.map((module) => [module.name, new Interface(module.abi)])
   );
@@ -187,15 +186,6 @@ export function createContractIndexerV4({ config, database }) {
     return provider;
   }
 
-  async function getContractForModuleV4(module) {
-    const cacheKey = `${module.name}:${module.address.toLowerCase()}`;
-    if (!contracts.has(cacheKey)) {
-      const activeProvider = await getProviderV4();
-      contracts.set(cacheKey, new Contract(module.address, module.abi, activeProvider));
-    }
-    return contracts.get(cacheKey);
-  }
-
   async function getBlockTimestampIsoV4(blockNumber, blockCache) {
     if (blockCache.has(blockNumber)) {
       return blockCache.get(blockNumber);
@@ -214,7 +204,6 @@ export function createContractIndexerV4({ config, database }) {
 
     moduleStatus.syncInProgress = true;
     try {
-      const activeContract = await getContractForModuleV4(module);
       const cursorContext = {
         chainId: Number(network.chainId),
         contractAddress: module.address

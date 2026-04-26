@@ -16,7 +16,10 @@ The current deployable stack uses core registry contracts plus separate escrow a
 DPP_Group17/
 ├─ contracts/
 │  ├─ ProductPassportCoreRegistry.sol
-│  ├─ ProductPassportRegistry.sol   # legacy monolithic registry kept for reference
+│  ├─ ProductPassportEscrowModule.sol
+│  ├─ ProductPassportInvestmentModule.sol
+│  ├─ interfaces/
+│  │  └─ IProductPassportCoreRegistry.sol
 │  ├─ core/
 │  │  ├─ ProductPassportErrors.sol
 │  │  ├─ ProductPassportEvents.sol
@@ -28,6 +31,20 @@ DPP_Group17/
 │     └─ ProductPassportFinanceTypes.sol
 ├─ frontend/
 │  ├─ app/
+│  │  ├─ admin/
+│  │  │  ├─ roles/page.tsx
+│  │  │  └─ system/page.tsx
+│  │  ├─ finance/
+│  │  │  ├─ escrow/page.tsx
+│  │  │  └─ investment/page.tsx
+│  │  ├─ operations/
+│  │  │  ├─ metadata/page.tsx
+│  │  │  ├─ status/page.tsx
+│  │  │  ├─ trace/page.tsx
+│  │  │  └─ verify/page.tsx
+│  │  ├─ product/
+│  │  │  ├─ lookup/page.tsx
+│  │  │  └─ register/page.tsx
 │  │  ├─ globals.css
 │  │  ├─ layout.tsx
 │  │  └─ page.tsx
@@ -35,9 +52,16 @@ DPP_Group17/
 │  │  ├─ ActionPanel.tsx
 │  │  ├─ AdminRoleManager.tsx
 │  │  ├─ ContractSettingsPanel.tsx
+│  │  ├─ EscrowPanel.tsx
+│  │  ├─ FinancePanel.tsx
 │  │  ├─ Navbar.tsx
 │  │  ├─ ProductLookup.tsx
-│  │  └─ RegistrationForm.tsx
+│  │  ├─ RegistrationForm.tsx
+│  │  ├─ financeShared.tsx
+│  │  ├─ layout/
+│  │  │  └─ AppShell.tsx
+│  │  └─ navigation/
+│  │     └─ PrimaryNav.tsx
 │  ├─ lib/
 │  │  ├─ Web3Context.tsx
 │  │  ├─ contractABI.ts
@@ -57,6 +81,8 @@ DPP_Group17/
 │  ├─ postcss.config.mjs
 │  └─ tsconfig.json
 ├─ services/
+│  ├─ scripts/
+│  │  └─ dev.sh
 │  ├─ data/
 │  │  ├─ keys/
 │  │  │  ├─ evidencePrivateKeyV4.pem
@@ -65,8 +91,6 @@ DPP_Group17/
 │  │  │  ├─ evidence/
 │  │  │  └─ metadata/
 │  │  └─ dpp.sqlite
-│  ├─ scripts/
-│  │  └─ dev.sh
 │  ├─ src/
 │  │  ├─ app.mjs
 │  │  ├─ config.mjs
@@ -89,6 +113,7 @@ DPP_Group17/
 │  │     └─ localObjectStorage.mjs
 │  ├─ tests/
 │  │  ├─ evidenceSigner.test.mjs
+│  │  ├─ appHelpers.test.mjs
 │  │  └─ hashCore.test.mjs
 │  ├─ .env.example
 │  └─ package.json
@@ -109,7 +134,6 @@ DPP_Group17/
 ### 3.1 `contracts/` - On-chain layer
 
 - `ProductPassportCoreRegistry.sol`: core product passport workflow, including registration, status management, verification, and permission checks
-- `ProductPassportRegistry.sol`: legacy monolithic registry kept for reference; current deployments use `ProductPassportCoreRegistry.sol`, `ProductPassportEscrowModule.sol`, and `ProductPassportInvestmentModule.sol`
 - `core/ProductPassportTypes.sol`: product status enums and product data structures
 - `core/ProductPassportErrors.sol`: core business custom errors
 - `core/ProductPassportEvents.sol`: core business events
@@ -120,16 +144,16 @@ DPP_Group17/
 
 ### 3.2 `frontend/` - UI and interaction layer
 
-- `app/`: Next.js entry pages and global styles
-- `components/`: feature-oriented UI components for lookup, registration, management, settings, and administration
-- `lib/`: wallet integration, contract calls, off-chain API calls, role matrix, finance helpers, and hashing utilities
+- `app/`: Next.js entry pages and global styles, including `/admin/system` for wallet and contract settings
+- `components/`: feature-oriented UI components for lookup, registration, management, settings, finance, and administration
+- `lib/`: wallet integration, contract calls, off-chain API calls, role matrix, finance helpers, hashing utilities, and local admin-key storage helpers
 - `types/ethereumGlobal.d.ts`: browser wallet injection type definitions
 - `package.json`: frontend dependencies and scripts
 
 ### 3.3 `services/` - Off-chain service layer
 
 - `src/`: core backend code
-- `src/routes/`: HTTP API routes
+- `src/routes/`: HTTP API routes for health, prepare, evidence, timeline, and admin flows
 - `src/database/`: SQLite persistence layer
 - `src/indexer/`: on-chain event indexer; on a fresh database it backfills from block `0` unless `INDEXER_START_BLOCK` is set
 - `src/storage/`: local object storage
@@ -138,11 +162,15 @@ DPP_Group17/
 - `data/`: local database, sample objects, and signing keys
 - `scripts/dev.sh`: backend development startup script
 
+When `ADMIN_API_KEY` is configured, the backend protects `/v4/admin/*`, `/v4/metadata/prepare`, `/v4/trace/prepare`, and `/v4/evidence/upload`.
+The frontend stores that key locally on `/admin/system` and sends it automatically for those protected off-chain requests.
+The evidence verification and read-only endpoints remain public so the frontend can still inspect stored records.
+
 ### 3.4 `scripts/` - Project-level helpers
 
 - `runServices.sh`: start the off-chain services
 - `runFrontend.sh`: start the frontend and configure the default off-chain endpoint
-- `runChecks.sh`: run backend tests and frontend type checking
+- `runChecks.sh`: run backend tests and frontend TypeScript type checking
 
 ### 3.5 `docs/` - Project documentation
 
@@ -169,3 +197,4 @@ cd /.../DPP_Group17
 ./scripts/runChecks.sh
 ```
 
+This runs `services` unit tests and `frontend` type checking.

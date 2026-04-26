@@ -13,7 +13,7 @@ import {
   revokeRoleV4,
   unpauseContractV4
 } from "../lib/contractService";
-import { getAdminSummaryV4, getHealthV4, getIndexerStatusV4 } from "../lib/offchainService";
+import { getAdminSummaryV4, getHealthV4 } from "../lib/offchainService";
 import { buildPermissionMatrixV4, EMPTY_ROLE_PROFILE_V4 } from "../lib/roleMatrix";
 import { getOffchainBaseUrlV4, isOffchainEnabledV4 } from "../lib/runtimeConfig";
 
@@ -32,7 +32,15 @@ const ROLE_LABEL_MAP_V4: Record<RoleKindV4, string> = {
 };
 
 export default function AdminRoleManager() {
-  const { signer, provider, address, contractAddress, isSepolia, currentRoleProfile } = useWeb3V4();
+  const {
+    signer,
+    provider,
+    address,
+    contractAddress,
+    isSepolia,
+    currentRoleProfile,
+    refreshCurrentRoleProfile
+  } = useWeb3V4();
   const permissions = buildPermissionMatrixV4(currentRoleProfile);
   const offchainBaseUrl = useMemo(() => getOffchainBaseUrlV4(), []);
   const offchainEnabled = useMemo(() => isOffchainEnabledV4(), []);
@@ -56,12 +64,9 @@ export default function AdminRoleManager() {
       const health = await getHealthV4(offchainBaseUrl);
       setBackendHealth(health.ok ? "Healthy" : "Unhealthy");
       try {
-        const [summaryValue, indexer] = await Promise.all([
-          getAdminSummaryV4(offchainBaseUrl),
-          getIndexerStatusV4(offchainBaseUrl)
-        ]);
+        const summaryValue = await getAdminSummaryV4(offchainBaseUrl);
         setSummary(summaryValue);
-        setIndexerStatus(indexer);
+        setIndexerStatus(summaryValue.indexer);
       } catch {
         setSummary(null);
         setIndexerStatus(null);
@@ -138,6 +143,7 @@ export default function AdminRoleManager() {
       setFeedback("Submitting admin transaction, please confirm in your wallet...");
       await action();
       setFeedback(successMessage);
+      await refreshCurrentRoleProfile();
       if (targetAddress.trim()) {
         const refreshedTargetProfile = await getRoleProfileV4(provider!, contractAddress, targetAddress.trim());
         setTargetProfile(refreshedTargetProfile);
@@ -270,7 +276,7 @@ export default function AdminRoleManager() {
                 <p>Object Count: {summary.summary.objectCount}</p>
                 <p>Timeline Count: {summary.summary.timelineCount}</p>
                 <p>Evidence Count: {summary.summary.evidenceCount}</p>
-                <p>Last Synced Block: {summary.summary.lastSyncedBlock || "n/a"}</p>
+                <p>Last Synced Block: {summary.summary.lastSyncedBlock ?? "n/a"}</p>
                 <p>Signer Algorithm: {summary.signer.algorithm}</p>
               </div>
             ) : (
@@ -286,7 +292,7 @@ export default function AdminRoleManager() {
                 <p>Healthy: {String(indexerStatus.healthy)}</p>
                 <p>Syncing: {String(indexerStatus.syncInProgress)}</p>
                 <p>Last Run: {indexerStatus.lastRunAt || "n/a"}</p>
-                <p>Last Synced Block: {indexerStatus.lastSyncedBlock || "n/a"}</p>
+                <p>Last Synced Block: {indexerStatus.lastSyncedBlock ?? "n/a"}</p>
                 <p>Last Indexed Events: {indexerStatus.lastIndexedEvents}</p>
                 {indexerStatus.lastError ? <p className="text-red-300 break-all">Last Error: {indexerStatus.lastError}</p> : null}
               </div>

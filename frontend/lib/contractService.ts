@@ -38,6 +38,7 @@ export interface ProductHistoryItemV4 {
   eventName: string;
   blockNumber: number;
   txHash: string;
+  logIndex?: number;
   args: Record<string, unknown>;
 }
 
@@ -72,6 +73,32 @@ export function normalizeProductIdV4(input: string): string {
 
 export function normalizeHashV4(input: string): string {
   return isHexString(input, 32) ? input : id(input);
+}
+
+type ChainHistorySortInputV4 = {
+  blockNumber: number;
+  txHash?: string;
+  transactionHash?: string;
+  logIndex?: number;
+  index?: number;
+};
+
+export function compareChainHistoryItemsV4(
+  left: ChainHistorySortInputV4,
+  right: ChainHistorySortInputV4
+): number {
+  const blockDiff = Number(left.blockNumber) - Number(right.blockNumber);
+  if (blockDiff !== 0) return blockDiff;
+
+  const leftLogIndex = Number(left.logIndex ?? left.index ?? 0);
+  const rightLogIndex = Number(right.logIndex ?? right.index ?? 0);
+  if (leftLogIndex !== rightLogIndex) {
+    return leftLogIndex - rightLogIndex;
+  }
+
+  const leftHash = String(left.txHash || left.transactionHash || "");
+  const rightHash = String(right.txHash || right.transactionHash || "");
+  return leftHash.localeCompare(rightHash);
 }
 
 export async function getProductV4(
@@ -126,15 +153,12 @@ export async function loadProductHistoryV4(
 
   return eventGroups
     .flat()
-    .sort((left: any, right: any) => {
-      const blockDiff = Number(left.blockNumber) - Number(right.blockNumber);
-      if (blockDiff !== 0) return blockDiff;
-      return Number(left.index ?? 0) - Number(right.index ?? 0);
-    })
+    .sort(compareChainHistoryItemsV4)
     .map((item: any) => ({
       eventName: String(item.eventName || ""),
       blockNumber: Number(item.blockNumber || 0),
       txHash: String(item.transactionHash || ""),
+      logIndex: Number(item.logIndex ?? item.index ?? 0),
       args: Object.fromEntries(
         Object.entries(item.args || {}).filter(([key]) => Number.isNaN(Number(key)))
       )

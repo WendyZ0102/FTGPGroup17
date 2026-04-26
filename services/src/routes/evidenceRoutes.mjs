@@ -25,10 +25,10 @@ const verifySchemaV4 = z.object({
   publicKeyPem: z.string().trim().optional()
 });
 
-export function createEvidenceRouterV4({ storage, database, evidenceSigner }) {
+export function createEvidenceRouterV4({ storage, database, evidenceSigner, requireAdminV4 = (_req, _res, next) => next() }) {
   const router = Router();
 
-  router.post("/v4/evidence/upload", uploadMiddlewareV4.single("file"), async (req, res, next) => {
+  router.post("/v4/evidence/upload", requireAdminV4, uploadMiddlewareV4.single("file"), async (req, res, next) => {
     try {
       if (!req.file) {
         throw new Error("An evidence file must be uploaded.");

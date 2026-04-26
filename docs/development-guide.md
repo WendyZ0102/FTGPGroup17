@@ -63,6 +63,8 @@ must include one of:
 - `x-admin-key: <ADMIN_API_KEY>`
 - `?adminKey=<ADMIN_API_KEY>` (recommended only for local debugging)
 
+The evidence verification endpoint and the read-only storage/timeline endpoints remain public.
+
 ## 4. Validation Command
 
 ```bash

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { BrowserProvider, JsonRpcSigner } from "ethers";
 import { getRoleProfileV4, RoleProfileV4 } from "./contractService";
 import { EMPTY_ROLE_PROFILE_V4 } from "./roleMatrix";
@@ -47,6 +47,7 @@ interface Web3StateV4 {
   isSepolia: boolean;
   currentRoleProfile: RoleProfileV4;
   refreshWalletOptions: () => Promise<void>;
+  refreshCurrentRoleProfile: () => Promise<void>;
   setSelectedWalletId: (walletId: string) => void;
   setCoreContractAddress: (address: string) => void;
   setEscrowContractAddress: (address: string) => void;
@@ -69,6 +70,7 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
   const [escrowContractAddress, setEscrowContractAddressState] = useState<string>("");
   const [investmentContractAddress, setInvestmentContractAddressState] = useState<string>("");
   const [currentRoleProfile, setCurrentRoleProfile] = useState<RoleProfileV4>(EMPTY_ROLE_PROFILE_V4);
+  const roleProfileRequestIdRef = useRef(0);
 
   const selectedWalletOption = useMemo(() => {
     if (walletOptions.length === 0) return null;
@@ -164,28 +166,29 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedWalletOption?.id]);
 
-  useEffect(() => {
-    let active = true;
+  const refreshCurrentRoleProfile = useCallback(async () => {
+    const requestId = ++roleProfileRequestIdRef.current;
 
-    async function loadRoleProfileV4() {
-      if (!provider || !address || !coreContractAddress) {
-        if (active) setCurrentRoleProfile(EMPTY_ROLE_PROFILE_V4);
-        return;
-      }
-
-      try {
-        const roleProfile = await getRoleProfileV4(provider, coreContractAddress, address);
-        if (active) setCurrentRoleProfile(roleProfile);
-      } catch {
-        if (active) setCurrentRoleProfile(EMPTY_ROLE_PROFILE_V4);
-      }
+    if (!provider || !address || !coreContractAddress) {
+      setCurrentRoleProfile(EMPTY_ROLE_PROFILE_V4);
+      return;
     }
 
-    void loadRoleProfileV4();
-    return () => {
-      active = false;
-    };
+    try {
+      const roleProfile = await getRoleProfileV4(provider, coreContractAddress, address);
+      if (requestId === roleProfileRequestIdRef.current) {
+        setCurrentRoleProfile(roleProfile);
+      }
+    } catch {
+      if (requestId === roleProfileRequestIdRef.current) {
+        setCurrentRoleProfile(EMPTY_ROLE_PROFILE_V4);
+      }
+    }
   }, [provider, address, coreContractAddress]);
+
+  useEffect(() => {
+    void refreshCurrentRoleProfile();
+  }, [refreshCurrentRoleProfile]);
 
   const setSelectedWalletId = (walletId: string) => {
     setSelectedWalletIdState(walletId);
@@ -245,6 +248,7 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
     setProvider(null);
     setSigner(null);
     setAddress(null);
+    setChainIdHex(null);
     setCurrentRoleProfile(EMPTY_ROLE_PROFILE_V4);
   };
 
@@ -268,6 +272,7 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
         isSepolia,
         currentRoleProfile,
         refreshWalletOptions,
+        refreshCurrentRoleProfile,
         setSelectedWalletId,
         setCoreContractAddress,
         setEscrowContractAddress,
