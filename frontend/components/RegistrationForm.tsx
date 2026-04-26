@@ -93,9 +93,9 @@ export default function RegistrationForm() {
   return (
     <div className="glass-panel p-6 sm:p-8">
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-white mb-2">Register New Product (V4)</h2>
+        <h2 className="text-2xl font-bold text-white mb-2">Register New Product</h2>
         <p className="text-slate-400 text-sm">
-          This page is connected to the V4 backend's real metadata preparation endpoint and adds a manufacturer role pre-check.
+          Register a product and optionally prepare metadata through the backend.
         </p>
       </div>
 
@@ -107,7 +107,7 @@ export default function RegistrationForm() {
 
       {offchainEnabled ? (
         <div className="mb-5 p-3 rounded-xl border border-emerald-600/30 bg-emerald-900/20 text-emerald-200 text-xs">
-          V4 backend enabled: {offchainBaseUrl}
+          Backend enabled: {offchainBaseUrl}
         </div>
       ) : null}
 
@@ -147,7 +147,7 @@ export default function RegistrationForm() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-slate-300 mb-1.5">Metadata JSON (V4 Prepare)</label>
+          <label className="block text-sm font-medium text-slate-300 mb-1.5">Metadata JSON (Backend Prepare)</label>
           <textarea
             className="glass-input min-h-[140px]"
             placeholder='{"sku":"SKU-001","batch":"B2026","origin":"UK"}'

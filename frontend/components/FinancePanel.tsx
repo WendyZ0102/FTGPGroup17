@@ -269,9 +269,9 @@ export default function FinancePanel() {
     <div className="glass-panel p-6 sm:p-8 space-y-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-white mb-2">Product-Backed Finance (V5)</h2>
+          <h2 className="text-2xl font-bold text-white mb-2">Product-Backed Finance</h2>
           <p className="text-sm text-slate-400 max-w-3xl">
-            Demonstrate a high-value recyclable product financing loop: configure a bonding curve, let investors fund production, withdraw operating capital, deposit post-sale returns, and redeem investment units.
+            Configure terms, fund products, manage capital, and redeem investment units.
           </p>
         </div>
         <button type="button" onClick={() => void loadFinanceState()} disabled={loading} className="glass-button-muted flex items-center justify-center gap-2">

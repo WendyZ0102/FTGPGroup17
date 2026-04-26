@@ -149,9 +149,9 @@ export default function EscrowPanel() {
     <div className="glass-panel p-6 sm:p-8 space-y-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-white mb-2">Supply-Chain Payment Escrow (V5)</h2>
+          <h2 className="text-2xl font-bold text-white mb-2">Supply-Chain Payment Escrow</h2>
           <p className="text-sm text-slate-400 max-w-3xl">
-            Demonstrate the customer-to-supply-chain payment flow: bind a customer, fund the payment pool, allocate payment units to approved participants, release custodial balances, and redeem or refund units.
+            Run customer payment flow: bind parties, fund escrow, allocate units, and settle payouts.
           </p>
         </div>
         <button type="button" onClick={() => void loadEscrowState()} disabled={loading} className="glass-button-muted flex items-center justify-center gap-2">

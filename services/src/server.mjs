@@ -5,7 +5,6 @@ import dotenv from "dotenv";
 import { createAppV4 } from "./app.mjs";
 import { createConfigV4 } from "./config.mjs";
 import { createDatabaseV4 } from "./database/database.mjs";
-import { createPostgresDatabaseV4 } from "./database/postgresDatabase.mjs";
 import { createContractIndexerV4 } from "./indexer/contractIndexer.mjs";
 import { createEvidenceSignerV4 } from "./signing/evidenceSigner.mjs";
 import { createLocalObjectStorageV4 } from "./storage/localObjectStorage.mjs";
@@ -28,15 +27,10 @@ if (existsSync(localEnvPath)) {
 }
 
 const config = createConfigV4();
-if (config.databaseDriver === "postgres" && !config.postgresConnectionString) {
-  throw new Error("DATABASE_DRIVER=postgres requires POSTGRES_CONNECTION_STRING or DATABASE_URL.");
+if (config.databaseDriver !== "sqlite") {
+  throw new Error(`Unsupported DATABASE_DRIVER: ${config.databaseDriver}. This project now runs in sqlite-only mode.`);
 }
-const database = config.databaseDriver === "postgres"
-  ? await createPostgresDatabaseV4({
-      connectionString: config.postgresConnectionString,
-      ssl: config.postgresSsl
-    })
-  : createDatabaseV4({ databaseFilePath: config.databaseFilePath });
+const database = createDatabaseV4({ databaseFilePath: config.databaseFilePath });
 const storage = createLocalObjectStorageV4({
   storageRootDir: config.storageRootDir,
   publicBaseUrl: config.publicBaseUrl
@@ -49,11 +43,7 @@ const server = app.listen(config.port, () => {
   const indexerStatus = indexer.getStatusV4();
   console.log(`[offchain-v4] server running at ${config.publicBaseUrl}`);
   console.log(`[offchain-v4] database driver: ${config.databaseDriver}`);
-  if (config.databaseDriver === "postgres") {
-    console.log("[offchain-v4] postgres database: configured");
-  } else {
-    console.log(`[offchain-v4] sqlite database: ${config.databaseFilePath}`);
-  }
+  console.log(`[offchain-v4] sqlite database: ${config.databaseFilePath}`);
   console.log(`[offchain-v4] object storage: ${config.storageRootDir}`);
   console.log(`[offchain-v4] indexer enabled: ${indexerStatus.enabled}`);
   if (indexerStatus.enabled) {

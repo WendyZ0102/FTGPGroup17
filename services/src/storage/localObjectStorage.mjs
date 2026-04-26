@@ -17,6 +17,7 @@ import {
  */
 
 const ALLOWED_OBJECT_TYPES_V4 = new Set(["metadata", "trace", "evidence"]);
+const OBJECT_ID_PATTERN_V4 = /^[a-zA-Z0-9._-]{1,200}$/;
 
 export function createLocalObjectStorageV4({ storageRootDir, publicBaseUrl }) {
   fs.mkdirSync(storageRootDir, { recursive: true });
@@ -35,10 +36,20 @@ export function createLocalObjectStorageV4({ storageRootDir, publicBaseUrl }) {
     return `${publicBaseUrl}/v4/storage/${objectType}/${encodeURIComponent(objectId)}`;
   }
 
+  function validateObjectIdV4(objectId) {
+    const normalizedObjectId = String(objectId || "").trim();
+    if (!OBJECT_ID_PATTERN_V4.test(normalizedObjectId)) {
+      throw new Error("Invalid object id");
+    }
+    return normalizedObjectId;
+  }
+
   function resolveObjectFilePathV4(objectType, objectId) {
     const baseDirectory = ensureObjectDirectoryV4(objectType);
-    const absolutePath = path.resolve(baseDirectory, objectId);
-    if (!absolutePath.startsWith(baseDirectory)) {
+    const safeObjectId = validateObjectIdV4(objectId);
+    const absolutePath = path.resolve(baseDirectory, safeObjectId);
+    const relativePath = path.relative(baseDirectory, absolutePath);
+    if (relativePath.startsWith("..") || path.isAbsolute(relativePath)) {
       throw new Error("Invalid object path");
     }
     return absolutePath;

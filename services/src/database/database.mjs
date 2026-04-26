@@ -16,6 +16,25 @@ export function createDatabaseV4({ databaseFilePath }) {
     return `${chainId}:${contractAddress}:${cursorName}`;
   }
 
+  function normalizeContractContextV4(context = {}) {
+    const contractAddresses = Array.isArray(context.contractAddresses)
+      ? context.contractAddresses.map((item) => String(item || "").toLowerCase()).filter(Boolean)
+      : [];
+    return {
+      chainId: context.chainId == null ? null : Number(context.chainId),
+      contractAddress: context.contractAddress ? String(context.contractAddress).toLowerCase() : null,
+      contractAddresses
+    };
+  }
+
+  function ensureColumnV4(tableName, columnName, definitionSql) {
+    const columns = database.prepare(`PRAGMA table_info(${tableName})`).all();
+    const exists = columns.some((column) => column.name === columnName);
+    if (!exists) {
+      database.exec(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${definitionSql};`);
+    }
+  }
+
   database.exec(`
     PRAGMA journal_mode = WAL;
     PRAGMA synchronous = NORMAL;
@@ -38,8 +57,11 @@ export function createDatabaseV4({ databaseFilePath }) {
 
     CREATE TABLE IF NOT EXISTS timeline_items_v4 (
       event_key TEXT PRIMARY KEY,
+      chain_id INTEGER,
+      contract_address TEXT,
       product_id TEXT NOT NULL,
       event_type TEXT NOT NULL,
+      event_name TEXT,
       tx_hash TEXT NOT NULL,
       block_number INTEGER NOT NULL,
       log_index INTEGER NOT NULL,
@@ -68,7 +90,60 @@ export function createDatabaseV4({ databaseFilePath }) {
       algorithm TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS investment_mints_v4 (
+      id TEXT PRIMARY KEY,
+      chain_id INTEGER,
+      contract_address TEXT,
+      product_id_normalized TEXT,
+      investor_address TEXT,
+      invested_wei TEXT NOT NULL,
+      minted_units TEXT NOT NULL,
+      total_units_outstanding_after TEXT,
+      tx_hash TEXT NOT NULL,
+      block_number INTEGER,
+      log_index INTEGER,
+      created_at TEXT NOT NULL,
+      UNIQUE(chain_id, contract_address, tx_hash, log_index)
+    );
+
+    CREATE TABLE IF NOT EXISTS investment_redemptions_v4 (
+      id TEXT PRIMARY KEY,
+      chain_id INTEGER,
+      contract_address TEXT,
+      product_id_normalized TEXT,
+      investor_address TEXT,
+      burned_units TEXT NOT NULL,
+      redeemed_wei TEXT NOT NULL,
+      tx_hash TEXT NOT NULL,
+      block_number INTEGER,
+      log_index INTEGER,
+      created_at TEXT NOT NULL,
+      UNIQUE(chain_id, contract_address, tx_hash, log_index)
+    );
+
+    CREATE TABLE IF NOT EXISTS payment_allocations_v4 (
+      id TEXT PRIMARY KEY,
+      chain_id INTEGER,
+      contract_address TEXT,
+      product_id_normalized TEXT,
+      participant_address TEXT,
+      operator_address TEXT,
+      units TEXT NOT NULL,
+      custodial INTEGER NOT NULL,
+      released INTEGER NOT NULL DEFAULT 0,
+      tx_hash TEXT NOT NULL,
+      block_number INTEGER,
+      log_index INTEGER,
+      created_at TEXT NOT NULL,
+      UNIQUE(chain_id, contract_address, tx_hash, log_index)
+    );
   `);
+
+  // Backward-compatible migrations for existing local files created before SQLite-only mode.
+  ensureColumnV4("timeline_items_v4", "chain_id", "INTEGER");
+  ensureColumnV4("timeline_items_v4", "contract_address", "TEXT");
+  ensureColumnV4("timeline_items_v4", "event_name", "TEXT");
 
   const insertObjectStatement = database.prepare(`
     INSERT OR REPLACE INTO object_records_v4 (
@@ -88,19 +163,12 @@ export function createDatabaseV4({ databaseFilePath }) {
 
   const insertTimelineStatement = database.prepare(`
     INSERT OR IGNORE INTO timeline_items_v4 (
-      event_key, product_id, event_type, tx_hash, block_number,
+      event_key, chain_id, contract_address, product_id, event_type, event_name, tx_hash, block_number,
       log_index, timestamp, payload_json, source, created_at
     ) VALUES (
-      @eventKey, @productId, @eventType, @txHash, @blockNumber,
+      @eventKey, @chainId, @contractAddress, @productId, @eventType, @eventName, @txHash, @blockNumber,
       @logIndex, @timestamp, @payloadJson, @source, @createdAt
     )
-  `);
-
-  const getTimelineByProductIdStatement = database.prepare(`
-    SELECT *
-    FROM timeline_items_v4
-    WHERE product_id = ?
-    ORDER BY block_number ASC, log_index ASC
   `);
 
   const upsertIndexerStateStatement = database.prepare(`
@@ -134,7 +202,46 @@ export function createDatabaseV4({ databaseFilePath }) {
     SELECT
       (SELECT COUNT(*) FROM object_records_v4) AS objectCount,
       (SELECT COUNT(*) FROM timeline_items_v4) AS timelineCount,
-      (SELECT COUNT(*) FROM evidence_records_v4) AS evidenceCount
+      (SELECT COUNT(*) FROM evidence_records_v4) AS evidenceCount,
+      (SELECT COUNT(*) FROM investment_mints_v4) AS investmentMintCount,
+      (SELECT COUNT(*) FROM investment_redemptions_v4) AS investmentRedemptionCount,
+      (SELECT COUNT(*) FROM payment_allocations_v4) AS paymentAllocationCount
+  `);
+
+  const insertInvestmentMintStatement = database.prepare(`
+    INSERT OR IGNORE INTO investment_mints_v4 (
+      id, chain_id, contract_address, product_id_normalized,
+      investor_address, invested_wei, minted_units, total_units_outstanding_after,
+      tx_hash, block_number, log_index, created_at
+    ) VALUES (
+      @id, @chainId, @contractAddress, @productIdNormalized,
+      @investorAddress, @investedWei, @mintedUnits, @totalUnitsOutstandingAfter,
+      @txHash, @blockNumber, @logIndex, @createdAt
+    )
+  `);
+
+  const insertInvestmentRedemptionStatement = database.prepare(`
+    INSERT OR IGNORE INTO investment_redemptions_v4 (
+      id, chain_id, contract_address, product_id_normalized,
+      investor_address, burned_units, redeemed_wei,
+      tx_hash, block_number, log_index, created_at
+    ) VALUES (
+      @id, @chainId, @contractAddress, @productIdNormalized,
+      @investorAddress, @burnedUnits, @redeemedWei,
+      @txHash, @blockNumber, @logIndex, @createdAt
+    )
+  `);
+
+  const insertPaymentAllocationStatement = database.prepare(`
+    INSERT OR IGNORE INTO payment_allocations_v4 (
+      id, chain_id, contract_address, product_id_normalized,
+      participant_address, operator_address, units, custodial, released,
+      tx_hash, block_number, log_index, created_at
+    ) VALUES (
+      @id, @chainId, @contractAddress, @productIdNormalized,
+      @participantAddress, @operatorAddress, @units, @custodial, @released,
+      @txHash, @blockNumber, @logIndex, @createdAt
+    )
   `);
 
   function parseJsonV4(rawValue) {
@@ -175,11 +282,15 @@ export function createDatabaseV4({ databaseFilePath }) {
       };
     },
 
-    insertTimelineItemV4(item) {
+    insertTimelineItemV4(item, context = {}) {
+      const { chainId, contractAddress } = normalizeContractContextV4(context);
       insertTimelineStatement.run({
         eventKey: item.eventKey,
+        chainId,
+        contractAddress,
         productId: item.productId,
         eventType: item.eventType,
+        eventName: item.eventName || item.eventType,
         txHash: item.txHash,
         blockNumber: item.blockNumber,
         logIndex: item.logIndex,
@@ -190,8 +301,33 @@ export function createDatabaseV4({ databaseFilePath }) {
       });
     },
 
-    getTimelineByProductIdV4(productId) {
-      return getTimelineByProductIdStatement.all(productId).map((row) => ({
+    getTimelineByProductIdV4(productId, context = {}) {
+      const { chainId, contractAddress, contractAddresses } = normalizeContractContextV4(context);
+      const filters = ["product_id = ?"];
+      const params = [productId];
+
+      if (chainId != null) {
+        filters.push("chain_id = ?");
+        params.push(chainId);
+      }
+
+      if (contractAddress) {
+        filters.push("contract_address = ?");
+        params.push(contractAddress);
+      } else if (contractAddresses.length > 0) {
+        const placeholders = contractAddresses.map(() => "?").join(",");
+        filters.push(`contract_address IN (${placeholders})`);
+        params.push(...contractAddresses);
+      }
+
+      const statement = database.prepare(`
+        SELECT *
+        FROM timeline_items_v4
+        WHERE ${filters.join(" AND ")}
+        ORDER BY block_number ASC, log_index ASC
+      `);
+
+      return statement.all(...params).map((row) => ({
         type: row.event_type,
         txHash: row.tx_hash,
         blockNumber: row.block_number,
@@ -253,8 +389,62 @@ export function createDatabaseV4({ databaseFilePath }) {
         objectCount: Number(row.objectCount || 0),
         timelineCount: Number(row.timelineCount || 0),
         evidenceCount: Number(row.evidenceCount || 0),
+        investmentMintCount: Number(row.investmentMintCount || 0),
+        investmentRedemptionCount: Number(row.investmentRedemptionCount || 0),
+        paymentAllocationCount: Number(row.paymentAllocationCount || 0),
         lastSyncedBlock: latestCursorValue == null ? null : String(latestCursorValue)
       };
+    },
+
+    insertFinanceLedgerEventV5(event, context = {}) {
+      const payload = event.payload || {};
+      const { chainId, contractAddress } = normalizeContractContextV4(context);
+      const baseRow = {
+        chainId,
+        contractAddress,
+        productIdNormalized: event.productId || payload.productId || payload.product_id || null,
+        txHash: event.txHash || "",
+        blockNumber: event.blockNumber ?? null,
+        logIndex: event.logIndex ?? null,
+        createdAt: event.timestamp || new Date().toISOString()
+      };
+
+      if (event.eventName === "ProductInvestmentMintedV5") {
+        insertInvestmentMintStatement.run({
+          id: `${baseRow.txHash}:${baseRow.logIndex}:mint`,
+          ...baseRow,
+          investorAddress: payload.investor || null,
+          investedWei: String(payload.investedWei ?? "0"),
+          mintedUnits: String(payload.mintedUnits ?? "0"),
+          totalUnitsOutstandingAfter: payload.totalUnitsOutstanding == null ? null : String(payload.totalUnitsOutstanding)
+        });
+        return;
+      }
+
+      if (event.eventName === "InvestmentUnitsRedeemedV5") {
+        insertInvestmentRedemptionStatement.run({
+          id: `${baseRow.txHash}:${baseRow.logIndex}:redeem`,
+          ...baseRow,
+          investorAddress: payload.investor || null,
+          burnedUnits: String(payload.burnedUnits ?? "0"),
+          redeemedWei: String(payload.redeemedWei ?? "0")
+        });
+        return;
+      }
+
+      if (event.eventName === "PaymentUnitsAllocatedV5" || event.eventName === "CustodiedPaymentReleasedV5") {
+        const custodial = event.eventName === "CustodiedPaymentReleasedV5" ? 1 : (payload.custodial ? 1 : 0);
+        const released = event.eventName === "CustodiedPaymentReleasedV5" ? 1 : (payload.custodial ? 0 : 1);
+        insertPaymentAllocationStatement.run({
+          id: `${baseRow.txHash}:${baseRow.logIndex}:allocation`,
+          ...baseRow,
+          participantAddress: payload.participant || null,
+          operatorAddress: payload.operator || payload.custodian || null,
+          units: String(payload.units ?? "0"),
+          custodial,
+          released
+        });
+      }
     }
   };
 }

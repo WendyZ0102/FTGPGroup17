@@ -23,19 +23,39 @@ function resolveProjectPathV4(inputPath, fallbackRelativePath) {
     : path.resolve(projectRootDirV4, candidatePath);
 }
 
+function migrateLegacyDatabaseFileNameV4({ configuredPath, explicitPathFromEnv }) {
+  const legacyPath = path.resolve(projectRootDirV4, "./data/offchain.sqlite");
+  const defaultPath = path.resolve(projectRootDirV4, "./data/dpp.sqlite");
+
+  // Only auto-migrate when using the default sqlite location.
+  if (explicitPathFromEnv && path.resolve(configuredPath) !== defaultPath) {
+    return;
+  }
+
+  if (!fs.existsSync(configuredPath) && fs.existsSync(legacyPath)) {
+    fs.renameSync(legacyPath, configuredPath);
+    const legacyShm = `${legacyPath}-shm`;
+    const legacyWal = `${legacyPath}-wal`;
+    const nextShm = `${configuredPath}-shm`;
+    const nextWal = `${configuredPath}-wal`;
+    if (fs.existsSync(legacyShm)) fs.renameSync(legacyShm, nextShm);
+    if (fs.existsSync(legacyWal)) fs.renameSync(legacyWal, nextWal);
+  }
+}
+
 export function createConfigV4() {
   const port = parseNumberEnvV4(process.env.PORT, 8788);
   const publicBaseUrl = (process.env.PUBLIC_BASE_URL || `http://localhost:${port}`).replace(/\/$/, "");
   const databaseDriver = (process.env.DATABASE_DRIVER || "sqlite").trim().toLowerCase();
-  const databaseFilePath = resolveProjectPathV4(process.env.DATABASE_FILE_PATH, "./data/offchain.sqlite");
-  const postgresConnectionString = (process.env.POSTGRES_CONNECTION_STRING || process.env.DATABASE_URL || "").trim();
-  const postgresSsl = parseBooleanEnvV4(process.env.POSTGRES_SSL, false);
+  const databasePathFromEnv = process.env.DATABASE_FILE_PATH;
+  const databaseFilePath = resolveProjectPathV4(databasePathFromEnv, "./data/dpp.sqlite");
   const storageRootDir = resolveProjectPathV4(process.env.STORAGE_ROOT_DIR, "./data/storage");
   const keyRootDir = resolveProjectPathV4("./data/keys", "./data/keys");
   const allowedOrigins = (process.env.ALLOWED_ORIGIN || "http://localhost:3000,http://localhost:3001")
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
+  const adminApiKey = (process.env.ADMIN_API_KEY || "").trim();
   const legacyIndexerContractAddress = (process.env.INDEXER_CONTRACT_ADDRESS || "").trim();
   const indexerCoreContractAddress = (process.env.INDEXER_CORE_CONTRACT_ADDRESS || "").trim();
   const indexerEscrowContractAddress = (process.env.INDEXER_ESCROW_CONTRACT_ADDRESS || "").trim();
@@ -52,11 +72,10 @@ export function createConfigV4() {
     publicBaseUrl,
     databaseDriver,
     databaseFilePath,
-    postgresConnectionString,
-    postgresSsl,
     storageRootDir,
     keyRootDir,
     allowedOrigins,
+    adminApiKey,
     indexerEnabled: parseBooleanEnvV4(process.env.INDEXER_ENABLED, false),
     indexerRpcUrl: (process.env.INDEXER_RPC_URL || "").trim(),
     indexerContractAddress: legacyIndexerContractAddress,
@@ -71,6 +90,10 @@ export function createConfigV4() {
 
   if (config.databaseDriver === "sqlite") {
     fs.mkdirSync(path.dirname(config.databaseFilePath), { recursive: true });
+    migrateLegacyDatabaseFileNameV4({
+      configuredPath: config.databaseFilePath,
+      explicitPathFromEnv: databasePathFromEnv
+    });
   }
   fs.mkdirSync(config.storageRootDir, { recursive: true });
   fs.mkdirSync(config.keyRootDir, { recursive: true });

@@ -48,7 +48,7 @@ export default function AdminRoleManager() {
 
   const loadSystemStatus = async () => {
     if (!offchainEnabled) {
-      setBackendHealth("V4 backend not enabled");
+      setBackendHealth("Backend not enabled");
       return;
     }
 
@@ -149,9 +149,9 @@ export default function AdminRoleManager() {
   return (
     <div className="glass-panel p-6 sm:p-8 space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white mb-2">Admin Console (V4)</h2>
+        <h2 className="text-2xl font-bold text-white mb-2">Admin Console</h2>
         <p className="text-slate-400 text-sm">
-          This page integrates system status, indexer health, admin role management, and contract pause control.
+          View system health and manage roles and contract pause state.
         </p>
       </div>
 

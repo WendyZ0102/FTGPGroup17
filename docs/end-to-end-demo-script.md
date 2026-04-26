@@ -12,7 +12,7 @@ We register a battery product passport, attach verifiable off-chain evidence, tr
 
 ## 2. Required Local Services
 
-Start PostgreSQL first, then run the full stack:
+Run the full stack directly (SQLite will be initialized automatically):
 
 ```bash
 ./scripts/runAll.sh
@@ -25,10 +25,10 @@ Backend:  http://localhost:8788
 Frontend: http://localhost:3000
 ```
 
-The backend should use PostgreSQL:
+The backend should use SQLite:
 
 ```text
-database driver: postgres
+database driver: sqlite
 ```
 
 ## 3. Demo Wallet Roles

@@ -62,7 +62,9 @@ export default function ProductLookup() {
       const [chainEvents, offchainTimeline, integrityResult] = await Promise.all([
         loadProductHistoryV4(provider, contractAddress, searchInput.trim()),
         offchainEnabled
-          ? getProductTimelineV4(offchainBaseUrl, searchInput.trim()).catch((timelineErrorValue: any) => {
+          ? getProductTimelineV4(offchainBaseUrl, searchInput.trim(), {
+              contractAddress
+            }).catch((timelineErrorValue: any) => {
               setTimelineError(timelineErrorValue?.message || "The off-chain timeline is temporarily unavailable.");
               return [] as TimelineItemV4[];
             })
@@ -97,8 +99,8 @@ export default function ProductLookup() {
   return (
     <div className="glass-panel p-6 sm:p-8 space-y-6">
       <div>
-        <h2 className="text-2xl font-bold mb-2 text-white">Lookup Product (V4)</h2>
-        <p className="text-slate-400 text-sm">Query on-chain main data, on-chain event history, the V4 backend aggregated timeline, and recalculate `metadataHash` in the browser.</p>
+        <h2 className="text-2xl font-bold mb-2 text-white">Product Lookup</h2>
+        <p className="text-slate-400 text-sm">Check on-chain data, event history, timeline data, and metadata hash integrity.</p>
       </div>
 
       <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
@@ -252,7 +254,7 @@ export default function ProductLookup() {
             </div>
 
             <div className="p-4 bg-slate-900/40 rounded-xl border border-slate-700/50">
-              <h3 className="font-semibold text-sm text-slate-200 mb-2">Off-chain Timeline (V4)</h3>
+              <h3 className="font-semibold text-sm text-slate-200 mb-2">Off-chain Timeline</h3>
               {timelineError ? <p className="text-xs text-yellow-300 mb-2">{timelineError}</p> : null}
               {timeline.length === 0 ? (
                 <p className="text-xs text-slate-400">The indexer has not returned an aggregated timeline yet, but you can still refer to the on-chain event history on the left.</p>

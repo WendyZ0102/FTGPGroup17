@@ -11,8 +11,7 @@ INVESTMENT_ADDRESS=""
 RPC_URL=""
 START_BLOCK=""
 PUBLIC_BASE_URL="http://localhost:8788"
-POSTGRES_CONNECTION_STRING="postgres://localhost:5432/dpp_group17"
-POSTGRES_SSL="false"
+DATABASE_FILE_PATH="./data/dpp.sqlite"
 ALLOWED_ORIGIN="http://localhost:3000,http://localhost:3001"
 INDEXER_BLOCK_BATCH_SIZE="10"
 INDEXER_MAX_BATCHES_PER_RUN="1"
@@ -32,8 +31,7 @@ Options:
   --rpc           Sepolia HTTPS RPC URL
   --start-block   Optional indexer start block
   --public-base   Optional backend public base URL (default: http://localhost:8788)
-  --postgres      Optional postgres connection string (default: postgres://localhost:5432/dpp_group17)
-  --postgres-ssl  Optional postgres SSL flag: true|false (default: false)
+  --database-file Optional sqlite database path relative to services/ (default: ./data/dpp.sqlite)
   --allowed-origin Optional comma-separated frontend origins (default: http://localhost:3000,http://localhost:3001)
   --block-batch-size Optional indexer eth_getLogs block batch size (default: 10)
   --max-batches-per-run Optional indexer batches processed per module per poll (default: 1)
@@ -59,8 +57,7 @@ load_config_file() {
   RPC_URL="${RPC_URL:-${INDEXER_RPC_URL:-${SEPOLIA_RPC_URL:-}}}"
   START_BLOCK="${START_BLOCK:-${INDEXER_START_BLOCK:-${SEPOLIA_START_BLOCK:-}}}"
   PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-${NEXT_PUBLIC_OFFCHAIN_BASE_URL:-${PUBLIC_BASE_URL:-http://localhost:8788}}}"
-  POSTGRES_CONNECTION_STRING="${POSTGRES_CONNECTION_STRING:-${DATABASE_URL:-postgres://localhost:5432/dpp_group17}}"
-  POSTGRES_SSL="${POSTGRES_SSL:-false}"
+  DATABASE_FILE_PATH="${DATABASE_FILE_PATH:-./data/dpp.sqlite}"
   ALLOWED_ORIGIN="${ALLOWED_ORIGIN:-http://localhost:3000,http://localhost:3001}"
   INDEXER_BLOCK_BATCH_SIZE="${INDEXER_BLOCK_BATCH_SIZE:-10}"
   INDEXER_MAX_BATCHES_PER_RUN="${INDEXER_MAX_BATCHES_PER_RUN:-1}"
@@ -92,12 +89,8 @@ while [ $# -gt 0 ]; do
       PUBLIC_BASE_URL="${2:-}"
       shift 2
       ;;
-    --postgres)
-      POSTGRES_CONNECTION_STRING="${2:-}"
-      shift 2
-      ;;
-    --postgres-ssl)
-      POSTGRES_SSL="${2:-}"
+    --database-file)
+      DATABASE_FILE_PATH="${2:-}"
       shift 2
       ;;
     --allowed-origin)
@@ -159,11 +152,9 @@ cat > "$SERVICES_ENV_PATH" <<EOF
 PORT=8788
 PUBLIC_BASE_URL=$PUBLIC_BASE_URL
 ALLOWED_ORIGIN=$ALLOWED_ORIGIN
-DATABASE_DRIVER=postgres
-POSTGRES_CONNECTION_STRING=$POSTGRES_CONNECTION_STRING
-POSTGRES_SSL=$POSTGRES_SSL
+DATABASE_DRIVER=sqlite
 STORAGE_ROOT_DIR=./data/storage
-DATABASE_FILE_PATH=./data/offchain.sqlite
+DATABASE_FILE_PATH=$DATABASE_FILE_PATH
 INDEXER_ENABLED=true
 INDEXER_RPC_URL=$RPC_URL
 INDEXER_CONTRACT_ADDRESS=

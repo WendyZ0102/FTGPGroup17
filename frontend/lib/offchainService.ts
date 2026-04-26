@@ -132,8 +132,27 @@ export async function prepareTraceV4(
   });
 }
 
-export async function getProductTimelineV4(baseUrl: string, productId: string): Promise<TimelineItemV4[]> {
-  return jsonFetchV4(`${baseUrl}/v4/products/${encodeURIComponent(productId)}/timeline`, {
+export async function getProductTimelineV4(
+  baseUrl: string,
+  productId: string,
+  options?: { chainId?: number; contractAddress?: string | string[] }
+): Promise<TimelineItemV4[]> {
+  const query = new URLSearchParams();
+  if (options?.chainId != null) {
+    query.set("chainId", String(options.chainId));
+  }
+  if (options?.contractAddress) {
+    const contractValues = Array.isArray(options.contractAddress)
+      ? options.contractAddress
+      : [options.contractAddress];
+    const normalized = contractValues.map((item) => String(item).trim()).filter(Boolean);
+    if (normalized.length > 0) {
+      query.set("contractAddress", normalized.join(","));
+    }
+  }
+  const querySuffix = query.size > 0 ? `?${query.toString()}` : "";
+
+  return jsonFetchV4(`${baseUrl}/v4/products/${encodeURIComponent(productId)}/timeline${querySuffix}`, {
     method: "GET"
   });
 }

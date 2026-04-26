@@ -124,17 +124,13 @@ The system demonstrates product-backed financing mechanics, not guaranteed retur
 
 ## 8. Database and Indexing
 
-The PostgreSQL service stores:
+The SQLite service stores:
 
 - object and evidence records;
 - product timeline events;
-- on-chain events;
-- investment terms;
 - investment mints;
-- capital withdrawals;
-- return-pool deposits;
 - investment redemptions;
-- payment escrow events.
+- payment allocation events.
 
 All indexed on-chain finance data is isolated by:
 

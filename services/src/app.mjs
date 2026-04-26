@@ -13,8 +13,38 @@ import { createTimelineRouterV4 } from "./routes/timelineRoutes.mjs";
  * - The server file is only responsible for starting and stopping, which keeps the application-layer responsibilities clean.
  */
 
+export function isAdminRequestAuthorizedV4({
+  adminApiKey,
+  authorizationHeader,
+  adminKeyHeader,
+  adminKeyQuery
+}) {
+  if (!adminApiKey) return true;
+
+  const authHeader = String(authorizationHeader || "").trim();
+  const bearerPrefix = "Bearer ";
+  const bearerValue = authHeader.startsWith(bearerPrefix) ? authHeader.slice(bearerPrefix.length).trim() : "";
+  const headerValue = String(adminKeyHeader || "").trim();
+  const queryValue = String(adminKeyQuery || "").trim();
+  const suppliedKey = bearerValue || headerValue || queryValue;
+  return suppliedKey.length > 0 && suppliedKey === adminApiKey;
+}
+
 export function createAppV4({ config, database, storage, evidenceSigner, indexer }) {
   const app = express();
+
+  function requireAdminV4(req, res, next) {
+    if (!isAdminRequestAuthorizedV4({
+      adminApiKey: config.adminApiKey,
+      authorizationHeader: req.get("authorization"),
+      adminKeyHeader: req.get("x-admin-key"),
+      adminKeyQuery: req.query.adminKey
+    })) {
+      res.status(401).json({ message: "Unauthorized admin request." });
+      return;
+    }
+    next();
+  }
 
   app.use(
     cors({
@@ -30,10 +60,15 @@ export function createAppV4({ config, database, storage, evidenceSigner, indexer
 
   app.use(express.json({ limit: "2mb" }));
 
+  app.use("/v4/admin", requireAdminV4);
+  app.use("/v4/metadata/prepare", requireAdminV4);
+  app.use("/v4/trace/prepare", requireAdminV4);
+  app.use("/v4/evidence/upload", requireAdminV4);
+
   app.use(createHealthRouterV4({ config, indexer }));
   app.use(createPrepareRouterV4({ storage, database }));
   app.use(createEvidenceRouterV4({ storage, database, evidenceSigner }));
-  app.use(createTimelineRouterV4({ database }));
+  app.use(createTimelineRouterV4({ config, database }));
   app.use(createAdminRouterV4({ config, database, indexer, evidenceSigner }));
 
   app.use((error, _req, res, _next) => {

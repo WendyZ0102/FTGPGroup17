@@ -62,7 +62,7 @@ DPP_Group17/
 │  │  ├─ storage/
 │  │  │  ├─ evidence/
 │  │  │  └─ metadata/
-│  │  └─ offchain.sqlite
+│  │  └─ dpp.sqlite
 │  ├─ scripts/
 │  │  └─ dev.sh
 │  ├─ src/

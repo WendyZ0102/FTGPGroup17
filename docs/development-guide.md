@@ -32,26 +32,36 @@ Default address: `http://localhost:3000`
 Backend default configuration reference:
 
 - File: `services/.env.example`
-- Database: PostgreSQL by default for the team demo, with SQLite still available for local fallback
+- Database: SQLite-only (single local file) for portable local startup
 - Storage directory: `./data/storage`
 - Key directory: `./data/keys`
 
 You can copy `.env.example` to `.env` and then override the values for your local environment.
 The backend loads `services/.env` automatically on startup, so after the file is configured you can use the normal `npm run dev` command.
 
-PostgreSQL mode:
-
-```bash
-DATABASE_DRIVER=postgres
-POSTGRES_CONNECTION_STRING=postgres://postgres:postgres@localhost:5432/dpp_group17
-```
-
-SQLite fallback mode:
+SQLite mode:
 
 ```bash
 DATABASE_DRIVER=sqlite
-DATABASE_FILE_PATH=./data/offchain.sqlite
+DATABASE_FILE_PATH=./data/dpp.sqlite
 ```
+
+Legacy file name migration:
+
+- If an older local file `services/data/offchain.sqlite` exists, startup will automatically rename it to `services/data/dpp.sqlite` (including `-shm` / `-wal` sidecar files when present).
+- This migration only runs when the default SQLite path is used.
+
+Optional admin protection for backend write/admin routes:
+
+```bash
+ADMIN_API_KEY=replace-with-a-strong-secret
+```
+
+When configured, requests to `/v4/admin/*`, `/v4/metadata/prepare`, `/v4/trace/prepare`, and `/v4/evidence/upload`
+must include one of:
+- `Authorization: Bearer <ADMIN_API_KEY>`
+- `x-admin-key: <ADMIN_API_KEY>`
+- `?adminKey=<ADMIN_API_KEY>` (recommended only for local debugging)
 
 ## 4. Validation Command
 
@@ -65,7 +75,7 @@ This command runs:
 1. Backend tests: `services/tests/*.test.mjs`
 2. Frontend type checking: `tsc --noEmit` in `frontend`
 
-When `INDEXER_ENABLED=true`, the off-chain service indexes both core DPP events and V5 finance events. Core events populate the product timeline, while finance events also populate PostgreSQL ledger tables such as investment mints, capital withdrawals, return-pool deposits, investment redemptions, payment allocations, and payment redemptions.
+When `INDEXER_ENABLED=true`, the off-chain service indexes both core DPP events and V5 finance events. Core events populate the product timeline, while finance events also populate SQLite ledger tables for investment mints, investment redemptions, and payment allocations.
 
 ## 5. Common Issues
 

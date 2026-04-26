@@ -28,24 +28,15 @@ These hold the real contract addresses and the real Sepolia RPC URL for local us
 ### macOS
 
 - The shell commands in this guide work directly in Terminal.
-- The PostgreSQL examples below assume Homebrew PostgreSQL 16.
 
 ### Windows
 
 - Use **Git Bash** or **WSL** for the shell commands in this guide.
 - Do not run `bootstrap-demo.sh` from plain `cmd.exe`.
-- If PostgreSQL was installed with the official Windows installer, the binaries are usually under:
-
-```text
-C:\Program Files\PostgreSQL\16\bin
-```
-
-- If that directory is not already in `PATH`, either add it to `PATH` or call the binaries with their full path.
 
 ## 2. What You Need Before Starting
 
 - Node.js and npm installed
-- PostgreSQL installed and running
 - MetaMask installed
 - A Sepolia-funded admin wallet
 - Three deployed Sepolia contracts:
@@ -54,75 +45,14 @@ C:\Program Files\PostgreSQL\16\bin
   - `ProductPassportInvestmentModule`
 - One reusable Sepolia RPC URL
 
-## 3. Create The PostgreSQL Database
+## 3. SQLite Database File
 
-### macOS
+The backend uses a single SQLite file by default:
 
-If PostgreSQL is not running yet:
+- `services/data/dpp.sqlite`
 
-```bash
-brew services start postgresql@16
-```
-
-Create the demo database:
-
-```bash
-/opt/homebrew/opt/postgresql@16/bin/createdb dpp_group17
-```
-
-Check that it exists:
-
-```bash
-/opt/homebrew/opt/postgresql@16/bin/psql -d dpp_group17 -c "select current_database();"
-```
-
-### Windows
-
-If PostgreSQL was installed with the official installer, first make sure the PostgreSQL service is running.
-
-You can do that from:
-
-- `Services`
-- or `pgAdmin`
-
-Then create the database.
-
-If PostgreSQL `bin` is already in `PATH`:
-
-```bash
-createdb dpp_group17
-psql -d dpp_group17 -c "select current_database();"
-```
-
-If PostgreSQL `bin` is not in `PATH`, use the full path.
-
-In **Git Bash**:
-
-```bash
-"/c/Program Files/PostgreSQL/16/bin/createdb.exe" dpp_group17
-"/c/Program Files/PostgreSQL/16/bin/psql.exe" -d dpp_group17 -c "select current_database();"
-```
-
-In **PowerShell**:
-
-```powershell
-& "C:\Program Files\PostgreSQL\16\bin\createdb.exe" dpp_group17
-& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -d dpp_group17 -c "select current_database();"
-```
-
-Expected output:
-
-```text
- current_database
-------------------
- dpp_group17
-```
-
-You do not need to create tables manually. The backend creates them from:
-
-- `services/src/database/schema.sql`
-
-on startup.
+You do not need to install any external database service or create databases manually.  
+The backend creates/updates SQLite tables automatically on startup.
 
 ## 4. Deploy The Contracts In Remix
 
@@ -189,10 +119,6 @@ On Windows, run these in **Git Bash** or **WSL**.
 
 ### Step 3
 
-Create the PostgreSQL database as described in section 3.
-
-### Step 4
-
 Create the local demo config by copying:
 
 - `demo.env.example`
@@ -210,8 +136,7 @@ INVESTMENT_CONTRACT_ADDRESS=0x...
 SEPOLIA_RPC_URL=https://...
 SEPOLIA_START_BLOCK=...
 PUBLIC_BASE_URL=http://localhost:8788
-POSTGRES_CONNECTION_STRING=postgres://localhost:5432/dpp_group17
-POSTGRES_SSL=false
+DATABASE_FILE_PATH=./data/dpp.sqlite
 ALLOWED_ORIGIN=http://localhost:3000,http://localhost:3001
 INDEXER_BLOCK_BATCH_SIZE=10
 INDEXER_MAX_BATCHES_PER_RUN=1
@@ -226,7 +151,7 @@ In File Explorer:
 3. rename the copy to `demo.env.local`
 4. edit it with VS Code, Cursor, or Notepad++
 
-### Step 5
+### Step 4
 
 Run the bootstrap script:
 
@@ -319,22 +244,22 @@ You can also verify the backend directly:
 curl -s http://localhost:8788/v4/admin/indexer/status
 ```
 
-and PostgreSQL:
+and SQLite:
 
 ```bash
-/opt/homebrew/opt/postgresql@16/bin/psql -d dpp_group17 -c "select count(*) from onchain_events;"
+sqlite3 services/data/dpp.sqlite "select count(*) from timeline_items_v4;"
 ```
 
-Windows equivalent in **Git Bash**, if PostgreSQL `bin` is not in `PATH`:
+Windows equivalent in **Git Bash**:
 
 ```bash
-"/c/Program Files/PostgreSQL/16/bin/psql.exe" -d dpp_group17 -c "select count(*) from onchain_events;"
+sqlite3 services/data/dpp.sqlite "select count(*) from timeline_items_v4;"
 ```
 
 Windows equivalent in **PowerShell**:
 
 ```powershell
-& "C:\Program Files\PostgreSQL\16\bin\psql.exe" -d dpp_group17 -c "select count(*) from onchain_events;"
+sqlite3 services/data/dpp.sqlite "select count(*) from timeline_items_v4;"
 ```
 
-If the count is greater than zero after startup, the indexer is writing chain events into PostgreSQL.
+If the count is greater than zero after startup, the indexer is writing chain events into SQLite.

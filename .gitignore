@@ -1,5 +1,54 @@
+# OS / editor noise
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build / dependency artifacts
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local runtime state
 .deps/
 .states/
 artifacts/
+tmp/
+temp/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Secrets / local env files
+.env
+.env.*
+!.env.example
+!*.env.example
 demo.env.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+
+# Local databases
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.mdb
+
+# Service local storage payloads
+services/data/storage/evidence/*
+services/data/storage/metadata/*
+services/data/storage/trace/*
+!services/data/storage/evidence/.gitkeep
+!services/data/storage/metadata/.gitkeep
+!services/data/storage/trace/.gitkeep

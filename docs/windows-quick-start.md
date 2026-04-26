@@ -8,7 +8,6 @@ This is the shortest path for a Windows teammate to run the demo locally.
 - npm
 - Git
 - Git Bash
-- PostgreSQL 16
 - MetaMask
 
 ## 2. Clone The Repository
@@ -32,42 +31,7 @@ cd ../services && npm install
 cd ..
 ```
 
-## 4. Create The PostgreSQL Database
-
-First make sure PostgreSQL is running.
-
-You can start it from:
-
-- Windows `Services`
-- or `pgAdmin`
-
-### If PostgreSQL is already in PATH
-
-Run:
-
-```bash
-createdb dpp_group17
-psql -d dpp_group17 -c "select current_database();"
-```
-
-### If PostgreSQL is not in PATH
-
-Run in **Git Bash**:
-
-```bash
-"/c/Program Files/PostgreSQL/16/bin/createdb.exe" dpp_group17
-"/c/Program Files/PostgreSQL/16/bin/psql.exe" -d dpp_group17 -c "select current_database();"
-```
-
-Expected result:
-
-```text
- current_database
-------------------
- dpp_group17
-```
-
-## 5. Deploy The Contracts In Remix
+## 4. Deploy The Contracts In Remix
 
 Use **Sepolia** and deploy in this order:
 
@@ -103,14 +67,13 @@ INVESTMENT_CONTRACT_ADDRESS=0x...
 SEPOLIA_RPC_URL=https://...
 SEPOLIA_START_BLOCK=...
 PUBLIC_BASE_URL=http://localhost:8788
-POSTGRES_CONNECTION_STRING=postgres://localhost:5432/dpp_group17
-POSTGRES_SSL=false
+DATABASE_FILE_PATH=./data/dpp.sqlite
 ALLOWED_ORIGIN=http://localhost:3000,http://localhost:3001
 INDEXER_BLOCK_BATCH_SIZE=10
 INDEXER_MAX_BATCHES_PER_RUN=1
 ```
 
-## 7. Start The Full System
+## 5. Start The Full System
 
 From the repository root, in **Git Bash**, run:
 
@@ -124,7 +87,7 @@ This will:
 2. create/update `services/.env.local`
 3. start backend and frontend together
 
-## 8. Verify It Works
+## 6. Verify It Works
 
 Open:
 
@@ -137,7 +100,7 @@ Then check:
 3. the `Admin` tab shows the expected admin wallet
 4. the `Indexer Status` is enabled
 
-## 9. When New Contracts Are Deployed
+## 7. When New Contracts Are Deployed
 
 Do not edit frontend and backend env files separately.
 
@@ -166,15 +129,7 @@ Then rerun:
 bash "./scripts/bootstrap-demo.sh" --config "./demo.env.local"
 ```
 
-## 10. If Something Fails
-
-### PostgreSQL not found
-
-Use the full Windows path:
-
-```bash
-"/c/Program Files/PostgreSQL/16/bin/psql.exe"
-```
+## 8. If Something Fails
 
 ### Script does not run
 

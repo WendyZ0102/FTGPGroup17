@@ -115,7 +115,14 @@ async function addSepoliaChainV4(provider: Eip1193ProviderV4): Promise<void> {
           symbol: "SEP",
           decimals: 18
         },
-        rpcUrls: ["https://rpc.sepolia.org"],
+        // Keep multiple public RPC endpoints so wallet network setup is resilient
+        // when one upstream endpoint is temporarily unavailable.
+        rpcUrls: [
+          "https://ethereum-sepolia-rpc.publicnode.com",
+          "https://sepolia.gateway.tenderly.co",
+          "https://1rpc.io/sepolia",
+          "https://rpc.sepolia.org"
+        ],
         blockExplorerUrls: ["https://sepolia.etherscan.io"]
       }
     ]

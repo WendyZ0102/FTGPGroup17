@@ -39,4 +39,18 @@ body {
   background-image: radial-gradient(circle at 15% 50%, rgba(79, 70, 229, 0.08), transparent 25%),
     radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.08), transparent 25%);
   background-attachment: fixed;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+.app-shell {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.app-main {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Activity, FileText, FileUp, Loader2, ShieldCheck, UploadCloud, Zap } from "lucide-react";
 import { useWeb3V4 } from "../lib/Web3Context";
 import {
@@ -27,10 +27,16 @@ import { getOffchainBaseUrlV4, isOffchainEnabledV4 } from "../lib/runtimeConfig"
  * - It also adds evidence file upload, signature verification, and frontend permission matrix control.
  */
 
-export default function ActionPanel() {
+export type ActionPanelSectionV4 = "metadata" | "status" | "verify" | "trace";
+
+interface ActionPanelPropsV4 {
+  forcedAction?: ActionPanelSectionV4;
+}
+
+export default function ActionPanel({ forcedAction }: ActionPanelPropsV4) {
   const { signer, address, contractAddress, isSepolia, currentRoleProfile } = useWeb3V4();
   const permissions = buildPermissionMatrixV4(currentRoleProfile);
-  const [activeAction, setActiveAction] = useState<"metadata" | "status" | "verify" | "trace">("metadata");
+  const [activeAction, setActiveAction] = useState<ActionPanelSectionV4>(forcedAction || "metadata");
 
   const [productId, setProductId] = useState("");
   const [metadataURI, setMetadataURI] = useState("");
@@ -51,6 +57,12 @@ export default function ActionPanel() {
 
   const offchainBaseUrl = useMemo(() => getOffchainBaseUrlV4(), []);
   const offchainEnabled = useMemo(() => isOffchainEnabledV4(), []);
+
+  useEffect(() => {
+    if (forcedAction) {
+      setActiveAction(forcedAction);
+    }
+  }, [forcedAction]);
 
   const executeTx = async (txFunc: () => Promise<unknown>) => {
     if (!signer || !contractAddress || !address) {
@@ -97,7 +109,7 @@ export default function ActionPanel() {
       }
 
       if (!resolvedMetadataURI || !resolvedMetadataHash) {
-        throw new Error("Missing metadata URI/hash. You can fill it in manually or let the V4 backend prepare the metadata JSON first.");
+        throw new Error("Missing metadata URI/hash. Enter them manually or let the backend prepare metadata JSON first.");
       }
 
       await updateProductMetadataV4(signer!, contractAddress!, {
@@ -169,7 +181,7 @@ export default function ActionPanel() {
       }
 
       if (!resolvedTraceURI || !resolvedTraceHash) {
-        throw new Error("Missing trace URI/hash. You can fill it in manually or let the V4 backend prepare the trace JSON first.");
+        throw new Error("Missing trace URI/hash. Enter them manually or let the backend prepare trace JSON first.");
       }
 
       await addTraceRecordV4(signer!, contractAddress!, {
@@ -182,7 +194,7 @@ export default function ActionPanel() {
 
   const handleUploadEvidence = async () => {
     if (!offchainEnabled) {
-      setFeedback("The V4 backend is not enabled, so evidence upload is unavailable.");
+      setFeedback("Backend integration is disabled, so evidence upload is unavailable.");
       return;
     }
 
@@ -224,9 +236,9 @@ export default function ActionPanel() {
   return (
     <div className="glass-panel p-6 sm:p-8">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-white mb-2">Manage Product Lifecycle (V4)</h2>
+        <h2 className="text-2xl font-bold text-white mb-2">Product Lifecycle</h2>
         <p className="text-slate-400 text-sm">
-          This panel is connected to the V4 backend for evidence upload, metadata/trace preparation, and a more complete permission matrix.
+          Manage metadata, status, verification, and trace records from one workflow.
         </p>
       </div>
 
@@ -261,20 +273,22 @@ export default function ActionPanel() {
         />
       </div>
 
-      <div className="flex bg-slate-900/50 p-1 rounded-xl mb-6">
-        <button type="button" onClick={() => setActiveAction("metadata")} className={`flex-1 flex justify-center items-center gap-2 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${activeAction === "metadata" ? "bg-indigo-600 shadow text-white" : "text-slate-400 hover:text-white"}`}>
-          <FileText size={16} /> Update Metadata
-        </button>
-        <button type="button" onClick={() => setActiveAction("status")} className={`flex-1 flex justify-center items-center gap-2 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${activeAction === "status" ? "bg-indigo-600 shadow text-white" : "text-slate-400 hover:text-white"}`}>
-          <Activity size={16} /> Update Status
-        </button>
-        <button type="button" onClick={() => setActiveAction("verify")} className={`flex-1 flex justify-center items-center gap-2 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${activeAction === "verify" ? "bg-indigo-600 shadow text-white" : "text-slate-400 hover:text-white"}`}>
-          <ShieldCheck size={16} /> Verify
-        </button>
-        <button type="button" onClick={() => setActiveAction("trace")} className={`flex-1 flex justify-center items-center gap-2 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${activeAction === "trace" ? "bg-indigo-600 shadow text-white" : "text-slate-400 hover:text-white"}`}>
-          <Zap size={16} /> Add Trace
-        </button>
-      </div>
+      {!forcedAction ? (
+        <div className="flex bg-slate-900/50 p-1 rounded-xl mb-6">
+          <button type="button" onClick={() => setActiveAction("metadata")} className={`flex-1 flex justify-center items-center gap-2 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${activeAction === "metadata" ? "bg-indigo-600 shadow text-white" : "text-slate-400 hover:text-white"}`}>
+            <FileText size={16} /> Update Metadata
+          </button>
+          <button type="button" onClick={() => setActiveAction("status")} className={`flex-1 flex justify-center items-center gap-2 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${activeAction === "status" ? "bg-indigo-600 shadow text-white" : "text-slate-400 hover:text-white"}`}>
+            <Activity size={16} /> Update Status
+          </button>
+          <button type="button" onClick={() => setActiveAction("verify")} className={`flex-1 flex justify-center items-center gap-2 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${activeAction === "verify" ? "bg-indigo-600 shadow text-white" : "text-slate-400 hover:text-white"}`}>
+            <ShieldCheck size={16} /> Verify
+          </button>
+          <button type="button" onClick={() => setActiveAction("trace")} className={`flex-1 flex justify-center items-center gap-2 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${activeAction === "trace" ? "bg-indigo-600 shadow text-white" : "text-slate-400 hover:text-white"}`}>
+            <Zap size={16} /> Add Trace
+          </button>
+        </div>
+      ) : null}
 
       <div className="space-y-4">
         {activeAction === "metadata" && (
@@ -295,7 +309,7 @@ export default function ActionPanel() {
             />
             <textarea
               className="glass-input min-h-[110px]"
-              placeholder='Metadata JSON (V4 Prepare), for example {"sku":"SKU-001","origin":"UK"}'
+              placeholder='Metadata JSON (Backend Prepare), for example {"sku":"SKU-001","origin":"UK"}'
               value={metadataJson}
               onChange={(event) => setMetadataJson(event.target.value)}
             />
@@ -303,7 +317,7 @@ export default function ActionPanel() {
               {loading ? <Loader2 className="animate-spin" size={18} /> : "Update Metadata"}
             </button>
             <p className={`text-xs ${offchainEnabled ? "text-emerald-300" : "text-yellow-300"}`}>
-              {offchainEnabled ? `V4 backend enabled: ${offchainBaseUrl}` : "V4 backend is not configured; only manual Metadata URI/Hash input is supported."}
+              {offchainEnabled ? `Backend enabled: ${offchainBaseUrl}` : "Backend is not configured; use manual Metadata URI/Hash input."}
             </p>
           </div>
         )}
@@ -345,7 +359,7 @@ export default function ActionPanel() {
             <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/40 space-y-3">
               <div className="flex items-center gap-2 text-sm text-slate-200">
                 <FileUp size={16} className="text-indigo-300" />
-                <span>Upload Evidence File via V4 Backend</span>
+                <span>Upload Evidence File via Backend</span>
               </div>
               <input type="file" className="glass-input !py-2.5" onChange={(event) => setEvidenceFile(event.target.files?.[0] || null)} />
               <button type="button" onClick={() => void handleUploadEvidence()} disabled={loading || !evidenceFile} className="glass-button-muted w-full flex items-center justify-center gap-2">
@@ -372,7 +386,7 @@ export default function ActionPanel() {
             <input type="text" placeholder="Trace Hash (Manual)" className="glass-input" value={traceHash} onChange={(event) => setTraceHash(event.target.value)} />
             <textarea
               className="glass-input min-h-[110px]"
-              placeholder='Trace JSON (V4 Prepare), for example {"type":"shipping","from":"A","to":"B"}'
+              placeholder='Trace JSON (Backend Prepare), for example {"type":"shipping","from":"A","to":"B"}'
               value={tracePayloadJson}
               onChange={(event) => setTracePayloadJson(event.target.value)}
             />
@@ -380,7 +394,7 @@ export default function ActionPanel() {
               {loading ? <Loader2 className="animate-spin" size={18} /> : "Append Trace Record"}
             </button>
             <p className={`text-xs ${offchainEnabled ? "text-emerald-300" : "text-yellow-300"}`}>
-              {offchainEnabled ? `V4 backend enabled: ${offchainBaseUrl}` : "V4 backend is not configured; only manual Trace URI/Hash input is supported."}
+              {offchainEnabled ? `Backend enabled: ${offchainBaseUrl}` : "Backend is not configured; use manual Trace URI/Hash input."}
             </p>
           </div>
         )}
