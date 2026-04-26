@@ -1,5 +1,5 @@
 import { Interface, JsonRpcProvider } from "ethers";
-import { normalizeValueForJsonV4 } from "../core/hashCore.mjs";
+import { normalizeProductIdV4, normalizeValueForJsonV4 } from "../core/hashCore.mjs";
 
 /*
  * V4 on-chain event indexer.
@@ -10,6 +10,10 @@ import { normalizeValueForJsonV4 } from "../core/hashCore.mjs";
  */
 
 const CORE_INDEXER_ABI_V4 = [
+  "event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender)",
+  "event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender)",
+  "event Paused(address account)",
+  "event Unpaused(address account)",
   "event ProductRegistered(bytes32 indexed productId, address indexed manufacturer, string metadataURI, bytes32 metadataHash, uint64 timestamp)",
   "event ProductMetadataUpdatedV3(bytes32 indexed productId, address indexed operator, string oldMetadataURI, string newMetadataURI, bytes32 oldMetadataHash, bytes32 newMetadataHash, uint64 timestamp)",
   "event TraceRecordAdded(bytes32 indexed productId, uint64 indexed index, address indexed operator, string recordURI, bytes32 recordHash, bytes32 prevTraceHash, bytes32 newTraceHash, uint64 timestamp)",
@@ -40,6 +44,10 @@ const INVESTMENT_INDEXER_ABI_V4 = [
 ];
 
 const CORE_EVENT_TYPE_MAP_V4 = {
+  RoleGranted: "system_role_granted",
+  RoleRevoked: "system_role_revoked",
+  Paused: "system_paused",
+  Unpaused: "system_unpaused",
   ProductRegistered: "register",
   ProductMetadataUpdatedV3: "metadata",
   TraceRecordAdded: "trace",
@@ -149,6 +157,7 @@ export function createContractIndexerV4({ config, database }) {
   let runningTimer = null;
   let stopped = false;
   let moduleRunOffset = 0;
+  const systemProductId = normalizeProductIdV4("__system__");
 
   const modules = buildIndexerModulesV4(config);
   const interfaces = new Map(
@@ -264,7 +273,12 @@ export function createContractIndexerV4({ config, database }) {
 
         for (const eventLog of mergedEvents) {
           const payload = normalizeValueForJsonV4(eventLog.args || {});
-          const productId = String(payload.productId || "");
+          const isSystemEvent =
+            eventLog.eventName === "RoleGranted" ||
+            eventLog.eventName === "RoleRevoked" ||
+            eventLog.eventName === "Paused" ||
+            eventLog.eventName === "Unpaused";
+          const productId = isSystemEvent ? systemProductId : String(payload.productId || "");
           const eventType = module.eventTypeMap[eventLog.eventName] || "unknown";
           const timestamp = await getBlockTimestampIsoV4(Number(eventLog.blockNumber), blockCache);
           const logIndex = Number(eventLog.index ?? eventLog.logIndex ?? 0);

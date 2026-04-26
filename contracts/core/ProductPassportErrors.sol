@@ -32,4 +32,7 @@ abstract contract ProductPassportErrors {
 
     // Hash cannot be empty to preserve the on-chain integrity commitment for off-chain content.
     error EmptyHash();
+
+    // Address cannot be zero when a role assignment or similar admin action requires a real account.
+    error InvalidAddress();
 }

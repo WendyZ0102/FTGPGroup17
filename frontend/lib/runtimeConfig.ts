@@ -5,6 +5,8 @@
  * - If local development is not configured, the code falls back to `http://localhost:8788` to simplify backend integration.
  */
 
+let inMemoryAdminApiKeyV4 = "";
+
 export function getOffchainBaseUrlV4(): string {
   const envValue = process.env.NEXT_PUBLIC_OFFCHAIN_BASE_URL?.trim();
   if (envValue) {
@@ -42,22 +44,9 @@ export function getDefaultInvestmentContractAddressV4(): string {
 export const ADMIN_API_KEY_STORAGE_KEY_V4 = "dpp_v4_admin_api_key";
 
 export function getStoredAdminApiKeyV4(): string {
-  if (typeof window === "undefined") {
-    return "";
-  }
-
-  return window.localStorage.getItem(ADMIN_API_KEY_STORAGE_KEY_V4)?.trim() || "";
+  return inMemoryAdminApiKeyV4;
 }
 
 export function setStoredAdminApiKeyV4(value: string): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  const trimmedValue = value.trim();
-  if (trimmedValue) {
-    window.localStorage.setItem(ADMIN_API_KEY_STORAGE_KEY_V4, trimmedValue);
-  } else {
-    window.localStorage.removeItem(ADMIN_API_KEY_STORAGE_KEY_V4);
-  }
+  inMemoryAdminApiKeyV4 = value.trim();
 }

@@ -110,6 +110,15 @@ export async function getProductV4(
   return (await contract.getProduct(normalizeProductIdV4(productId))) as ProductViewV4;
 }
 
+export async function productExistsV4(
+  provider: BrowserProvider,
+  contractAddress: string,
+  productId: string
+): Promise<boolean> {
+  const contract = createProductPassportContractV4(contractAddress, provider);
+  return Boolean(await contract.exists(normalizeProductIdV4(productId)));
+}
+
 export async function getRoleProfileV4(
   provider: BrowserProvider,
   contractAddress: string,

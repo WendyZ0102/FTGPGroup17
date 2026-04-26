@@ -10,6 +10,12 @@ This repository contains a Digital Product Passport (DPP) system split into thre
 
 The current deployable stack uses core registry contracts plus separate escrow and investment modules, a SQLite-backed off-chain service, and a route-based Next.js frontend. The goal of this structure is to keep contract logic, backend logic, and UI logic separated so each layer can evolve independently.
 
+Operational notes:
+
+- The frontend keeps the admin API key only in browser memory for the current session.
+- The off-chain storage endpoint returns evidence and metadata as forced downloads to avoid same-origin active-content execution.
+- The admin console includes a recent system-event feed for role and pause activity indexed from the core contract.
+
 ## 2. Repository Structure
 
 ```text
@@ -145,7 +151,7 @@ DPP_Group17/
 
 - `app/`: Next.js entry pages and global styles, including `/admin/system` for wallet and contract settings
 - `components/`: feature-oriented UI components for lookup, registration, management, settings, finance, and administration
-- `lib/`: wallet integration, contract calls, off-chain API calls, role matrix, finance helpers, hashing utilities, and local admin-key storage helpers
+- `lib/`: wallet integration, contract calls, off-chain API calls, role matrix, finance helpers, hashing utilities, and in-memory admin-key helpers
 - `types/ethereumGlobal.d.ts`: browser wallet injection type definitions
 - `package.json`: frontend dependencies and scripts
 
@@ -162,7 +168,7 @@ DPP_Group17/
 - `scripts/dev.sh`: backend development startup script
 
 When `ADMIN_API_KEY` is configured, the backend protects `/v4/admin/*`, `/v4/metadata/prepare`, `/v4/trace/prepare`, and `/v4/evidence/upload`.
-The frontend stores that key locally on `/admin/system` and sends it automatically for those protected off-chain requests.
+The frontend keeps that key in memory on `/admin/system` and sends it automatically for those protected off-chain requests during the current browser session.
 The evidence verification and read-only endpoints remain public so the frontend can still inspect stored records.
 The off-chain service stores runtime-generated Ed25519 key material under `services/data/keys/` and local JSON/binary objects under `services/data/storage/`. The tracked files in those folders are only placeholders or documentation, and the PEM/object payloads are created at runtime.
 The product timeline endpoint uses the backend's configured contract addresses by default; the frontend does not need to pass the addresses manually unless you want to override the filter.
@@ -174,6 +180,8 @@ The product timeline endpoint uses the backend's configured contract addresses b
 - `runChecks.sh`: run backend tests and frontend TypeScript type checking
 - `runAll.sh`: start the off-chain services and frontend together
 - `bootstrap-demo.sh`: generate local `.env` files for a deployed demo stack, then optionally start the app
+
+The admin console also surfaces recent system events such as `RoleGranted`, `RoleRevoked`, `Paused`, and `Unpaused` when the core contract indexer is enabled.
 
 ### 3.5 `docs/` - Project documentation
 

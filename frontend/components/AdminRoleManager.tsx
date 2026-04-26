@@ -13,7 +13,7 @@ import {
   revokeRoleV4,
   unpauseContractV4
 } from "../lib/contractService";
-import { getAdminSummaryV4, getHealthV4 } from "../lib/offchainService";
+import { getAdminSummaryV4, getHealthV4, getProductTimelineV4, TimelineItemV4 } from "../lib/offchainService";
 import { buildPermissionMatrixV4, EMPTY_ROLE_PROFILE_V4 } from "../lib/roleMatrix";
 import { getOffchainBaseUrlV4, isOffchainEnabledV4 } from "../lib/runtimeConfig";
 
@@ -51,18 +51,21 @@ export default function AdminRoleManager() {
   const [backendHealth, setBackendHealth] = useState<string>("Not loaded");
   const [summary, setSummary] = useState<any>(null);
   const [indexerStatus, setIndexerStatus] = useState<any>(null);
+  const [systemTimeline, setSystemTimeline] = useState<TimelineItemV4[]>([]);
   const [feedback, setFeedback] = useState("");
   const [loading, setLoading] = useState(false);
 
   const loadSystemStatus = useCallback(async () => {
     if (!offchainEnabled) {
       setBackendHealth("Backend not enabled");
+      setSystemTimeline([]);
       return;
     }
 
     try {
       const health = await getHealthV4(offchainBaseUrl);
       setBackendHealth(health.ok ? "Healthy" : "Unhealthy");
+      setSystemTimeline(await getProductTimelineV4(offchainBaseUrl, "__system__").catch(() => []));
       try {
         const summaryValue = await getAdminSummaryV4(offchainBaseUrl);
         setSummary(summaryValue);
@@ -189,6 +192,23 @@ export default function AdminRoleManager() {
           <div className="flex items-center gap-2 text-slate-200 mb-2"><Database size={16} /> Contract pause status</div>
           <div className="text-sm text-slate-300">{contractPaused == null ? "Not loaded" : contractPaused ? "Paused" : "Running"}</div>
         </div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+        <div className="font-semibold text-slate-100 mb-2">Recent System Events</div>
+        {systemTimeline.length > 0 ? (
+          <div className="space-y-2 text-sm text-slate-300">
+            {systemTimeline.slice(-8).reverse().map((item) => (
+              <div key={`${item.txHash}-${item.blockNumber}-${item.logIndex ?? 0}`} className="rounded-lg border border-slate-800 bg-slate-950/40 p-3">
+                <p className="text-slate-100">{item.type}</p>
+                <p className="text-xs text-slate-400 break-all">{item.txHash}</p>
+                <p className="text-xs text-slate-400">Block {item.blockNumber}</p>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-slate-500">No system events have been indexed yet.</p>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-3">

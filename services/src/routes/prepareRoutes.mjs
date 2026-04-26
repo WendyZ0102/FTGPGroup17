@@ -126,6 +126,8 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
   router.get("/v4/storage/:objectType/:objectId", (req, res, next) => {
     try {
       const filePath = storage.resolveObjectFilePathV4(req.params.objectType, req.params.objectId);
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.attachment(req.params.objectId);
       res.sendFile(filePath);
     } catch (error) {
       next(error);

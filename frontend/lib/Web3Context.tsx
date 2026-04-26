@@ -144,20 +144,22 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
       })
       .catch(() => undefined);
 
-    cleanup = attachWalletListenersV4(selectedWalletOption.provider, {
-      onAccountsChanged: async (accounts) => {
-        if (accounts.length === 0) {
-          setProvider(null);
-          setSigner(null);
+      cleanup = attachWalletListenersV4(selectedWalletOption.provider, {
+        onAccountsChanged: async (accounts) => {
+          if (accounts.length === 0) {
+            setProvider(null);
+            setSigner(null);
           setAddress(null);
           setCurrentRoleProfile(EMPTY_ROLE_PROFILE_V4);
           return;
-        }
-        await syncWalletSession(selectedWalletOption.provider, accounts);
-      },
-      onChainChanged: async (newChainId) => {
-        if (active) setChainIdHex(newChainId);
-      },
+          }
+          await syncWalletSession(selectedWalletOption.provider, accounts);
+        },
+        onChainChanged: async (newChainId) => {
+          if (active) setChainIdHex(newChainId);
+          setCurrentRoleProfile(EMPTY_ROLE_PROFILE_V4);
+          void refreshCurrentRoleProfile();
+        },
       onConnect: async () => {
         if (!active) return;
         try {

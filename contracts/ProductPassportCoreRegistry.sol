@@ -22,48 +22,56 @@ contract ProductPassportCoreRegistry is ProductPassportStorage {
     // Grant the manufacturer role so admins can authorize wallets that may register products.
     function grantManufacturer(address account) external {
         if (!_isAdmin(msg.sender)) revert Unauthorized(msg.sender);
+        if (account == address(0)) revert InvalidAddress();
         grantRole(MANUFACTURER_ROLE, account);
     }
 
     // Revoke the manufacturer role, for permission cleanup or account deactivation.
     function revokeManufacturer(address account) external {
         if (!_isAdmin(msg.sender)) revert Unauthorized(msg.sender);
+        if (account == address(0)) revert InvalidAddress();
         revokeRole(MANUFACTURER_ROLE, account);
     }
 
     // Grant the auditor role so the account can perform product verification actions.
     function grantAuditor(address account) external {
         if (!_isAdmin(msg.sender)) revert Unauthorized(msg.sender);
+        if (account == address(0)) revert InvalidAddress();
         grantRole(AUDITOR_ROLE, account);
     }
 
     // Revoke the auditor role.
     function revokeAuditor(address account) external {
         if (!_isAdmin(msg.sender)) revert Unauthorized(msg.sender);
+        if (account == address(0)) revert InvalidAddress();
         revokeRole(AUDITOR_ROLE, account);
     }
 
     // Grant the logistics role so the account can append logistics traces and advance certain states.
     function grantLogistics(address account) external {
         if (!_isAdmin(msg.sender)) revert Unauthorized(msg.sender);
+        if (account == address(0)) revert InvalidAddress();
         grantRole(LOGISTICS_ROLE, account);
     }
 
     // Revoke the logistics role.
     function revokeLogistics(address account) external {
         if (!_isAdmin(msg.sender)) revert Unauthorized(msg.sender);
+        if (account == address(0)) revert InvalidAddress();
         revokeRole(LOGISTICS_ROLE, account);
     }
 
     // Grant the retailer role so the account can participate in sales-related state progression.
     function grantRetailer(address account) external {
         if (!_isAdmin(msg.sender)) revert Unauthorized(msg.sender);
+        if (account == address(0)) revert InvalidAddress();
         grantRole(RETAILER_ROLE, account);
     }
 
     // Revoke the retailer role.
     function revokeRetailer(address account) external {
         if (!_isAdmin(msg.sender)) revert Unauthorized(msg.sender);
+        if (account == address(0)) revert InvalidAddress();
         revokeRole(RETAILER_ROLE, account);
     }
 

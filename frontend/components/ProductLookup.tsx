@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, FileText, Link2, Loader2, Search, User, XCircle } from "lucide-react";
 import { useWeb3V4 } from "../lib/Web3Context";
-import { compareChainHistoryItemsV4, ProductViewV4, getProductV4, loadProductHistoryV4 } from "../lib/contractService";
+import { compareChainHistoryItemsV4, ProductViewV4, getProductV4, loadProductHistoryV4, productExistsV4 } from "../lib/contractService";
 import { loadFinanceHistoryV5 } from "../lib/financialContractService";
 import { MetadataIntegrityResultV4, verifyMetadataIntegrityFromUrlV4 } from "../lib/hashCore";
 import { TimelineItemV4, getProductTimelineV4 } from "../lib/offchainService";
@@ -59,12 +59,13 @@ export default function ProductLookup() {
 
     try {
       setIsLoading(true);
-      const product = await getProductV4(provider, contractAddress, searchInput.trim());
-      if (!product.exists) {
+      const exists = await productExistsV4(provider, contractAddress, searchInput.trim());
+      if (!exists) {
         setError("The product was not found on chain.");
         return;
       }
 
+      const product = await getProductV4(provider, contractAddress, searchInput.trim());
       setProductData(product);
 
       // The lookup page now recalculates `metadataHash` as part of the consumer-side verification loop.

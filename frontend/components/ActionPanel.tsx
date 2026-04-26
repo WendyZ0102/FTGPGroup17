@@ -5,6 +5,7 @@ import { Activity, FileText, FileUp, Loader2, ShieldCheck, UploadCloud, Zap } fr
 import { useWeb3V4 } from "../lib/Web3Context";
 import {
   addTraceRecordV4,
+  getProductV4,
   updateProductMetadataV4,
   updateProductStatusV4,
   verifyProductV4,
@@ -34,7 +35,7 @@ interface ActionPanelPropsV4 {
 }
 
 export default function ActionPanel({ forcedAction }: ActionPanelPropsV4) {
-  const { signer, address, contractAddress, isSepolia, currentRoleProfile } = useWeb3V4();
+  const { provider, signer, address, contractAddress, isSepolia, currentRoleProfile } = useWeb3V4();
   const permissions = buildPermissionMatrixV4(currentRoleProfile);
   const [activeAction, setActiveAction] = useState<ActionPanelSectionV4>(forcedAction || "metadata");
 
@@ -99,9 +100,10 @@ export default function ActionPanel({ forcedAction }: ActionPanelPropsV4) {
 
       // If the user inputs metadata JSON directly, prefer the backend prepare flow to generate the real URI/hash.
       if (offchainEnabled && metadataJson.trim()) {
+        const product = await getProductV4(provider!, contractAddress!, productId);
         const prepared = await prepareMetadataFromJsonV4(offchainBaseUrl, {
           productId,
-          manufacturerAddress: address!,
+          manufacturerAddress: product.manufacturer,
           metadataJson
         });
         resolvedMetadataURI = prepared.metadataURI;

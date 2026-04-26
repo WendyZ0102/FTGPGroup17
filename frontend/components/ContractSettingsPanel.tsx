@@ -63,7 +63,7 @@ export default function ContractSettingsPanel() {
         </div>
         <div>
           <label className="mb-1.5 block text-xs text-slate-400">
-            Stored locally for backend admin requests when `ADMIN_API_KEY` is enabled.
+            Kept in memory for backend admin requests when `ADMIN_API_KEY` is enabled.
           </label>
           <input
             type="password"
@@ -78,7 +78,7 @@ export default function ContractSettingsPanel() {
           />
         </div>
         <p className="text-xs text-slate-400">
-          This value stays in your browser local storage and is only used to call `/v4/admin/*` endpoints.
+          This value stays in the current browser session and is only used to call `/v4/admin/*` endpoints.
         </p>
       </section>
 
@@ -125,7 +125,7 @@ export default function ContractSettingsPanel() {
           <span className="inline-flex items-center gap-1 font-semibold">
             <Save size={13} /> Auto saved
           </span>
-          <span className="ml-2">Values persist in local storage and are picked up by all panels immediately.</span>
+          <span className="ml-2">Values persist in the current session and are picked up by all panels immediately.</span>
         </div>
       </section>
     </div>
