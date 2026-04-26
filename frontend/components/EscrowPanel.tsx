@@ -69,19 +69,23 @@ export default function EscrowPanel() {
     }
   };
 
-  const loadEscrowState = async () => {
+  const loadEscrowState = async (options?: { refreshParticipant?: boolean; silent?: boolean }) => {
     if (!provider || !escrowContractAddress || !productId.trim()) {
-      setFeedback("Please connect wallet, set the Escrow module contract address, and enter a Product ID before loading escrow state.");
+      if (!options?.silent) {
+        setFeedback("Please connect wallet, set the Escrow module contract address, and enter a Product ID before loading escrow state.");
+      }
       return;
     }
 
     try {
       setLoading(true);
-      setFeedback("Loading escrow state from the contract...");
+      if (!options?.silent) {
+        setFeedback("Loading escrow state from the contract...");
+      }
       const nextEscrowState = await getPaymentEscrowStateV5(provider, escrowContractAddress, productId);
       setEscrowState(nextEscrowState);
 
-      if (participantAddress.trim()) {
+      if (options?.refreshParticipant !== false && participantAddress.trim()) {
         const nextParticipantState = await getParticipantPaymentStateV5(
           provider,
           escrowContractAddress,
@@ -93,9 +97,13 @@ export default function EscrowPanel() {
         setParticipantState(EMPTY_PARTICIPANT_STATE_V5);
       }
 
-      setFeedback("Escrow state loaded.");
+      if (options?.refreshParticipant !== false && !options?.silent) {
+        setFeedback("Escrow state loaded.");
+      }
     } catch (error: any) {
-      setFeedback(error?.reason || error?.message || "Failed to load escrow state.");
+      if (!options?.silent) {
+        setFeedback(error?.reason || error?.message || "Failed to load escrow state.");
+      }
     } finally {
       setLoading(false);
     }
@@ -108,7 +116,7 @@ export default function EscrowPanel() {
       setFeedback("Submitting escrow transaction, please confirm in your wallet...");
       await action();
       setFeedback(successMessage);
-      await loadEscrowState();
+      await loadEscrowState({ refreshParticipant: false, silent: true });
     } catch (error: any) {
       setFeedback(error?.reason || error?.message || "Escrow transaction failed.");
     } finally {

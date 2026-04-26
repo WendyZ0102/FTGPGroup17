@@ -121,7 +121,8 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner, requ
       if (payload.recordId) {
         const existingRecord = await database.getEvidenceRecordByIdV4(payload.recordId);
         if (!existingRecord) {
-          throw new Error("The specified evidence record was not found.");
+          res.status(404).json({ message: "The specified evidence record was not found." });
+          return;
         }
         manifest = existingRecord.manifest_json;
         signatureBase64 = existingRecord.signature_base64;

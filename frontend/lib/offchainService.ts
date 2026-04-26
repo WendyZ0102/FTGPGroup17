@@ -137,6 +137,22 @@ export async function prepareMetadataV4(
   }, { includeAdminAuth: true });
 }
 
+export async function prepareMetadataFromJsonV4(
+  baseUrl: string,
+  request: {
+    productId: string;
+    manufacturerAddress: string;
+    metadataJson: string;
+  }
+): Promise<PrepareMetadataResponseV4> {
+  const metadata = JSON.parse(request.metadataJson) as Record<string, unknown>;
+  return prepareMetadataV4(baseUrl, {
+    productId: request.productId,
+    manufacturerAddress: request.manufacturerAddress,
+    metadata
+  });
+}
+
 export async function prepareTraceV4(
   baseUrl: string,
   request: PrepareTraceRequestV4

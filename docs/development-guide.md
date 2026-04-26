@@ -2,7 +2,7 @@
 
 ## 1. Prerequisites
 
-- Node.js 20+ (22 recommended)
+- Node.js 22+ (recommended)
 - npm
 - A browser wallet such as MetaMask
 - A deployed product passport contract address

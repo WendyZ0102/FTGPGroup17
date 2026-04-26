@@ -4,7 +4,7 @@ import React, { useMemo, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, Plus } from "lucide-react";
 import { useWeb3V4 } from "../lib/Web3Context";
 import { registerProductV4 } from "../lib/contractService";
-import { prepareMetadataV4 } from "../lib/offchainService";
+import { prepareMetadataFromJsonV4 } from "../lib/offchainService";
 import { buildPermissionMatrixV4 } from "../lib/roleMatrix";
 import { getOffchainBaseUrlV4, isOffchainEnabledV4 } from "../lib/runtimeConfig";
 
@@ -59,11 +59,10 @@ export default function RegistrationForm() {
       let resolvedMetadataHash = formData.metadataHash.trim();
 
       if (offchainEnabled && formData.metadataJson.trim()) {
-        const parsedMetadata = JSON.parse(formData.metadataJson);
-        const prepared = await prepareMetadataV4(offchainBaseUrl, {
+        const prepared = await prepareMetadataFromJsonV4(offchainBaseUrl, {
           productId: formData.productId,
           manufacturerAddress: address,
-          metadata: parsedMetadata
+          metadataJson: formData.metadataJson
         });
         resolvedMetadataURI = prepared.metadataURI;
         resolvedMetadataHash = prepared.metadataHash;

@@ -111,9 +111,11 @@ export default function FinancePanel() {
     }
   };
 
-  const loadFinanceState = async () => {
+  const loadFinanceState = async (options?: { refreshOnly?: boolean; silent?: boolean }) => {
     if (!provider || !investmentContractAddress || !productId.trim()) {
-      setFeedback("Please connect wallet, set the Investment module contract address, and enter a Product ID before loading finance state.");
+      if (!options?.silent) {
+        setFeedback("Please connect wallet, set the Investment module contract address, and enter a Product ID before loading finance state.");
+      }
       return;
     }
 
@@ -130,21 +132,34 @@ export default function FinancePanel() {
       setPosition(nextPosition);
       setAvailableCapitalWei(nextAvailableCapital);
 
-      if (investEth.trim()) {
+      if (!options?.refreshOnly && investEth.trim()) {
         const quote = await quoteInvestmentUnitsV5(provider, investmentContractAddress, productId, parseEther(investEth));
         setQuotedUnits(quote);
       }
 
-      if (redeemUnits.trim()) {
-        const preview = await previewInvestmentRedemptionV5(provider, investmentContractAddress, productId, BigInt(redeemUnits));
-        setPreviewRedeemWei(preview);
+      if (!options?.refreshOnly && redeemUnits.trim()) {
+        try {
+          const preview = await previewInvestmentRedemptionV5(
+            provider,
+            investmentContractAddress,
+            productId,
+            BigInt(redeemUnits.trim())
+          );
+          setPreviewRedeemWei(preview);
+        } catch {
+          setPreviewRedeemWei(null);
+        }
       } else {
         setPreviewRedeemWei(null);
       }
 
-      setFeedback("Finance state loaded.");
+      if (!options?.refreshOnly && !options?.silent) {
+        setFeedback("Finance state loaded.");
+      }
     } catch (error: any) {
-      setFeedback(error?.reason || error?.message || "Failed to load finance state.");
+      if (!options?.silent) {
+        setFeedback(error?.reason || error?.message || "Failed to load finance state.");
+      }
     } finally {
       setLoading(false);
     }
@@ -157,7 +172,7 @@ export default function FinancePanel() {
       setFeedback("Submitting finance transaction, please confirm in your wallet...");
       await action();
       setFeedback(successMessage);
-      await loadFinanceState();
+      await loadFinanceState({ refreshOnly: true, silent: true });
     } catch (error: any) {
       setFeedback(error?.reason || error?.message || "Finance transaction failed.");
     } finally {

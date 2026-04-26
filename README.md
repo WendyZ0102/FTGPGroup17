@@ -57,7 +57,6 @@ DPP_Group17/
 │  │  ├─ Navbar.tsx
 │  │  ├─ ProductLookup.tsx
 │  │  ├─ RegistrationForm.tsx
-│  │  ├─ financeShared.tsx
 │  │  ├─ layout/
 │  │  │  └─ AppShell.tsx
 │  │  └─ navigation/
@@ -68,7 +67,6 @@ DPP_Group17/
 │  │  ├─ contractFinanceABI.ts
 │  │  ├─ contractService.ts
 │  │  ├─ financialContractService.ts
-│  │  ├─ financeShared.tsx
 │  │  ├─ hashCore.ts
 │  │  ├─ offchainService.ts
 │  │  ├─ roleMatrix.ts
@@ -85,8 +83,7 @@ DPP_Group17/
 │  │  └─ dev.sh
 │  ├─ data/
 │  │  ├─ keys/
-│  │  │  ├─ evidencePrivateKeyV4.pem
-│  │  │  └─ evidencePublicKeyV4.pem
+│  │  │  └─ README.md
 │  │  ├─ storage/
 │  │  │  ├─ evidence/
 │  │  │  └─ metadata/
@@ -165,6 +162,7 @@ DPP_Group17/
 When `ADMIN_API_KEY` is configured, the backend protects `/v4/admin/*`, `/v4/metadata/prepare`, `/v4/trace/prepare`, and `/v4/evidence/upload`.
 The frontend stores that key locally on `/admin/system` and sends it automatically for those protected off-chain requests.
 The evidence verification and read-only endpoints remain public so the frontend can still inspect stored records.
+The off-chain service stores runtime-generated Ed25519 key material under `services/data/keys/` and local JSON/binary objects under `services/data/storage/`. The tracked files in those folders are only placeholders or documentation, and the PEM/object payloads are created at runtime.
 
 ### 3.4 `scripts/` - Project-level helpers
 
@@ -187,8 +185,6 @@ cd /.../DPP_Group17
 ```
 
 This starts the off-chain services and the frontend together.
-
-
 
 ### 4.2 Run checks
 

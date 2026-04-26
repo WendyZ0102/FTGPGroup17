@@ -77,6 +77,24 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
     return walletOptions.find((wallet) => wallet.id === selectedWalletId) || walletOptions[0];
   }, [walletOptions, selectedWalletId]);
 
+  const syncWalletSession = useCallback(
+    async (walletProvider: WalletProviderOptionV4["provider"], accounts?: string[]) => {
+      const nextProvider = createBrowserProviderV4(walletProvider);
+      const selectedAccount = accounts?.[0];
+      const nextSigner = selectedAccount
+        ? await nextProvider.getSigner(selectedAccount)
+        : await nextProvider.getSigner();
+      const nextAddress = await nextSigner.getAddress();
+      const nextChainIdHex = await getChainIdHexV4(walletProvider);
+
+      setProvider(nextProvider);
+      setSigner(nextSigner);
+      setAddress(nextAddress);
+      setChainIdHex(nextChainIdHex);
+    },
+    []
+  );
+
   const refreshWalletOptions = useCallback(async () => {
     const discoveredWallets = await discoverWalletProvidersV4();
     setWalletOptions(discoveredWallets);
@@ -135,7 +153,7 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
           setCurrentRoleProfile(EMPTY_ROLE_PROFILE_V4);
           return;
         }
-        await connectWallet();
+        await syncWalletSession(selectedWalletOption.provider, accounts);
       },
       onChainChanged: async (newChainId) => {
         if (active) setChainIdHex(newChainId);
@@ -164,7 +182,7 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
       cleanup?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedWalletOption?.id]);
+  }, [selectedWalletOption?.id, syncWalletSession]);
 
   const refreshCurrentRoleProfile = useCallback(async () => {
     const requestId = ++roleProfileRequestIdRef.current;
@@ -224,16 +242,8 @@ export function Web3ProviderV4({ children }: { children: ReactNode }) {
     }
 
     await requestAccountsV4(selectedWalletOption.provider);
-    const nextProvider = createBrowserProviderV4(selectedWalletOption.provider);
-    const nextSigner = await nextProvider.getSigner();
-    const nextAddress = await nextSigner.getAddress();
-    const nextChainIdHex = await getChainIdHexV4(selectedWalletOption.provider);
-
-    setProvider(nextProvider);
-    setSigner(nextSigner);
-    setAddress(nextAddress);
-    setChainIdHex(nextChainIdHex);
-  }, [selectedWalletOption]);
+    await syncWalletSession(selectedWalletOption.provider);
+  }, [selectedWalletOption, syncWalletSession]);
 
   const ensureSepolia = useCallback(async () => {
     if (!selectedWalletOption) {

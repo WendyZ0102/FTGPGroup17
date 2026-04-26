@@ -12,7 +12,7 @@ import {
 } from "../lib/contractService";
 import {
   EvidenceUploadResponseV4,
-  prepareMetadataV4,
+  prepareMetadataFromJsonV4,
   prepareTraceV4,
   uploadEvidenceFileV4,
   verifyEvidenceSignatureV4
@@ -99,10 +99,10 @@ export default function ActionPanel({ forcedAction }: ActionPanelPropsV4) {
 
       // If the user inputs metadata JSON directly, prefer the backend prepare flow to generate the real URI/hash.
       if (offchainEnabled && metadataJson.trim()) {
-        const prepared = await prepareMetadataV4(offchainBaseUrl, {
+        const prepared = await prepareMetadataFromJsonV4(offchainBaseUrl, {
           productId,
           manufacturerAddress: address!,
-          metadata: JSON.parse(metadataJson)
+          metadataJson
         });
         resolvedMetadataURI = prepared.metadataURI;
         resolvedMetadataHash = prepared.metadataHash;
