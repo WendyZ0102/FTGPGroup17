@@ -6,7 +6,7 @@ This file records the final Sepolia deployment addresses and the intended wallet
 
 - Product ID: `EV-BATTERY-PACK-001`
 - Network: `Sepolia`
-- Off-chain backend for cloud deployment: `https://<render-service>.onrender.com`
+- Off-chain backend for cloud deployment: `https://ftgp2526-group17.onrender.com`
 
 ## Contracts
 

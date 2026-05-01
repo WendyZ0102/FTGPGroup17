@@ -34,7 +34,7 @@ export default function RegistrationForm() {
     const normalizedBaseUrl = offchainBaseUrl.replace(/\/$/, "");
     return normalizedBaseUrl
       ? `${normalizedBaseUrl}/v4/storage/metadata/...`
-      : "https://<render-service>.onrender.com/v4/storage/metadata/...";
+      : "https://ftgp2526-group17.onrender.com/v4/storage/metadata/...";
   }, [offchainBaseUrl]);
   const getErrorMessageV4 = (error: unknown, fallback: string) => {
     if (typeof error === "object" && error && "reason" in error && typeof error.reason === "string" && error.reason) {

@@ -22,8 +22,8 @@ The repository now also includes:
 
 ## 2. Architecture
 
-- Browser -> Vercel frontend (`https://<vercel-project>.vercel.app`)
-- Frontend -> Render backend API (`https://<render-service>.onrender.com`)
+- Browser -> Vercel frontend (`https://ftgp-2526-group17.vercel.app`)
+- Frontend -> Render backend API (`https://ftgp2526-group17.onrender.com`)
 - Backend data:
   - Neon Postgres
   - Cloudflare R2 object storage
@@ -73,18 +73,18 @@ Set these in Render service environment:
 |---|---|
 | `APP_ENV` | `production` |
 | `PORT` | `8788` |
-| `PUBLIC_BASE_URL` | `https://<render-service>.onrender.com` |
-| `ALLOWED_ORIGIN` | `https://<vercel-project>.vercel.app,https://<vercel-project>-*.vercel.app` |
+| `PUBLIC_BASE_URL` | `https://ftgp2526-group17.onrender.com` |
+| `ALLOWED_ORIGIN` | `https://ftgp-2526-group17.vercel.app` |
 | `DATABASE_DRIVER` | `postgres` |
 | `DATABASE_URL` | `postgresql://<neon-pooled-url>` |
 | `DIRECT_URL` | `postgresql://<neon-direct-url>` |
 | `STORAGE_DRIVER` | `s3` |
-| `STORAGE_ENDPOINT` | `https://<accountid>.r2.cloudflarestorage.com` |
+| `STORAGE_ENDPOINT` | `https://4fcdb762dbbffaafba01fb2ae282acdf.r2.cloudflarestorage.com` |
 | `STORAGE_REGION` | `auto` |
-| `STORAGE_BUCKET` | `<r2-bucket>` |
+| `STORAGE_BUCKET` | `dpp` |
 | `STORAGE_ACCESS_KEY_ID` | `<r2-access-key-id>` |
 | `STORAGE_SECRET_ACCESS_KEY` | `<r2-secret-access-key>` |
-| `STORAGE_PUBLIC_BASE_URL` | `https://pub-<bucket>.<accountid>.r2.dev` |
+| `STORAGE_PUBLIC_BASE_URL` | `https://pub-59972b7ca44949c3a38d5d65914a1243.r2.dev` |
 | `STORAGE_PREFIX` | `production/v4` |
 | `STORAGE_FORCE_PATH_STYLE` | `true` |
 | `INDEXER_ENABLED` | `true` or `false` |
@@ -97,6 +97,13 @@ If `INDEXER_ENABLED=true`, also provide:
 - `INDEXER_ESCROW_CONTRACT_ADDRESS`
 - `INDEXER_INVESTMENT_CONTRACT_ADDRESS`
 - `INDEXER_START_BLOCK`
+
+Current deployed public values:
+
+- `INDEXER_CORE_CONTRACT_ADDRESS=0x810A229aAA578484be7601f0231CBE674ba8F953`
+- `INDEXER_ESCROW_CONTRACT_ADDRESS=0x461a8871cf4cda422496763CC11b9A0A8a24d7f8`
+- `INDEXER_INVESTMENT_CONTRACT_ADDRESS=0xd3C154BB072299d38bB43b893bf8749EabbBDF26`
+- `INDEXER_START_BLOCK=10724648`
 
 ## 5. Vercel Frontend Deployment
 
@@ -112,7 +119,7 @@ Set these in Vercel Production environment:
 
 | Name | Value |
 |---|---|
-| `NEXT_PUBLIC_OFFCHAIN_BASE_URL` | `https://<render-service>.onrender.com` |
+| `NEXT_PUBLIC_OFFCHAIN_BASE_URL` | `https://ftgp2526-group17.onrender.com` |
 | `NEXT_PUBLIC_OFFCHAIN_ENABLED` | `true` |
 | `NEXT_PUBLIC_CORE_CONTRACT_ADDRESS` | `0x810A229aAA578484be7601f0231CBE674ba8F953` |
 | `NEXT_PUBLIC_ESCROW_CONTRACT_ADDRESS` | `0x461a8871cf4cda422496763CC11b9A0A8a24d7f8` |
@@ -131,13 +138,12 @@ Backend CORS allows:
 
 For cloud deployment, make sure `ALLOWED_ORIGIN` includes:
 
-- `https://<vercel-project>.vercel.app`
-- `https://<vercel-project>-*.vercel.app`
+- `https://ftgp-2526-group17.vercel.app`
 
 ## 7. Verification Checklist
 
 1. Open Vercel URL and confirm page loads
-2. Open `https://<render-service>.onrender.com/v4/health` and confirm HTTP 200
+2. Open `https://ftgp2526-group17.onrender.com/v4/health` and confirm HTTP 200
 3. From frontend, trigger an off-chain API action and confirm request succeeds
 4. Upload or prepare evidence and confirm R2 objects appear in the bucket
 5. Connect MetaMask and verify wallet account is shown
@@ -146,18 +152,19 @@ For cloud deployment, make sure `ALLOWED_ORIGIN` includes:
 
 ### 8.1 CORS error in browser
 
-- Check `ALLOWED_ORIGIN` contains exact Vercel production domain
-- If Preview deployments should work, include a wildcard pattern such as `https://<vercel-project>-*.vercel.app`
+- Check `ALLOWED_ORIGIN` contains the exact Vercel production domain
 - Confirm no trailing slash in domain values
 
 ### 8.2 Frontend cannot reach backend
 
-- Check `NEXT_PUBLIC_OFFCHAIN_BASE_URL` points to Render URL
+- Check `NEXT_PUBLIC_OFFCHAIN_BASE_URL` points to `https://ftgp2526-group17.onrender.com`
 - Redeploy Vercel after env var changes
 - Check Render service is healthy on `/v4/health`
 
 ### 8.3 Backend fails on startup
 
 - Confirm `DATABASE_URL` and `DIRECT_URL` are valid Neon strings
+- Confirm `PUBLIC_BASE_URL` is exactly `https://ftgp2526-group17.onrender.com`
+- Do not include a duplicated protocol such as `https://https://...`
 - Confirm all required `STORAGE_*` values are set
 - Confirm `STORAGE_PUBLIC_BASE_URL` is the public bucket URL, not the S3 API endpoint

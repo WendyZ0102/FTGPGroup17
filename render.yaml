@@ -14,9 +14,9 @@ services:
       - key: PORT
         value: 8788
       - key: PUBLIC_BASE_URL
-        sync: false
+        value: https://ftgp2526-group17.onrender.com
       - key: ALLOWED_ORIGIN
-        value: https://<vercel-project>.vercel.app,https://<vercel-project>-*.vercel.app
+        value: https://ftgp-2526-group17.vercel.app
       - key: DATABASE_DRIVER
         value: postgres
       - key: DATABASE_URL
@@ -26,17 +26,17 @@ services:
       - key: STORAGE_DRIVER
         value: s3
       - key: STORAGE_ENDPOINT
-        sync: false
+        value: https://4fcdb762dbbffaafba01fb2ae282acdf.r2.cloudflarestorage.com
       - key: STORAGE_REGION
         value: auto
       - key: STORAGE_BUCKET
-        sync: false
+        value: dpp
       - key: STORAGE_ACCESS_KEY_ID
         sync: false
       - key: STORAGE_SECRET_ACCESS_KEY
         sync: false
       - key: STORAGE_PUBLIC_BASE_URL
-        sync: false
+        value: https://pub-59972b7ca44949c3a38d5d65914a1243.r2.dev
       - key: STORAGE_PREFIX
         value: production/v4
       - key: STORAGE_FORCE_PATH_STYLE
