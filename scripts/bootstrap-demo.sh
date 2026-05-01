@@ -11,19 +11,17 @@ INVESTMENT_ADDRESS=""
 RPC_URL=""
 START_BLOCK=""
 PUBLIC_BASE_URL="http://localhost:8788"
-DATABASE_DRIVER="sqlite"
-DATABASE_FILE_PATH="./data/dpp.sqlite"
+DATABASE_DRIVER="postgres"
 DATABASE_URL=""
 DIRECT_URL=""
-STORAGE_DRIVER="local"
-STORAGE_ROOT_DIR="./data/storage"
+STORAGE_DRIVER="s3"
 STORAGE_ENDPOINT=""
 STORAGE_REGION="auto"
 STORAGE_BUCKET=""
 STORAGE_ACCESS_KEY_ID=""
 STORAGE_SECRET_ACCESS_KEY=""
 STORAGE_PUBLIC_BASE_URL=""
-STORAGE_PREFIX="development/v4"
+STORAGE_PREFIX="production/v4"
 STORAGE_FORCE_PATH_STYLE="true"
 INDEXER_ENABLED="true"
 ALLOWED_ORIGIN="http://localhost:3000,http://localhost:3001"
@@ -45,7 +43,14 @@ Options:
   --rpc           Sepolia HTTPS RPC URL
   --start-block   Optional indexer start block
   --public-base   Optional backend public base URL (default: http://localhost:8788)
-  --database-file Optional sqlite database path relative to services/ (default: ./data/dpp.sqlite)
+  --database-url  Postgres pooled URL for app runtime
+  --direct-url    Postgres direct URL for migrations/admin tooling
+  --storage-endpoint Cloudflare R2 S3 API endpoint
+  --storage-bucket Cloudflare R2 bucket name
+  --storage-access-key-id Cloudflare R2 access key id
+  --storage-secret-access-key Cloudflare R2 secret access key
+  --storage-public-base-url Public bucket URL or custom domain
+  --storage-prefix Object key namespace, e.g. production/v4
   --allowed-origin Optional comma-separated frontend origins (default: http://localhost:3000,http://localhost:3001)
   --block-batch-size Optional indexer eth_getLogs block batch size (default: 10)
   --max-batches-per-run Optional indexer batches processed per module per poll (default: 1)
@@ -71,15 +76,18 @@ load_config_file() {
   RPC_URL="${RPC_URL:-${INDEXER_RPC_URL:-${SEPOLIA_RPC_URL:-}}}"
   START_BLOCK="${START_BLOCK:-${INDEXER_START_BLOCK:-${SEPOLIA_START_BLOCK:-}}}"
   PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-${NEXT_PUBLIC_OFFCHAIN_BASE_URL:-${PUBLIC_BASE_URL:-http://localhost:8788}}}"
-  DATABASE_DRIVER="${DATABASE_DRIVER:-sqlite}"
-  DATABASE_FILE_PATH="${DATABASE_FILE_PATH:-./data/dpp.sqlite}"
+  DATABASE_DRIVER="${DATABASE_DRIVER:-postgres}"
   DATABASE_URL="${DATABASE_URL:-${POSTGRES_CONNECTION_STRING:-}}"
   DIRECT_URL="${DIRECT_URL:-$DATABASE_URL}"
-  STORAGE_DRIVER="${STORAGE_DRIVER:-local}"
-  STORAGE_ROOT_DIR="${STORAGE_ROOT_DIR:-./data/storage}"
+  STORAGE_DRIVER="${STORAGE_DRIVER:-s3}"
+  STORAGE_ENDPOINT="${STORAGE_ENDPOINT:-}"
   STORAGE_REGION="${STORAGE_REGION:-auto}"
+  STORAGE_BUCKET="${STORAGE_BUCKET:-}"
+  STORAGE_ACCESS_KEY_ID="${STORAGE_ACCESS_KEY_ID:-}"
+  STORAGE_SECRET_ACCESS_KEY="${STORAGE_SECRET_ACCESS_KEY:-}"
+  STORAGE_PUBLIC_BASE_URL="${STORAGE_PUBLIC_BASE_URL:-}"
+  STORAGE_PREFIX="${STORAGE_PREFIX:-production/v4}"
   STORAGE_FORCE_PATH_STYLE="${STORAGE_FORCE_PATH_STYLE:-true}"
-  STORAGE_PREFIX="${STORAGE_PREFIX:-development/v4}"
   INDEXER_ENABLED="${INDEXER_ENABLED:-true}"
   ALLOWED_ORIGIN="${ALLOWED_ORIGIN:-http://localhost:3000,http://localhost:3001}"
   INDEXER_BLOCK_BATCH_SIZE="${INDEXER_BLOCK_BATCH_SIZE:-10}"
@@ -112,8 +120,36 @@ while [ $# -gt 0 ]; do
       PUBLIC_BASE_URL="${2:-}"
       shift 2
       ;;
-    --database-file)
-      DATABASE_FILE_PATH="${2:-}"
+    --database-url)
+      DATABASE_URL="${2:-}"
+      shift 2
+      ;;
+    --direct-url)
+      DIRECT_URL="${2:-}"
+      shift 2
+      ;;
+    --storage-endpoint)
+      STORAGE_ENDPOINT="${2:-}"
+      shift 2
+      ;;
+    --storage-bucket)
+      STORAGE_BUCKET="${2:-}"
+      shift 2
+      ;;
+    --storage-access-key-id)
+      STORAGE_ACCESS_KEY_ID="${2:-}"
+      shift 2
+      ;;
+    --storage-secret-access-key)
+      STORAGE_SECRET_ACCESS_KEY="${2:-}"
+      shift 2
+      ;;
+    --storage-public-base-url)
+      STORAGE_PUBLIC_BASE_URL="${2:-}"
+      shift 2
+      ;;
+    --storage-prefix)
+      STORAGE_PREFIX="${2:-}"
       shift 2
       ;;
     --allowed-origin)
@@ -164,22 +200,34 @@ if [ -z "$RPC_URL" ]; then
   exit 1
 fi
 
-if [ "$DATABASE_DRIVER" = "postgres" ] && [ -z "$DATABASE_URL" ]; then
-  printf '[bootstrap-demo] DATABASE_URL is required when DATABASE_DRIVER=postgres.\n' >&2
+if [ "$DATABASE_DRIVER" != "postgres" ]; then
+  printf '[bootstrap-demo] DATABASE_DRIVER must be postgres for Neon + R2 bootstrap.\n' >&2
   exit 1
 fi
 
-if [ "$STORAGE_DRIVER" = "s3" ]; then
-  missing_storage_vars=()
-  [ -z "$STORAGE_ENDPOINT" ] && missing_storage_vars+=("STORAGE_ENDPOINT")
-  [ -z "$STORAGE_BUCKET" ] && missing_storage_vars+=("STORAGE_BUCKET")
-  [ -z "$STORAGE_ACCESS_KEY_ID" ] && missing_storage_vars+=("STORAGE_ACCESS_KEY_ID")
-  [ -z "$STORAGE_SECRET_ACCESS_KEY" ] && missing_storage_vars+=("STORAGE_SECRET_ACCESS_KEY")
-  [ -z "$STORAGE_PUBLIC_BASE_URL" ] && missing_storage_vars+=("STORAGE_PUBLIC_BASE_URL")
-  if [ "${#missing_storage_vars[@]}" -gt 0 ]; then
-    printf '[bootstrap-demo] missing storage config for STORAGE_DRIVER=s3: %s\n' "${missing_storage_vars[*]}" >&2
-    exit 1
-  fi
+if [ -z "$DATABASE_URL" ]; then
+  printf '[bootstrap-demo] DATABASE_URL is required.\n' >&2
+  exit 1
+fi
+
+if [ -z "$DIRECT_URL" ]; then
+  DIRECT_URL="$DATABASE_URL"
+fi
+
+if [ "$STORAGE_DRIVER" != "s3" ]; then
+  printf '[bootstrap-demo] STORAGE_DRIVER must be s3 for Neon + R2 bootstrap.\n' >&2
+  exit 1
+fi
+
+missing_storage_vars=()
+[ -z "$STORAGE_ENDPOINT" ] && missing_storage_vars+=("STORAGE_ENDPOINT")
+[ -z "$STORAGE_BUCKET" ] && missing_storage_vars+=("STORAGE_BUCKET")
+[ -z "$STORAGE_ACCESS_KEY_ID" ] && missing_storage_vars+=("STORAGE_ACCESS_KEY_ID")
+[ -z "$STORAGE_SECRET_ACCESS_KEY" ] && missing_storage_vars+=("STORAGE_SECRET_ACCESS_KEY")
+[ -z "$STORAGE_PUBLIC_BASE_URL" ] && missing_storage_vars+=("STORAGE_PUBLIC_BASE_URL")
+if [ "${#missing_storage_vars[@]}" -gt 0 ]; then
+  printf '[bootstrap-demo] missing storage config for STORAGE_DRIVER=s3: %s\n' "${missing_storage_vars[*]}" >&2
+  exit 1
 fi
 
 cat > "$FRONTEND_ENV_PATH" <<EOF
@@ -193,26 +241,19 @@ EOF
   printf 'PORT=8788\n'
   printf 'PUBLIC_BASE_URL=%s\n' "$PUBLIC_BASE_URL"
   printf 'ALLOWED_ORIGIN=%s\n' "$ALLOWED_ORIGIN"
+  printf 'APP_ENV=production\n'
   printf 'DATABASE_DRIVER=%s\n' "$DATABASE_DRIVER"
-  if [ "$DATABASE_DRIVER" = "postgres" ]; then
-    printf 'DATABASE_URL=%s\n' "$DATABASE_URL"
-    printf 'DIRECT_URL=%s\n' "$DIRECT_URL"
-  else
-    printf 'DATABASE_FILE_PATH=%s\n' "$DATABASE_FILE_PATH"
-  fi
+  printf 'DATABASE_URL=%s\n' "$DATABASE_URL"
+  printf 'DIRECT_URL=%s\n' "$DIRECT_URL"
   printf 'STORAGE_DRIVER=%s\n' "$STORAGE_DRIVER"
-  if [ "$STORAGE_DRIVER" = "s3" ]; then
-    printf 'STORAGE_ENDPOINT=%s\n' "$STORAGE_ENDPOINT"
-    printf 'STORAGE_REGION=%s\n' "$STORAGE_REGION"
-    printf 'STORAGE_BUCKET=%s\n' "$STORAGE_BUCKET"
-    printf 'STORAGE_ACCESS_KEY_ID=%s\n' "$STORAGE_ACCESS_KEY_ID"
-    printf 'STORAGE_SECRET_ACCESS_KEY=%s\n' "$STORAGE_SECRET_ACCESS_KEY"
-    printf 'STORAGE_PUBLIC_BASE_URL=%s\n' "$STORAGE_PUBLIC_BASE_URL"
-    printf 'STORAGE_PREFIX=%s\n' "$STORAGE_PREFIX"
-    printf 'STORAGE_FORCE_PATH_STYLE=%s\n' "$STORAGE_FORCE_PATH_STYLE"
-  else
-    printf 'STORAGE_ROOT_DIR=%s\n' "$STORAGE_ROOT_DIR"
-  fi
+  printf 'STORAGE_ENDPOINT=%s\n' "$STORAGE_ENDPOINT"
+  printf 'STORAGE_REGION=%s\n' "$STORAGE_REGION"
+  printf 'STORAGE_BUCKET=%s\n' "$STORAGE_BUCKET"
+  printf 'STORAGE_ACCESS_KEY_ID=%s\n' "$STORAGE_ACCESS_KEY_ID"
+  printf 'STORAGE_SECRET_ACCESS_KEY=%s\n' "$STORAGE_SECRET_ACCESS_KEY"
+  printf 'STORAGE_PUBLIC_BASE_URL=%s\n' "$STORAGE_PUBLIC_BASE_URL"
+  printf 'STORAGE_PREFIX=%s\n' "$STORAGE_PREFIX"
+  printf 'STORAGE_FORCE_PATH_STYLE=%s\n' "$STORAGE_FORCE_PATH_STYLE"
   printf 'INDEXER_ENABLED=%s\n' "$INDEXER_ENABLED"
   printf 'INDEXER_RPC_URL=%s\n' "$RPC_URL"
   printf 'INDEXER_CONTRACT_ADDRESS=\n'

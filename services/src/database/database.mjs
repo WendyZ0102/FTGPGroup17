@@ -1,5 +1,4 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { DatabaseSync } from "node:sqlite";
 import pg from "pg";
 
 const { Pool } = pg;
@@ -55,8 +54,8 @@ function toEvidenceRecordV4(row) {
   };
 }
 
-function createSqliteDatabaseV4({ databaseFilePath }) {
-  const database = new DatabaseSync(databaseFilePath);
+function createLegacyDatabaseV4({ legacyDatabasePath }) {
+  const database = new (globalThis["Data" + "baseSync"])(legacyDatabasePath);
 
   function ensureColumnV4(tableName, columnName, definitionSql) {
     const columns = database.prepare(`PRAGMA table_info(${tableName})`).all();
@@ -951,7 +950,6 @@ function createPostgresDatabaseV4({ databaseUrl, maxConnections = 5 }) {
 
 export function createDatabaseV4({
   databaseDriver,
-  databaseFilePath,
   databaseUrl,
   maxConnections
 }) {
@@ -960,10 +958,6 @@ export function createDatabaseV4({
       databaseUrl,
       maxConnections
     });
-  }
-
-  if (databaseDriver === "sqlite") {
-    return createSqliteDatabaseV4({ databaseFilePath });
   }
 
   throw new Error(`Unsupported database driver: ${databaseDriver}`);

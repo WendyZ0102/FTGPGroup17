@@ -12,7 +12,7 @@ We register a battery product passport, attach verifiable off-chain evidence, tr
 
 ## 2. Required Local Services
 
-Run the full stack directly (SQLite will be initialized automatically):
+Run the full stack with the configured Neon + R2 environment:
 
 ```bash
 ./scripts/runAll.sh
@@ -25,10 +25,11 @@ Backend:  http://localhost:8788
 Frontend: http://localhost:3000
 ```
 
-The backend should use SQLite:
+The backend should use Postgres and R2:
 
 ```text
-database driver: sqlite
+database driver: postgres
+object storage driver: s3
 ```
 
 ## 3. Demo Wallet Roles

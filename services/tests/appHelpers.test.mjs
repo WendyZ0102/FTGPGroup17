@@ -1,8 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
 import { isAdminRequestAuthorizedV4 } from "../src/app.mjs";
 import { createConfigV4 } from "../src/config.mjs";
 import { buildTimelineQueryContextV4 } from "../src/routes/timelineRoutes.mjs";
@@ -104,12 +101,8 @@ test("createConfigV4 accepts postgres database driver and s3 object storage conf
     STORAGE_ACCESS_KEY_ID: process.env.STORAGE_ACCESS_KEY_ID,
     STORAGE_SECRET_ACCESS_KEY: process.env.STORAGE_SECRET_ACCESS_KEY,
     STORAGE_PUBLIC_BASE_URL: process.env.STORAGE_PUBLIC_BASE_URL,
-    DATABASE_FILE_PATH: process.env.DATABASE_FILE_PATH,
-    STORAGE_ROOT_DIR: process.env.STORAGE_ROOT_DIR,
     ALLOWED_ORIGIN: process.env.ALLOWED_ORIGIN
   };
-
-  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), "dpp-config-v4-"));
 
   try {
     process.env.DATABASE_DRIVER = "postgres";
@@ -121,8 +114,6 @@ test("createConfigV4 accepts postgres database driver and s3 object storage conf
     process.env.STORAGE_ACCESS_KEY_ID = "demo-key";
     process.env.STORAGE_SECRET_ACCESS_KEY = "demo-secret";
     process.env.STORAGE_PUBLIC_BASE_URL = "https://pub.example.com";
-    process.env.DATABASE_FILE_PATH = path.join(tempRoot, "legacy.sqlite");
-    process.env.STORAGE_ROOT_DIR = path.join(tempRoot, "storage");
     process.env.ALLOWED_ORIGIN = "http://localhost:3000";
 
     const config = createConfigV4();
@@ -157,12 +148,6 @@ test("createConfigV4 accepts postgres database driver and s3 object storage conf
 
     if (originalEnv.STORAGE_PUBLIC_BASE_URL == null) delete process.env.STORAGE_PUBLIC_BASE_URL;
     else process.env.STORAGE_PUBLIC_BASE_URL = originalEnv.STORAGE_PUBLIC_BASE_URL;
-
-    if (originalEnv.DATABASE_FILE_PATH == null) delete process.env.DATABASE_FILE_PATH;
-    else process.env.DATABASE_FILE_PATH = originalEnv.DATABASE_FILE_PATH;
-
-    if (originalEnv.STORAGE_ROOT_DIR == null) delete process.env.STORAGE_ROOT_DIR;
-    else process.env.STORAGE_ROOT_DIR = originalEnv.STORAGE_ROOT_DIR;
 
     if (originalEnv.ALLOWED_ORIGIN == null) delete process.env.ALLOWED_ORIGIN;
     else process.env.ALLOWED_ORIGIN = originalEnv.ALLOWED_ORIGIN;

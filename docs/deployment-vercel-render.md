@@ -1,26 +1,26 @@
-# Deployment Guide (Vercel + Render Only)
+# Deployment Guide (Vercel + Render + Neon/R2)
 
-> Legacy demo path using SQLite and local files.
-> For production-grade persistence and multi-environment deployment, use [docs/deployment-vercel-neon-r2.md](/Users/yulinqiao/Desktop/FTGPFinal/DPP_Group17/docs/deployment-vercel-neon-r2.md).
+> Render-hosted backend for the Neon + R2 stack.
+> This replaces the old SQLite/local-files demo path.
 
 ## 1. Goal and Scope
 
-This guide is the phase-1 "minimum effort cloud demo" path:
+This setup runs:
 
 - Frontend on Vercel (Next.js)
-- Backend on Render Web Service (Express + SQLite + local file storage)
-- Wallet connection uses user MetaMask directly
-- No extra third-party service account and no RPC API key required
+- Backend on Render Web Service (Express)
+- Database on Neon Postgres
+- Object storage on Cloudflare R2
 
-This is a demo deployment target, not a production durability target.
+This is the recommended cloud deployment path for the repo.
 
 ## 2. Architecture
 
 - Browser -> Vercel frontend (`https://<vercel-project>.vercel.app`)
 - Frontend -> Render backend API (`https://<render-service>.onrender.com`)
 - Backend data:
-  - SQLite file: `./data/dpp.sqlite`
-  - Object storage dir: `./data/storage`
+  - Neon Postgres
+  - Cloudflare R2 object storage
 
 Health endpoint:
 
@@ -28,24 +28,25 @@ Health endpoint:
 
 ## 3. Deploy Order
 
-1. Deploy backend to Render first
-2. Configure frontend env values in Vercel with backend URL and contract addresses
-3. Deploy frontend to Vercel
-4. Verify cross-origin calls and wallet flow
+1. Create Neon and Cloudflare R2 resources
+2. Deploy backend to Render
+3. Configure frontend env values in Vercel
+4. Deploy frontend to Vercel
+5. Verify cross-origin calls, uploads, and wallet flow
 
 ## 4. Render Backend Deployment
 
-## 4.1 Create service
+### 4.1 Create service
 
 1. Go to Render dashboard and create a new `Web Service`
 2. Connect this repository
 3. Service settings:
    - Runtime: `Node`
    - Build command: `npm install`
-   - Start command: `npm run dev`
+   - Start command: `npm run start`
    - Root directory: `services`
 
-## 4.2 Health check
+### 4.2 Health check
 
 - Health Check Path: `/v4/health`
 
@@ -54,37 +55,48 @@ Expected result:
 - HTTP 200
 - JSON contains `"ok": true`
 
-## 4.3 Render environment variables
+### 4.3 Render environment variables
 
 Set these in Render service environment:
 
 | Name | Value |
 |---|---|
+| `APP_ENV` | `production` |
 | `PORT` | `8788` |
 | `PUBLIC_BASE_URL` | `https://<render-service>.onrender.com` |
 | `ALLOWED_ORIGIN` | `https://<vercel-project>.vercel.app,http://localhost:3000,http://localhost:3001` |
-| `DATABASE_DRIVER` | `sqlite` |
-| `DATABASE_FILE_PATH` | `./data/dpp.sqlite` |
-| `STORAGE_ROOT_DIR` | `./data/storage` |
-| `INDEXER_ENABLED` | `false` |
+| `DATABASE_DRIVER` | `postgres` |
+| `DATABASE_URL` | `postgresql://<neon-pooled-url>` |
+| `DIRECT_URL` | `postgresql://<neon-direct-url>` |
+| `STORAGE_DRIVER` | `s3` |
+| `STORAGE_ENDPOINT` | `https://<accountid>.r2.cloudflarestorage.com` |
+| `STORAGE_REGION` | `auto` |
+| `STORAGE_BUCKET` | `<r2-bucket>` |
+| `STORAGE_ACCESS_KEY_ID` | `<r2-access-key-id>` |
+| `STORAGE_SECRET_ACCESS_KEY` | `<r2-secret-access-key>` |
+| `STORAGE_PUBLIC_BASE_URL` | `https://pub-<bucket>.<accountid>.r2.dev` |
+| `STORAGE_PREFIX` | `production/v4` |
+| `STORAGE_FORCE_PATH_STYLE` | `true` |
+| `INDEXER_ENABLED` | `true` or `false` |
 | `ADMIN_API_KEY` | optional |
 
-Keep these empty in phase-1 demo:
+If `INDEXER_ENABLED=true`, also provide:
 
 - `INDEXER_RPC_URL`
 - `INDEXER_CORE_CONTRACT_ADDRESS`
 - `INDEXER_ESCROW_CONTRACT_ADDRESS`
 - `INDEXER_INVESTMENT_CONTRACT_ADDRESS`
+- `INDEXER_START_BLOCK`
 
 ## 5. Vercel Frontend Deployment
 
-## 5.1 Create project
+### 5.1 Create project
 
 1. Go to Vercel and import this repository
 2. Set Root Directory to `frontend`
 3. Framework Preset should be Next.js
 
-## 5.2 Vercel environment variables
+### 5.2 Vercel environment variables
 
 Set these in Vercel Production environment:
 
@@ -98,66 +110,42 @@ Set these in Vercel Production environment:
 
 Then trigger a new deployment.
 
-## 6. CORS Rules (Important)
+## 6. CORS Rules
 
 Backend CORS allows:
 
-- requests with no `Origin` header (Render health checks, server-to-server checks)
+- requests with no `Origin` header
 - browser requests from domains listed in `ALLOWED_ORIGIN`
 
-For cloud demo, make sure `ALLOWED_ORIGIN` includes:
+For cloud deployment, make sure `ALLOWED_ORIGIN` includes:
 
 - `https://<vercel-project>.vercel.app`
 - `http://localhost:3000`
 - `http://localhost:3001`
 
-## 7. Local Development Stays the Same
-
-Current local defaults remain valid:
-
-- Frontend fallback off-chain URL: `http://localhost:8788`
-- Backend default port: `8788`
-- SQLite local file and local object storage
-
-You can still use:
-
-- `./scripts/runServices.sh`
-- `./scripts/runFrontend.sh`
-- `./scripts/runAll.sh`
-
-## 8. Verification Checklist
+## 7. Verification Checklist
 
 1. Open Vercel URL and confirm page loads
 2. Open `https://<render-service>.onrender.com/v4/health` and confirm HTTP 200
 3. From frontend, trigger an off-chain API action and confirm request succeeds
-4. Connect MetaMask and verify wallet account is shown
-5. Trigger Sepolia switch from UI and confirm wallet network changes
+4. Upload or prepare evidence and confirm R2 objects appear in the bucket
+5. Connect MetaMask and verify wallet account is shown
 
-## 9. Troubleshooting
+## 8. Troubleshooting
 
-### 9.1 CORS error in browser
+### 8.1 CORS error in browser
 
 - Check `ALLOWED_ORIGIN` contains exact Vercel production domain
 - Confirm no trailing slash in domain values
 
-### 9.2 Frontend cannot reach backend
+### 8.2 Frontend cannot reach backend
 
 - Check `NEXT_PUBLIC_OFFCHAIN_BASE_URL` points to Render URL
 - Redeploy Vercel after env var changes
 - Check Render service is healthy on `/v4/health`
 
-### 9.3 Wallet connected but contract calls fail
+### 8.3 Backend fails on startup
 
-- Confirm three contract addresses are correct for Sepolia
-- Confirm wallet is switched to Sepolia
-- Confirm caller wallet has required role permissions
-
-## 10. Free Tier Limits and Risks
-
-Known Render free tier behavior:
-
-- service may sleep and wake slowly
-- local filesystem is not durable across some restarts/redeploys
-- `./data/dpp.sqlite` and `./data/storage` may be reset
-
-This is acceptable for phase-1 cloud demo, but not for production persistence.
+- Confirm `DATABASE_URL` and `DIRECT_URL` are valid Neon strings
+- Confirm all required `STORAGE_*` values are set
+- Confirm `STORAGE_PUBLIC_BASE_URL` is the public bucket URL, not the S3 API endpoint

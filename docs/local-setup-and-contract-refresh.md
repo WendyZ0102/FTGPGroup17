@@ -45,14 +45,14 @@ These hold the real contract addresses and the real Sepolia RPC URL for local us
   - `ProductPassportInvestmentModule`
 - One reusable Sepolia RPC URL
 
-## 3. SQLite Database File
+## 3. Database And Storage
 
-The backend uses a single SQLite file by default:
+The backend now uses:
 
-- `services/data/dpp.sqlite`
+- Neon Postgres for persistence
+- Cloudflare R2 for object storage
 
-You do not need to install any external database service or create databases manually.  
-The backend creates/updates SQLite tables automatically on startup.
+You do not need to manage local database files for the normal workflow.
 
 ## 4. Deploy The Contracts In Remix
 
@@ -136,7 +136,18 @@ INVESTMENT_CONTRACT_ADDRESS=0x...
 SEPOLIA_RPC_URL=https://...
 SEPOLIA_START_BLOCK=...
 PUBLIC_BASE_URL=http://localhost:8788
-DATABASE_FILE_PATH=./data/dpp.sqlite
+DATABASE_DRIVER=postgres
+DATABASE_URL=postgresql://<pooled-neon-url>
+DIRECT_URL=postgresql://<direct-neon-url>
+STORAGE_DRIVER=s3
+STORAGE_ENDPOINT=https://<accountid>.r2.cloudflarestorage.com
+STORAGE_REGION=auto
+STORAGE_BUCKET=<bucket>
+STORAGE_ACCESS_KEY_ID=<key>
+STORAGE_SECRET_ACCESS_KEY=<secret>
+STORAGE_PUBLIC_BASE_URL=https://pub-<bucket>.<accountid>.r2.dev
+STORAGE_PREFIX=production/v4
+STORAGE_FORCE_PATH_STYLE=true
 ALLOWED_ORIGIN=http://localhost:3000,http://localhost:3001
 INDEXER_BLOCK_BATCH_SIZE=10
 INDEXER_MAX_BATCHES_PER_RUN=1
@@ -244,22 +255,4 @@ You can also verify the backend directly:
 curl -s http://localhost:8788/v4/admin/indexer/status
 ```
 
-and SQLite:
-
-```bash
-sqlite3 services/data/dpp.sqlite "select count(*) from timeline_items_v4;"
-```
-
-Windows equivalent in **Git Bash**:
-
-```bash
-sqlite3 services/data/dpp.sqlite "select count(*) from timeline_items_v4;"
-```
-
-Windows equivalent in **PowerShell**:
-
-```powershell
-sqlite3 services/data/dpp.sqlite "select count(*) from timeline_items_v4;"
-```
-
-If the count is greater than zero after startup, the indexer is writing chain events into SQLite.
+You can confirm writes through the app UI, the Neon dashboard, or by checking the indexer status endpoint.

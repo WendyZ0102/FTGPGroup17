@@ -33,7 +33,7 @@ Default: `http://localhost:3000`
 
 Base file: `services/.env.example`
 
-Production-like default is now:
+Production-like backend config:
 
 ```bash
 DATABASE_DRIVER=postgres
@@ -53,15 +53,6 @@ STORAGE_ACCESS_KEY_ID=<key>
 STORAGE_SECRET_ACCESS_KEY=<secret>
 STORAGE_PUBLIC_BASE_URL=<public-domain>
 STORAGE_PREFIX=<environment>/v4
-```
-
-Local fallback mode (development only):
-
-```bash
-DATABASE_DRIVER=sqlite
-DATABASE_FILE_PATH=./data/dpp.sqlite
-STORAGE_DRIVER=local
-STORAGE_ROOT_DIR=./data/storage
 ```
 
 Optional admin protection:
@@ -89,18 +80,7 @@ Use this guide:
 
 - [docs/deployment-vercel-neon-r2.md](/Users/yulinqiao/Desktop/FTGPFinal/DPP_Group17/docs/deployment-vercel-neon-r2.md)
 
-## 6. SQLite to Postgres Migration
-
-When you already have local sqlite data:
-
-```bash
-cd services
-npm run migrate:sqlite-to-postgres -- ./data/dpp.sqlite
-```
-
-Migration reads sqlite and upserts into Postgres.
-
-## 7. Validation Command
+## 6. Validation Command
 
 ```bash
 cd /.../DPP_Group17

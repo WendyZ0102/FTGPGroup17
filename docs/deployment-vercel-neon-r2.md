@@ -62,20 +62,7 @@ NEXT_PUBLIC_ESCROW_CONTRACT_ADDRESS=<escrow-address>
 NEXT_PUBLIC_INVESTMENT_CONTRACT_ADDRESS=<investment-address>
 ```
 
-## 5. Data migration from existing sqlite
-
-If you already have local sqlite data:
-
-```bash
-cd services
-npm run migrate:sqlite-to-postgres -- ./data/dpp.sqlite
-```
-
-Notes:
-- `DATABASE_DRIVER` must be `postgres` when running migration.
-- Script is idempotent for primary keys and conflict keys.
-
-## 6. Multi-environment setup
+## 5. Multi-environment setup
 
 Use templates:
 

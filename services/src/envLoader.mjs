@@ -11,8 +11,10 @@ import dotenv from "dotenv";
 
 export function loadServiceEnvironmentV4({ serviceRootDir }) {
   const projectRootDir = path.resolve(serviceRootDir, "..");
+  const isProductionRuntime = String(process.env.APP_ENV || process.env.NODE_ENV || "").toLowerCase() === "production";
   const envPaths = [
-    path.resolve(projectRootDir, "demo.env.example"),
+    // Keep the demo example out of production so deployed env vars are not overwritten by local defaults.
+    ...(isProductionRuntime ? [] : [path.resolve(projectRootDir, "demo.env.example")]),
     path.resolve(projectRootDir, "demo.env.local"),
     path.resolve(projectRootDir, "demo.env"),
     path.resolve(serviceRootDir, ".env.local"),

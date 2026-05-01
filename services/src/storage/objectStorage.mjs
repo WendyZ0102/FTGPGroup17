@@ -1,4 +1,3 @@
-import { createLocalObjectStorageV4 } from "./localObjectStorage.mjs";
 import { createS3ObjectStorageV4 } from "./s3ObjectStorage.mjs";
 
 export function createObjectStorageV4(config) {
@@ -12,13 +11,6 @@ export function createObjectStorageV4(config) {
       publicBaseUrl: config.storagePublicBaseUrl,
       keyPrefix: config.storagePrefix,
       forcePathStyle: config.storageForcePathStyle
-    });
-  }
-
-  if (config.storageDriver === "local") {
-    return createLocalObjectStorageV4({
-      storageRootDir: config.storageRootDir,
-      publicBaseUrl: config.publicBaseUrl
     });
   }
 

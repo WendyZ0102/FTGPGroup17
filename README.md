@@ -86,7 +86,6 @@ DPP_Group17/
 │  │  ├─ storage/
 │  │  │  ├─ evidence/
 │  │  │  └─ metadata/
-│  │  └─ dpp.sqlite
 │  ├─ src/
 │  │  ├─ app.mjs
 │  │  ├─ config.mjs
@@ -152,12 +151,12 @@ DPP_Group17/
 
 - `src/`: core backend code
 - `src/routes/`: HTTP API routes for health, prepare, evidence, timeline, and admin flows
-- `src/database/`: Postgres (Neon) persistence layer, with optional sqlite compatibility for migration input
+- `src/database/`: Postgres (Neon) persistence layer
 - `src/indexer/`: on-chain event indexer; on a fresh database it backfills from block `0` unless `INDEXER_START_BLOCK` is set, and it can track either a single legacy registry address or the separate core / escrow / investment module addresses
-- `src/storage/`: object storage layer (Cloudflare R2 via S3 API, with local fallback for development)
+- `src/storage/`: object storage layer (Cloudflare R2 via S3 API)
 - `src/signing/`: evidence signing and verification
 - `tests/`: backend unit tests
-- `data/`: local database, sample objects, and signing keys
+- `data/`: signing keys and storage artifacts
 - `scripts/dev.sh`: backend development startup script
 
 
@@ -167,7 +166,7 @@ DPP_Group17/
 - `runFrontend.sh`: start the frontend and configure the default off-chain endpoint
 - `runChecks.sh`: run backend tests and frontend TypeScript type checking
 - `runAll.sh`: start the off-chain services and frontend together
-- `bootstrap-demo.sh`: generate local `.env` files for a deployed demo stack, then optionally start the app
+- `bootstrap-demo.sh`: generate `.env` files for a deployed Neon + R2 demo stack, then optionally start the app
 
 
 ### 3.5 `docs/` - Project documentation
