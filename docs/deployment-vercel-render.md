@@ -104,9 +104,9 @@ Set these in Vercel Production environment:
 |---|---|
 | `NEXT_PUBLIC_OFFCHAIN_BASE_URL` | `https://<render-service>.onrender.com` |
 | `NEXT_PUBLIC_OFFCHAIN_ENABLED` | `true` |
-| `NEXT_PUBLIC_CORE_CONTRACT_ADDRESS` | `<your-core-contract-address>` |
-| `NEXT_PUBLIC_ESCROW_CONTRACT_ADDRESS` | `<your-escrow-contract-address>` |
-| `NEXT_PUBLIC_INVESTMENT_CONTRACT_ADDRESS` | `<your-investment-contract-address>` |
+| `NEXT_PUBLIC_CORE_CONTRACT_ADDRESS` | `0x810A229aAA578484be7601f0231CBE674ba8F953` |
+| `NEXT_PUBLIC_ESCROW_CONTRACT_ADDRESS` | `0x461a8871cf4cda422496763CC11b9A0A8a24d7f8` |
+| `NEXT_PUBLIC_INVESTMENT_CONTRACT_ADDRESS` | `0xd3C154BB072299d38bB43b893bf8749EabbBDF26` |
 
 Then trigger a new deployment.
 

@@ -10,9 +10,9 @@ This file records the final Sepolia deployment addresses and the intended wallet
 
 ## Contracts
 
-- Core registry: `0x66224a550E2d1f04e396273d8e5D19dceB769c78`
-- Escrow module: `0xcEeF4719ce9CA8117247727Eb34B95aB5c19d07b`
-- Investment module: `0x3cbd7e933712D08a9a5672338156c55b0CA8DF19`
+- Core registry: `0x810A229aAA578484be7601f0231CBE674ba8F953`
+- Escrow module: `0x461a8871cf4cda422496763CC11b9A0A8a24d7f8`
+- Investment module: `0xd3C154BB072299d38bB43b893bf8749EabbBDF26`
 
 ## Wallet Roles
 
