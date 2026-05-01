@@ -17,7 +17,16 @@ export function parseUnitsInputV5(value: string, fieldName: string): bigint {
   if (!trimmedValue) {
     throw new Error(`${fieldName} is required.`);
   }
-  return BigInt(trimmedValue);
+  if (!/^\d+$/.test(trimmedValue)) {
+    throw new Error(`${fieldName} must be a whole-number unit count. Enter investment or payment units, not an ETH amount.`);
+  }
+
+  const parsedValue = BigInt(trimmedValue);
+  if (parsedValue <= BigInt(0)) {
+    throw new Error(`${fieldName} must be greater than 0.`);
+  }
+
+  return parsedValue;
 }
 
 export function PermissionHintV5({ label, description }: { label: string; description: string }) {

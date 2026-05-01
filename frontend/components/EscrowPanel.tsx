@@ -12,6 +12,7 @@ import {
   fundProductPaymentV5,
   getParticipantPaymentStateV5,
   getPaymentEscrowStateV5,
+  getFinanceErrorMessageV5,
   redeemPaymentUnitsV5,
   refundUnallocatedCustomerPaymentV5,
   releaseCustodiedPaymentV5,
@@ -107,9 +108,9 @@ export default function EscrowPanel() {
       if (options?.refreshParticipant !== false && !options?.silent) {
         setFeedback("Escrow state loaded.");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (!options?.silent) {
-        setFeedback(error?.reason || error?.message || "Failed to load escrow state.");
+        setFeedback(getFinanceErrorMessageV5(error, "Failed to load escrow state."));
       }
     } finally {
       setLoading(false);
@@ -124,8 +125,8 @@ export default function EscrowPanel() {
       await action();
       setFeedback(successMessage);
       await loadEscrowState({ refreshParticipant: false, silent: true });
-    } catch (error: any) {
-      setFeedback(error?.reason || error?.message || "Escrow transaction failed.");
+    } catch (error: unknown) {
+      setFeedback(getFinanceErrorMessageV5(error, "Escrow transaction failed."));
     } finally {
       setLoading(false);
     }

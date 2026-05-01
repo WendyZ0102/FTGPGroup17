@@ -4,12 +4,14 @@ import React, { useState } from "react";
 import { parseEther } from "ethers";
 import { AlertCircle, Banknote, CircleDollarSign, ClipboardList, Loader2, RefreshCcw, TrendingUp } from "lucide-react";
 import { useWeb3V4 } from "../lib/Web3Context";
+import { getProductV4, ProductViewV4 } from "../lib/contractService";
 import {
   InvestmentTermsV5,
   InvestorPositionV5,
   configureInvestmentTermsV5,
   depositInvestmentReturnV5,
   getAvailableInvestmentCapitalV5,
+  getFinanceErrorMessageV5,
   getInvestmentTermsV5,
   getInvestorPositionV5,
   investInProductV5,
@@ -19,6 +21,7 @@ import {
   redeemInvestmentUnitsV5,
   withdrawInvestmentCapitalV5
 } from "../lib/financialContractService";
+import { getProductStatusLabelV4, isPostDeliveryStatusV5 } from "../lib/productStatus";
 import { buildPermissionMatrixV4 } from "../lib/roleMatrix";
 import { PermissionHintV5, formatEthV5, parseEthInputV5, parseUnitsInputV5 } from "./financeShared";
 
@@ -69,7 +72,7 @@ const DEMO_VALUES_V5 = [
   ["Return pool deposit", "0.06 ETH"]
 ];
 export default function FinancePanel() {
-  const { provider, signer, address, investmentContractAddress, isSepolia, currentRoleProfile } = useWeb3V4();
+  const { provider, signer, address, coreContractAddress, investmentContractAddress, isSepolia, currentRoleProfile } = useWeb3V4();
   const permissions = buildPermissionMatrixV4(currentRoleProfile);
 
   const [productId, setProductId] = useState("EV-BATTERY-PACK-001");
@@ -80,6 +83,7 @@ export default function FinancePanel() {
   const [withdrawEth, setWithdrawEth] = useState("0.02");
   const [returnEth, setReturnEth] = useState("0.06");
   const [redeemUnits, setRedeemUnits] = useState("");
+  const [product, setProduct] = useState<ProductViewV4 | null>(null);
   const [terms, setTerms] = useState<InvestmentTermsV5>(EMPTY_TERMS_V5);
   const [position, setPosition] = useState<InvestorPositionV5>(EMPTY_POSITION_V5);
   const [availableCapitalWei, setAvailableCapitalWei] = useState<bigint>(BigInt(0));
@@ -90,6 +94,7 @@ export default function FinancePanel() {
 
   const canConfigureTerms = permissions.canManageRoles || currentRoleProfile.isManufacturer;
   const canOpenRedemption = permissions.canManageRoles || currentRoleProfile.isManufacturer;
+  const loadedProductStatusLabel = product ? getProductStatusLabelV4(product.status) : "Not loaded";
   const canWithdrawCapital = permissions.canManageRoles
     || currentRoleProfile.isManufacturer
     || Boolean(
@@ -111,10 +116,34 @@ export default function FinancePanel() {
     }
   };
 
+  const loadProductContextV5 = async (): Promise<ProductViewV4> => {
+    if (!provider || !coreContractAddress || !productId.trim()) {
+      throw new Error("Please connect wallet, set the Registry contract address, and enter a Product ID before loading finance state.");
+    }
+
+    const nextProduct = await getProductV4(provider, coreContractAddress, productId);
+    setProduct(nextProduct);
+    return nextProduct;
+  };
+
+  const ensureCurrentProductManagerV5 = async (actionLabel: string) => {
+    const nextProduct = await loadProductContextV5();
+    const isProductManufacturer = Boolean(
+      address &&
+      address.toLowerCase() === nextProduct.manufacturer.toLowerCase()
+    );
+
+    if (!permissions.canManageRoles && !isProductManufacturer) {
+      throw new Error(`Only an admin or this product's manufacturer can ${actionLabel}.`);
+    }
+
+    return nextProduct;
+  };
+
   const loadFinanceState = async (options?: { refreshOnly?: boolean; silent?: boolean }) => {
-    if (!provider || !investmentContractAddress || !productId.trim()) {
+    if (!provider || !coreContractAddress || !investmentContractAddress || !productId.trim()) {
       if (!options?.silent) {
-        setFeedback("Please connect wallet, set the Investment module contract address, and enter a Product ID before loading finance state.");
+        setFeedback("Please connect wallet, set the Registry and Investment module contract addresses, and enter a Product ID before loading finance state.");
       }
       return;
     }
@@ -122,12 +151,14 @@ export default function FinancePanel() {
     try {
       setLoading(true);
       setFeedback("Loading finance state from the contract...");
-      const [nextTerms, nextPosition, nextAvailableCapital] = await Promise.all([
+      const [nextProduct, nextTerms, nextPosition, nextAvailableCapital] = await Promise.all([
+        getProductV4(provider, coreContractAddress, productId),
         getInvestmentTermsV5(provider, investmentContractAddress, productId),
         address ? getInvestorPositionV5(provider, investmentContractAddress, productId, address) : Promise.resolve(EMPTY_POSITION_V5),
         getAvailableInvestmentCapitalV5(provider, investmentContractAddress, productId).catch(() => BigInt(0))
       ]);
 
+      setProduct(nextProduct);
       setTerms(nextTerms);
       setPosition(nextPosition);
       setAvailableCapitalWei(nextAvailableCapital);
@@ -143,7 +174,7 @@ export default function FinancePanel() {
             provider,
             investmentContractAddress,
             productId,
-            BigInt(redeemUnits.trim())
+            parseUnitsInputV5(redeemUnits, "Redeem units")
           );
           setPreviewRedeemWei(preview);
         } catch {
@@ -156,9 +187,9 @@ export default function FinancePanel() {
       if (!options?.refreshOnly && !options?.silent) {
         setFeedback("Finance state loaded.");
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (!options?.silent) {
-        setFeedback(error?.reason || error?.message || "Failed to load finance state.");
+        setFeedback(getFinanceErrorMessageV5(error, "Failed to load finance state."));
       }
     } finally {
       setLoading(false);
@@ -173,8 +204,8 @@ export default function FinancePanel() {
       await action();
       setFeedback(successMessage);
       await loadFinanceState({ refreshOnly: true, silent: true });
-    } catch (error: any) {
-      setFeedback(error?.reason || error?.message || "Finance transaction failed.");
+    } catch (error: unknown) {
+      setFeedback(getFinanceErrorMessageV5(error));
     } finally {
       setLoading(false);
     }
@@ -186,16 +217,25 @@ export default function FinancePanel() {
       return;
     }
 
-    void executeFinanceTx(
-      () =>
-        configureInvestmentTermsV5(signer!, investmentContractAddress, {
-          productId,
-          basePriceWei: parseEthInputV5(basePriceEth, "Base price"),
-          slopeWei: parseEthInputV5(slopeEth, "Slope"),
-          capitalReceiver: capitalReceiver.trim() || undefined
-        }),
-      "Investment terms configured."
-    );
+    void (async () => {
+      try {
+        await ensureCurrentProductManagerV5("configure investment terms");
+      } catch (error) {
+        setFeedback(getFinanceErrorMessageV5(error, "Unable to verify product ownership."));
+        return;
+      }
+
+      await executeFinanceTx(
+        () =>
+          configureInvestmentTermsV5(signer!, investmentContractAddress, {
+            productId,
+            basePriceWei: parseEthInputV5(basePriceEth, "Base price"),
+            slopeWei: parseEthInputV5(slopeEth, "Slope"),
+            capitalReceiver: capitalReceiver.trim() || undefined
+          }),
+        "Investment terms configured."
+      );
+    })();
   };
 
   const handleInvest = () => {
@@ -242,10 +282,25 @@ export default function FinancePanel() {
       return;
     }
 
-    void executeFinanceTx(
-      () => openInvestmentRedemptionV5(signer!, investmentContractAddress, { productId }),
-      "Investment redemption opened."
-    );
+    void (async () => {
+      try {
+        const nextProduct = await ensureCurrentProductManagerV5("open redemption");
+        if (!isPostDeliveryStatusV5(nextProduct.status)) {
+          setFeedback(
+            `Open redemption is only available after delivery. Current product status: ${getProductStatusLabelV4(nextProduct.status)}. Move it to Sold, Repaired, Recalled, Recycled, or Retired first.`
+          );
+          return;
+        }
+      } catch (error) {
+        setFeedback(getFinanceErrorMessageV5(error, "Unable to verify product readiness."));
+        return;
+      }
+
+      await executeFinanceTx(
+        () => openInvestmentRedemptionV5(signer!, investmentContractAddress, { productId }),
+        "Investment redemption opened."
+      );
+    })();
   };
 
   const handleRedeem = () => {
@@ -317,6 +372,7 @@ export default function FinancePanel() {
               <div className="space-y-1 text-xs text-slate-300">
                 <p>Configured: {String(terms.configured)}</p>
                 <p>Redemption Open: {String(terms.redemptionOpen)}</p>
+                <p>Product Status: {loadedProductStatusLabel}</p>
                 <p>Base Price: {formatEthV5(terms.basePriceWei)}</p>
                 <p>Slope: {formatEthV5(terms.slopeWei)}</p>
                 <p className="break-all">Receiver: {terms.capitalReceiver}</p>
@@ -336,15 +392,16 @@ export default function FinancePanel() {
 
           <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/40">
             <div className="flex items-center gap-2 text-indigo-300 mb-2"><Banknote size={16} /> Current Wallet Position</div>
-            <div className="grid gap-2 text-xs text-slate-300 sm:grid-cols-2">
-              <p>Total Units Minted: {terms.totalUnitsMinted.toString()}</p>
-              <p>Units Outstanding: {terms.totalUnitsOutstanding.toString()}</p>
-              <p>Your Units: {position.unitsOutstanding.toString()}</p>
-              <p>Your Invested: {formatEthV5(position.totalInvestedWei)}</p>
-              <p>Your Redeemed: {formatEthV5(position.totalRedeemedWei)}</p>
-              <p>Quote for Investment: {quotedUnits == null ? "n/a" : quotedUnits.toString()}</p>
-              <p>Redeem Preview: {previewRedeemWei == null ? "n/a" : formatEthV5(previewRedeemWei)}</p>
-            </div>
+              <div className="grid gap-2 text-xs text-slate-300 sm:grid-cols-2">
+                <p>Total Units Minted: {terms.totalUnitsMinted.toString()}</p>
+                <p>Units Outstanding: {terms.totalUnitsOutstanding.toString()}</p>
+                <p>Your Units: {position.unitsOutstanding.toString()}</p>
+                <p>Your Invested: {formatEthV5(position.totalInvestedWei)}</p>
+                <p>Your Redeemed: {formatEthV5(position.totalRedeemedWei)}</p>
+                <p>Quote for Investment: {quotedUnits == null ? "n/a" : quotedUnits.toString()}</p>
+                <p>Redeem Preview: {previewRedeemWei == null ? "n/a" : formatEthV5(previewRedeemWei)}</p>
+                <p className="sm:col-span-2 break-all">Product Manufacturer: {product?.manufacturer || "Load finance state to verify ownership"}</p>
+              </div>
             <button type="button" className="glass-button-muted mt-3 text-xs" onClick={() => setRedeemUnits(position.unitsOutstanding.toString())}>
               Use All My Units For Redemption
             </button>
@@ -413,7 +470,9 @@ export default function FinancePanel() {
                 label="Manufacturer / Admin"
                 description="Confirms that the product has reached a settlement-ready lifecycle state before investors redeem."
               />
-              <p className="text-xs text-slate-400">The product must be in a post-delivery status such as Sold, Repaired, Recycled, or Retired.</p>
+              <p className={`text-xs ${product && !isPostDeliveryStatusV5(product.status) ? "text-amber-300" : "text-slate-400"}`}>
+                The product must be in a post-delivery status such as Sold, Repaired, Recalled, Recycled, or Retired. Current status: {loadedProductStatusLabel}.
+              </p>
               <button type="button" onClick={handleOpenRedemption} disabled={loading || !canOpenRedemption} className="glass-button-muted w-full">
                 Open Redemption
               </button>
@@ -425,7 +484,15 @@ export default function FinancePanel() {
                 label="Investor with units"
                 description="Burns the investor's own units and withdraws their proportional share from the return pool."
               />
-              <input className="glass-input" value={redeemUnits} onChange={(event) => setRedeemUnits(event.target.value)} placeholder="Raw investment units" />
+              <input
+                className="glass-input"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={redeemUnits}
+                onChange={(event) => setRedeemUnits(event.target.value)}
+                placeholder="Whole investment units, e.g. 47"
+              />
+              <p className="text-xs text-slate-400">Enter integer units, not an ETH amount. You can also use the button above to autofill all units held by the current wallet.</p>
               <button type="button" onClick={handleRedeem} disabled={loading || !redeemUnits} className="glass-button-muted w-full">
                 Redeem Investment
               </button>

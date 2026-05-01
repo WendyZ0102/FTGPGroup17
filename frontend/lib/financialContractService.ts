@@ -1,6 +1,7 @@
-import { BrowserProvider, Contract, ContractRunner } from "ethers";
+import { BrowserProvider, Contract, ContractRunner, Interface, formatEther } from "ethers";
 import { compareChainHistoryItemsV4, normalizeProductIdV4 } from "./contractService";
 import { PRODUCT_PASSPORT_ABI_V5 } from "./contractFinanceABI";
+import { getProductStatusLabelV4 } from "./productStatus";
 
 /*
  * V5 finance contract service layer.
@@ -48,6 +49,110 @@ export interface ChainHistoryItemV5 {
   txHash: string;
   logIndex?: number;
   source: string;
+}
+
+const financeInterfaceV5 = new Interface(PRODUCT_PASSPORT_ABI_V5);
+
+function extractErrorDataV5(error: unknown): string | null {
+  const errorRecord = error as {
+    data?: unknown;
+    error?: { data?: unknown };
+    info?: { error?: { data?: unknown }; payload?: { params?: Array<{ data?: unknown }> } };
+  };
+  const candidates = [
+    errorRecord?.data,
+    errorRecord?.error?.data,
+    errorRecord?.info?.error?.data,
+    errorRecord?.info?.payload?.params?.[0]?.data
+  ];
+
+  for (const candidate of candidates) {
+    if (typeof candidate === "string" && candidate.startsWith("0x")) {
+      return candidate;
+    }
+  }
+
+  return null;
+}
+
+function formatFinanceParsedErrorV5(name: string, args: readonly unknown[]): string | null {
+  switch (name) {
+    case "Unauthorized":
+      return "The connected wallet is not allowed to perform this action for the current product. Use an admin wallet or the product's own manufacturer wallet.";
+    case "ProductNotFound":
+      return "The product ID was not found in the core registry.";
+    case "CoreRegistryPaused":
+      return "The core registry is paused, so finance actions are temporarily disabled.";
+    case "InvalidAmount":
+      return "Enter an amount or unit count greater than 0.";
+    case "InvalidBondingCurve":
+      return "Base price and slope must both be greater than 0.";
+    case "InvestmentTermsNotConfigured":
+      return "Configure the investment terms before using this action.";
+    case "InvestmentTermsLocked":
+      return "Investment terms can no longer be changed after units have been minted.";
+    case "InvestmentClosedForStatus":
+      return `Investment is closed for the current product status: ${getProductStatusLabelV4(args[1] as bigint | number)}.`;
+    case "InvestmentQuoteTooLow":
+      return "The investment amount is too small to mint any units under the current bonding curve.";
+    case "InsufficientWithdrawableCapital":
+      return `Only ${formatEther(BigInt(args[1] as bigint))} ETH is currently withdrawable for this product.`;
+    case "InvestmentRedemptionClosed":
+      return "Investment redemption is not open yet, or the return pool is empty.";
+    case "ProductNotReadyForInvestmentRedemption":
+      return `Open redemption is only available after delivery. Current product status: ${getProductStatusLabelV4(args[1] as bigint | number)}. Move the product to Sold, Repaired, Recalled, Recycled, or Retired first.`;
+    case "InvestmentRedemptionAlreadyOpen":
+      return "Investment redemption is already open for this product.";
+    case "NoOutstandingInvestmentUnits":
+      return "There are no outstanding investment units left for this product.";
+    case "InsufficientInvestmentUnits":
+      return `This wallet only has ${(args[2] as bigint).toString()} investment units, but ${(args[3] as bigint).toString()} were requested.`;
+    case "ProductCustomerNotSet":
+      return "Bind a customer to this product before using the escrow flow.";
+    case "NotProductCustomer":
+      return "Only the bound customer wallet can perform this action.";
+    case "InvalidCustodian":
+      return "The selected custodian must be an admin or auditor wallet.";
+    case "InsufficientPaymentUnits":
+      return `This wallet only has ${(args[2] as bigint).toString()} payment units, but ${(args[3] as bigint).toString()} were requested.`;
+    case "InsufficientCustodiedUnits":
+      return `The participant only has ${(args[2] as bigint).toString()} custodied units, but ${(args[3] as bigint).toString()} were requested.`;
+    case "ParticipantNotApproved":
+      return "Approve the participant before allocating payment units.";
+    case "EthTransferFailed":
+      return "The ETH transfer failed on chain. Please retry once the recipient wallet can receive ETH.";
+    default:
+      return null;
+  }
+}
+
+export function getFinanceErrorMessageV5(error: unknown, fallback = "Finance transaction failed."): string {
+  const encodedError = extractErrorDataV5(error);
+  if (encodedError) {
+    try {
+      const parsedError = financeInterfaceV5.parseError(encodedError);
+      if (parsedError) {
+        return formatFinanceParsedErrorV5(parsedError.name, parsedError.args) || parsedError.name;
+      }
+    } catch {
+      // Keep the original error fallback path when the payload cannot be decoded.
+    }
+  }
+
+  if (typeof error === "object" && error) {
+    const candidateMessage = (error as { reason?: string; shortMessage?: string; message?: string }).reason
+      || (error as { reason?: string; shortMessage?: string; message?: string }).shortMessage
+      || (error as { reason?: string; shortMessage?: string; message?: string }).message;
+    if (candidateMessage) {
+      return String(candidateMessage);
+    }
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return fallback;
 }
 
 export function createProductPassportContractV5(contractAddress: string, runner: ContractRunner): Contract {
