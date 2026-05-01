@@ -177,7 +177,7 @@ DPP_Group17/
 
 ## 4. Quick Start
 
-### 4.1 Start the full local stack
+### 4.1 Local development (recommended first)
 
 ```bash
 cd /.../DPP_Group17
@@ -191,3 +191,37 @@ cd /.../DPP_Group17
 ./scripts/runChecks.sh
 ```
 
+## 5. Cloud Demo (Vercel + Render Only)
+
+Minimum deployment target:
+
+- `frontend/` deploy to Vercel
+- `services/` deploy to Render Web Service
+- Keep `INDEXER_ENABLED=false`
+- No extra API key platform required
+
+Step-by-step manual:
+
+- [docs/deployment-vercel-render.md](/Users/yulinqiao/Desktop/FTGPFinal/DPP_Group17/docs/deployment-vercel-render.md)
+
+Frontend production env vars on Vercel:
+
+- `NEXT_PUBLIC_OFFCHAIN_BASE_URL=https://<render-service>.onrender.com`
+- `NEXT_PUBLIC_OFFCHAIN_ENABLED=true`
+- `NEXT_PUBLIC_CORE_CONTRACT_ADDRESS=<core-address>`
+- `NEXT_PUBLIC_ESCROW_CONTRACT_ADDRESS=<escrow-address>`
+- `NEXT_PUBLIC_INVESTMENT_CONTRACT_ADDRESS=<investment-address>`
+
+Backend env vars on Render (phase-1):
+
+- `PORT=8788`
+- `PUBLIC_BASE_URL=https://<render-service>.onrender.com`
+- `ALLOWED_ORIGIN=https://<vercel-project>.vercel.app,http://localhost:3000,http://localhost:3001`
+- `DATABASE_DRIVER=sqlite`
+- `DATABASE_FILE_PATH=./data/dpp.sqlite`
+- `STORAGE_ROOT_DIR=./data/storage`
+- `INDEXER_ENABLED=false`
+
+Known demo limitation:
+
+- Render free tier local SQLite/file storage may be reset after restart or redeploy.

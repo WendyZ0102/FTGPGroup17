@@ -7,7 +7,9 @@
 - A browser wallet such as MetaMask
 - A deployed product passport contract address
 
-## 2. Startup Order
+## 2. Local Development
+
+This section is for local-only startup. It stays unchanged for phase-1 cloud deployment work.
 
 ### 2.1 Start the off-chain services
 
@@ -69,7 +71,34 @@ must include one of:
 
 The evidence verification endpoint and the read-only storage/timeline endpoints remain public.
 
-## 4. Validation Command
+Frontend local env reference:
+
+- File: `frontend/.env.example`
+- Fallback behavior: if `NEXT_PUBLIC_OFFCHAIN_BASE_URL` is empty, frontend runtime uses `http://localhost:8788`
+
+Cloud demo related frontend vars:
+
+- `NEXT_PUBLIC_OFFCHAIN_BASE_URL`
+- `NEXT_PUBLIC_OFFCHAIN_ENABLED`
+- `NEXT_PUBLIC_CORE_CONTRACT_ADDRESS`
+- `NEXT_PUBLIC_ESCROW_CONTRACT_ADDRESS`
+- `NEXT_PUBLIC_INVESTMENT_CONTRACT_ADDRESS`
+
+## 4. Cloud Deployment (Vercel + Render)
+
+For the "Vercel + Render only" deployment path, follow:
+
+- [docs/deployment-vercel-render.md](/Users/yulinqiao/Desktop/FTGPFinal/DPP_Group17/docs/deployment-vercel-render.md)
+
+Phase-1 cloud rules:
+
+- Keep `DATABASE_DRIVER=sqlite`
+- Keep `INDEXER_ENABLED=false`
+- Do not require RPC API keys
+- Use backend health check: `/v4/health`
+- Configure `ALLOWED_ORIGIN` to include Vercel domain and localhost domains
+
+## 5. Validation Command
 
 ```bash
 cd /.../DPP_Group17
@@ -83,9 +112,9 @@ This command runs:
 
 When `INDEXER_ENABLED=true`, the off-chain service indexes both core DPP events and V5 finance events. Core events populate the product timeline, while finance events also populate SQLite ledger tables for investment mints, investment redemptions, and payment allocations.
 
-## 5. Common Issues
+## 6. Common Issues
 
-### 5.1 The frontend cannot reach the off-chain service
+### 6.1 The frontend cannot reach the off-chain service
 
 Check:
 
@@ -93,7 +122,7 @@ Check:
 - Whether `NEXT_PUBLIC_OFFCHAIN_BASE_URL` is set correctly
 - Whether the browser is blocking cross-origin requests
 
-### 5.2 The wallet connects successfully but the transaction fails
+### 6.2 The wallet connects successfully but the transaction fails
 
 Check:
 
@@ -101,10 +130,17 @@ Check:
 - Whether the contract address is correct
 - Whether the current wallet has the required role permissions
 
-### 5.3 Evidence upload cannot be verified
+### 6.3 Evidence upload cannot be verified
 
 Check:
 
 - Whether the key files exist under `services/data/keys`
 - Whether the returned `recordId` is valid
 - Whether the verification request uses the same record
+
+### 6.4 Render free tier restarted and demo data disappeared
+
+Check:
+
+- Whether backend SQLite and storage files were reset on restart/redeploy
+- Recreate demo data if needed (expected behavior for this phase-1 setup)

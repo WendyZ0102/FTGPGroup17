@@ -43,6 +43,14 @@ function migrateLegacyDatabaseFileNameV4({ configuredPath, explicitPathFromEnv }
   }
 }
 
+function tryExtractOriginV4(rawUrl) {
+  try {
+    return new URL(rawUrl).origin;
+  } catch {
+    return "";
+  }
+}
+
 export function createConfigV4() {
   const port = parseNumberEnvV4(process.env.PORT, 8788);
   const publicBaseUrl = (process.env.PUBLIC_BASE_URL || `http://localhost:${port}`).replace(/\/$/, "");
@@ -52,10 +60,15 @@ export function createConfigV4() {
   const databaseFilePath = resolveProjectPathV4(databasePathFromEnv, "./data/dpp.sqlite");
   const storageRootDir = resolveProjectPathV4(process.env.STORAGE_ROOT_DIR, "./data/storage");
   const keyRootDir = resolveProjectPathV4("./data/keys", "./data/keys");
-  const allowedOrigins = (process.env.ALLOWED_ORIGIN || "http://localhost:3000,http://localhost:3001")
+  const configuredAllowedOrigins = (process.env.ALLOWED_ORIGIN || "http://localhost:3000,http://localhost:3001")
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
+  const publicBaseOrigin = tryExtractOriginV4(publicBaseUrl);
+  const allowedOrigins = [...new Set([
+    ...configuredAllowedOrigins,
+    ...(publicBaseOrigin ? [publicBaseOrigin] : [])
+  ])];
   const adminApiKey = (process.env.ADMIN_API_KEY || "").trim();
   const legacyIndexerContractAddress = (process.env.INDEXER_CONTRACT_ADDRESS || "").trim();
   const indexerCoreContractAddress = (process.env.INDEXER_CORE_CONTRACT_ADDRESS || "").trim();
