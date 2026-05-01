@@ -20,7 +20,49 @@ const traceSchemaV4 = z.object({
   tracePayload: z.record(z.string(), z.unknown())
 });
 
-export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_req, _res, next) => next() }) {
+function normalizeBaseUrlPrefixV4(input) {
+  return String(input || "").trim().replace(/\/+$/, "");
+}
+
+export function buildTrustedStorageProxyTargetUrlV4(rawUrl, config) {
+  const candidate = String(rawUrl || "").trim();
+  if (!candidate) {
+    const error = new Error("Missing url query parameter.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(candidate);
+  } catch {
+    const error = new Error("Invalid storage url.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+    const error = new Error("Storage proxy only supports http(s) urls.");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const trustedPrefixes = [
+    normalizeBaseUrlPrefixV4(config?.storagePublicBaseUrl),
+    `${normalizeBaseUrlPrefixV4(config?.publicBaseUrl)}/v4/storage`
+  ].filter(Boolean);
+
+  const matchedPrefix = trustedPrefixes.find((prefix) => candidate === prefix || candidate.startsWith(`${prefix}/`) || candidate.startsWith(`${prefix}?`));
+  if (!matchedPrefix) {
+    const error = new Error("Storage proxy only allows configured public storage urls.");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  return parsedUrl.toString();
+}
+
+export function createPrepareRouterV4({ config, storage, database, requireAdminV4 = (_req, _res, next) => next() }) {
   const router = Router();
 
   router.post("/v4/metadata/prepare", requireAdminV4, async (req, res, next) => {
@@ -137,6 +179,48 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.attachment(req.params.objectId);
       res.sendFile(filePath);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get("/v4/storage/proxy", async (req, res, next) => {
+    try {
+      const targetUrl = buildTrustedStorageProxyTargetUrlV4(req.query.url, config);
+      const upstreamResponse = await fetch(targetUrl, {
+        headers: {
+          accept: "application/json, text/plain;q=0.9, */*;q=0.8"
+        }
+      });
+
+      if (!upstreamResponse.ok) {
+        res.status(upstreamResponse.status).json({
+          message: `Upstream storage responded with ${upstreamResponse.status}.`
+        });
+        return;
+      }
+
+      const contentType = upstreamResponse.headers.get("content-type") || "application/octet-stream";
+      const cacheControl = upstreamResponse.headers.get("cache-control");
+      const lastModified = upstreamResponse.headers.get("last-modified");
+      const etag = upstreamResponse.headers.get("etag");
+      const bodyBuffer = Buffer.from(await upstreamResponse.arrayBuffer());
+
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Content-Type", contentType);
+      res.setHeader("Content-Length", String(bodyBuffer.length));
+      if (cacheControl) {
+        res.setHeader("Cache-Control", cacheControl);
+      } else {
+        res.setHeader("Cache-Control", "public, max-age=60");
+      }
+      if (lastModified) {
+        res.setHeader("Last-Modified", lastModified);
+      }
+      if (etag) {
+        res.setHeader("ETag", etag);
+      }
+      res.status(200).send(bodyBuffer);
     } catch (error) {
       next(error);
     }

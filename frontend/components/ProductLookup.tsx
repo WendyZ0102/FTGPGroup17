@@ -102,7 +102,9 @@ export default function ProductLookup() {
               return [] as TimelineItemV4[];
             })
           : Promise.resolve([] as TimelineItemV4[]),
-        verifyMetadataIntegrityFromUrlV4(product.metadataURI, product.metadataHash).catch((integrityError: unknown) => {
+        verifyMetadataIntegrityFromUrlV4(product.metadataURI, product.metadataHash, {
+          proxyBaseUrl: offchainEnabled ? offchainBaseUrl : ""
+        }).catch((integrityError: unknown) => {
           setMetadataIntegrityError(getErrorMessageV4(integrityError, "Metadata verification failed."));
           return null;
         })
@@ -254,7 +256,8 @@ export default function ProductLookup() {
               )}
               {metadataIntegrity ? (
                 <span className="text-slate-400">
-                  Mode: {metadataIntegrity.contentMode} | Checked at: {new Date(metadataIntegrity.fetchedAt).toLocaleString()}
+                  Mode: {metadataIntegrity.contentMode} via {metadataIntegrity.retrievalMode === "proxy" ? "backend proxy" : "direct fetch"} | Checked at:{" "}
+                  {new Date(metadataIntegrity.fetchedAt).toLocaleString()}
                 </span>
               ) : null}
             </div>

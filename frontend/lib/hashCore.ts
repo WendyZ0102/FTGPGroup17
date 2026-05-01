@@ -10,6 +10,7 @@ export interface MetadataIntegrityResultV4 {
   expectedHash: string;
   actualHash: string;
   contentMode: "json" | "text";
+  retrievalMode: "direct" | "proxy";
   fetchedAt: string;
 }
 
@@ -46,16 +47,65 @@ export async function sha256HexV4(content: string): Promise<string> {
   return bytesToHexV4(new Uint8Array(digest));
 }
 
+function normalizeBaseUrlV4(input: string | undefined): string {
+  return String(input || "").trim().replace(/\/+$/, "");
+}
+
+function buildMetadataProxyUrlV4(proxyBaseUrl: string, metadataUrl: string): string {
+  const proxyUrl = new URL(`${normalizeBaseUrlV4(proxyBaseUrl)}/v4/storage/proxy`);
+  proxyUrl.searchParams.set("url", metadataUrl);
+  return proxyUrl.toString();
+}
+
+function getFetchErrorMessageV4(error: unknown, fallback: string): string {
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
+}
+
+async function fetchMetadataTextV4(
+  metadataUrl: string,
+  options: { proxyBaseUrl?: string } = {}
+): Promise<{ rawText: string; retrievalMode: "direct" | "proxy" }> {
+  try {
+    const response = await fetch(metadataUrl, { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error(`Metadata fetch failed: ${response.status}`);
+    }
+    return {
+      rawText: await response.text(),
+      retrievalMode: "direct"
+    };
+  } catch (directError: unknown) {
+    const normalizedProxyBaseUrl = normalizeBaseUrlV4(options.proxyBaseUrl);
+    if (!normalizedProxyBaseUrl) {
+      throw directError;
+    }
+
+    try {
+      const proxyResponse = await fetch(buildMetadataProxyUrlV4(normalizedProxyBaseUrl, metadataUrl), {
+        cache: "no-store"
+      });
+      if (!proxyResponse.ok) {
+        throw new Error(`Metadata proxy fetch failed: ${proxyResponse.status}`);
+      }
+      return {
+        rawText: await proxyResponse.text(),
+        retrievalMode: "proxy"
+      };
+    } catch (proxyError: unknown) {
+      throw new Error(
+        `Metadata fetch failed directly (${getFetchErrorMessageV4(directError, "request blocked")}) and via proxy (${getFetchErrorMessageV4(proxyError, "proxy unavailable")}).`
+      );
+    }
+  }
+}
+
 export async function verifyMetadataIntegrityFromUrlV4(
   metadataUrl: string,
-  expectedHash: string
+  expectedHash: string,
+  options: { proxyBaseUrl?: string } = {}
 ): Promise<MetadataIntegrityResultV4> {
-  const response = await fetch(metadataUrl, { cache: "no-store" });
-  if (!response.ok) {
-    throw new Error(`Metadata fetch failed: ${response.status}`);
-  }
-
-  const rawText = await response.text();
+  const { rawText, retrievalMode } = await fetchMetadataTextV4(metadataUrl, options);
   let normalizedContent = stripSingleTrailingNewlineV4(rawText);
   let contentMode: "json" | "text" = "text";
 
@@ -74,6 +124,7 @@ export async function verifyMetadataIntegrityFromUrlV4(
     expectedHash,
     actualHash,
     contentMode,
+    retrievalMode,
     fetchedAt: new Date().toISOString()
   };
 }

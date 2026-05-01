@@ -78,7 +78,7 @@ export function createAppV4({ config, database, storage, evidenceSigner, indexer
   app.use("/v4/admin", requireAdminV4);
 
   app.use(createHealthRouterV4({ config, indexer }));
-  app.use(createPrepareRouterV4({ storage, database, requireAdminV4 }));
+  app.use(createPrepareRouterV4({ config, storage, database, requireAdminV4 }));
   app.use(createEvidenceRouterV4({ storage, database, evidenceSigner, requireAdminV4 }));
   app.use(createTimelineRouterV4({ config, database }));
   app.use(createAdminRouterV4({ config, database, indexer, evidenceSigner }));

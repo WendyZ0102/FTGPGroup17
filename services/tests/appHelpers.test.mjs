@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { isAdminRequestAuthorizedV4, isRequestOriginAllowedV4 } from "../src/app.mjs";
 import { createConfigV4 } from "../src/config.mjs";
+import { buildTrustedStorageProxyTargetUrlV4 } from "../src/routes/prepareRoutes.mjs";
 import { buildTimelineQueryContextV4 } from "../src/routes/timelineRoutes.mjs";
 
 test("isAdminRequestAuthorizedV4 allows all requests when ADMIN_API_KEY is not configured", () => {
@@ -180,4 +181,32 @@ test("createConfigV4 accepts postgres database driver and s3 object storage conf
     if (originalEnv.ALLOWED_ORIGIN == null) delete process.env.ALLOWED_ORIGIN;
     else process.env.ALLOWED_ORIGIN = originalEnv.ALLOWED_ORIGIN;
   }
+});
+
+test("buildTrustedStorageProxyTargetUrlV4 only accepts configured storage prefixes", () => {
+  const config = {
+    publicBaseUrl: "https://ftgp2526-group17.onrender.com",
+    storagePublicBaseUrl: "https://pub-59972b7ca44949c3a38d5d65914a1243.r2.dev"
+  };
+
+  assert.equal(
+    buildTrustedStorageProxyTargetUrlV4(
+      "https://pub-59972b7ca44949c3a38d5d65914a1243.r2.dev/production/v4/metadata/demo.json",
+      config
+    ),
+    "https://pub-59972b7ca44949c3a38d5d65914a1243.r2.dev/production/v4/metadata/demo.json"
+  );
+
+  assert.equal(
+    buildTrustedStorageProxyTargetUrlV4(
+      "https://ftgp2526-group17.onrender.com/v4/storage/metadata/demo.json",
+      config
+    ),
+    "https://ftgp2526-group17.onrender.com/v4/storage/metadata/demo.json"
+  );
+
+  assert.throws(
+    () => buildTrustedStorageProxyTargetUrlV4("https://example.com/demo.json", config),
+    /configured public storage urls/
+  );
 });
