@@ -30,6 +30,19 @@ export default function RegistrationForm() {
 
   const offchainBaseUrl = useMemo(() => getOffchainBaseUrlV4(), []);
   const offchainEnabled = useMemo(() => isOffchainEnabledV4(), []);
+  const metadataUriPlaceholder = useMemo(() => {
+    const normalizedBaseUrl = offchainBaseUrl.replace(/\/$/, "");
+    return normalizedBaseUrl
+      ? `${normalizedBaseUrl}/v4/storage/metadata/...`
+      : "https://<render-service>.onrender.com/v4/storage/metadata/...";
+  }, [offchainBaseUrl]);
+  const getErrorMessageV4 = (error: unknown, fallback: string) => {
+    if (typeof error === "object" && error && "reason" in error && typeof error.reason === "string" && error.reason) {
+      return error.reason;
+    }
+    if (error instanceof Error && error.message) return error.message;
+    return fallback;
+  };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -83,9 +96,9 @@ export default function RegistrationForm() {
       setStatus("success");
       setMessage(`Product registered successfully, metadataURI=${resolvedMetadataURI}`);
       setFormData({ productId: "", metadataURI: "", metadataHash: "", metadataJson: "" });
-    } catch (error: any) {
+    } catch (error: unknown) {
       setStatus("error");
-      setMessage(error?.reason || error?.message || "Transaction failed.");
+      setMessage(getErrorMessageV4(error, "Transaction failed."));
     }
   };
 
@@ -128,7 +141,7 @@ export default function RegistrationForm() {
           <input
             type="url"
             className="glass-input"
-            placeholder="http://localhost:8788/v4/storage/metadata/..."
+            placeholder={metadataUriPlaceholder}
             value={formData.metadataURI}
             onChange={(event) => setFormData({ ...formData, metadataURI: event.target.value })}
           />

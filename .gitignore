@@ -30,7 +30,6 @@ pnpm-debug.log*
 .env.*
 !.env.example
 !*.env.example
-demo.env.local
 *.pem
 *.key
 *.p12
@@ -44,11 +43,3 @@ demo.env.local
 *.db
 *.db-*
 *.mdb
-
-# Service local storage payloads
-services/data/storage/evidence/*
-services/data/storage/metadata/*
-services/data/storage/trace/*
-!services/data/storage/evidence/.gitkeep
-!services/data/storage/metadata/.gitkeep
-!services/data/storage/trace/.gitkeep

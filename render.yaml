@@ -1,0 +1,57 @@
+services:
+  - type: web
+    name: dpp-group17-services
+    runtime: node
+    rootDir: services
+    plan: free
+    autoDeploy: true
+    buildCommand: npm install
+    startCommand: npm run start
+    healthCheckPath: /v4/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PORT
+        value: 8788
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: ALLOWED_ORIGIN
+        value: https://<vercel-project>.vercel.app,https://<vercel-project>-*.vercel.app
+      - key: DATABASE_DRIVER
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: STORAGE_DRIVER
+        value: s3
+      - key: STORAGE_ENDPOINT
+        sync: false
+      - key: STORAGE_REGION
+        value: auto
+      - key: STORAGE_BUCKET
+        sync: false
+      - key: STORAGE_ACCESS_KEY_ID
+        sync: false
+      - key: STORAGE_SECRET_ACCESS_KEY
+        sync: false
+      - key: STORAGE_PUBLIC_BASE_URL
+        sync: false
+      - key: STORAGE_PREFIX
+        value: production/v4
+      - key: STORAGE_FORCE_PATH_STYLE
+        value: "true"
+      - key: ADMIN_API_KEY
+        sync: false
+      - key: INDEXER_ENABLED
+        value: "true"
+      - key: INDEXER_RPC_URL
+        sync: false
+      - key: INDEXER_CORE_CONTRACT_ADDRESS
+        value: 0x810A229aAA578484be7601f0231CBE674ba8F953
+      - key: INDEXER_ESCROW_CONTRACT_ADDRESS
+        value: 0x461a8871cf4cda422496763CC11b9A0A8a24d7f8
+      - key: INDEXER_INVESTMENT_CONTRACT_ADDRESS
+        value: 0xd3C154BB072299d38bB43b893bf8749EabbBDF26
+      - key: INDEXER_START_BLOCK
+        value: "10724648"

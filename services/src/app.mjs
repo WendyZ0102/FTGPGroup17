@@ -28,6 +28,24 @@ export function isAdminRequestAuthorizedV4({
   return suppliedKey.length > 0 && suppliedKey === adminApiKey;
 }
 
+function escapeRegexV4(input) {
+  return String(input).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export function isRequestOriginAllowedV4(origin, allowedOrigins = []) {
+  if (!origin) return true;
+
+  return allowedOrigins.some((allowedOrigin) => {
+    const normalizedAllowedOrigin = String(allowedOrigin || "").trim();
+    if (!normalizedAllowedOrigin) return false;
+    if (normalizedAllowedOrigin === origin) return true;
+    if (!normalizedAllowedOrigin.includes("*")) return false;
+
+    const originPattern = `^${normalizedAllowedOrigin.split("*").map(escapeRegexV4).join(".*")}$`;
+    return new RegExp(originPattern).test(origin);
+  });
+}
+
 export function createAppV4({ config, database, storage, evidenceSigner, indexer }) {
   const app = express();
 
@@ -46,7 +64,7 @@ export function createAppV4({ config, database, storage, evidenceSigner, indexer
   app.use(
     cors({
       origin(origin, callback) {
-        if (!origin || config.allowedOrigins.includes(origin)) {
+        if (isRequestOriginAllowedV4(origin, config.allowedOrigins)) {
           callback(null, true);
           return;
         }

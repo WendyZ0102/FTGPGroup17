@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-This repository contains a Digital Product Passport (DPP) system split into three layers:
+This repository contains a Digital Product Passport (DPP) system split into four layers:
 
 - `contracts/` for on-chain business logic
 - `services/` for off-chain storage, indexing, signing, and aggregation APIs
@@ -78,14 +78,9 @@ DPP_Group17/
 │  ├─ postcss.config.mjs
 │  └─ tsconfig.json
 ├─ services/
-│  ├─ scripts/
-│  │  └─ dev.sh
 │  ├─ data/
-│  │  ├─ keys/
-│  │  │  └─ README.md
-│  │  ├─ storage/
-│  │  │  ├─ evidence/
-│  │  │  └─ metadata/
+│  │  └─ keys/
+│  │     └─ README.md
 │  ├─ src/
 │  │  ├─ app.mjs
 │  │  ├─ config.mjs
@@ -105,7 +100,8 @@ DPP_Group17/
 │  │  ├─ signing/
 │  │  │  └─ evidenceSigner.mjs
 │  │  └─ storage/
-│  │     └─ localObjectStorage.mjs
+│  │     ├─ objectStorage.mjs
+│  │     └─ s3ObjectStorage.mjs
 │  ├─ tests/
 │  │  ├─ evidenceSigner.test.mjs
 │  │  ├─ appHelpers.test.mjs
@@ -113,14 +109,12 @@ DPP_Group17/
 │  ├─ .env.example
 │  └─ package.json
 ├─ scripts/
-│  ├─ bootstrap-demo.sh
-│  ├─ runAll.sh
-│  ├─ runChecks.sh
-│  ├─ runFrontend.sh
-│  └─ runServices.sh
+│  └─ runChecks.sh
+├─ render.yaml
 ├─ docs/
-│  ├─ project-structure.md
-│  └─ development-guide.md
+│  ├─ deployment-vercel-render.md
+│  ├─ final-demo-addresses.md
+│  └─ project-structure.md
 ├─ .github/workflows/ci.yml
 ├─ LICENSE
 └─ remix.config.json
@@ -156,36 +150,48 @@ DPP_Group17/
 - `src/storage/`: object storage layer (Cloudflare R2 via S3 API)
 - `src/signing/`: evidence signing and verification
 - `tests/`: backend unit tests
-- `data/`: signing keys and storage artifacts
-- `scripts/dev.sh`: backend development startup script
+- `data/`: signing keys used by the hosted backend
 
 
 ### 3.4 `scripts/` - Project-level helpers
 
-- `runServices.sh`: start the off-chain services
-- `runFrontend.sh`: start the frontend and configure the default off-chain endpoint
 - `runChecks.sh`: run backend tests and frontend TypeScript type checking
-- `runAll.sh`: start the off-chain services and frontend together
-- `bootstrap-demo.sh`: generate `.env` files for a deployed Neon + R2 demo stack, then optionally start the app
+- `render.yaml`: Render Blueprint for the hosted backend service
 
 
 ### 3.5 `docs/` - Project documentation
 
 - `project-structure.md`: detailed explanation of the directory layout and module responsibilities
-- `development-guide.md`: local development, startup, and integration guide
+- `deployment-vercel-render.md`: Vercel + Render + Neon + R2 deployment guide
+- `final-demo-addresses.md`: Sepolia contract and role mapping used by the project
 
 ## 4. Quick Start
 
-### 4.1 Local development (recommended first)
-
-```bash
-cd /.../DPP_Group17
-./scripts/runAll.sh
-```
-
-### 4.2 Run checks
+### 4.1 Run checks
 
 ```bash
 cd /.../DPP_Group17
 ./scripts/runChecks.sh
 ```
+
+## 5. Recommended Cloud Deployment
+
+The repository is now aligned to the following hosted architecture:
+
+- Frontend: Vercel
+- Backend API: Render Web Service
+- Database: Neon Postgres
+- Object storage: Cloudflare R2
+
+Cloud deployment resources in the repo:
+
+- `docs/deployment-vercel-render.md`
+- `render.yaml`
+- `frontend/.env.production.example`
+- `services/.env.production.example`
+
+Important deployment behavior:
+
+- The repository no longer contains a built-in local-development config path; Render and Vercel environment variables are the source of truth.
+- The backend supports wildcard CORS entries such as `https://<project>-*.vercel.app` for Vercel Preview deployments.
+- Frontend runtime hints now surface whether the backend is configured, reducing deployment misconfiguration during testing.

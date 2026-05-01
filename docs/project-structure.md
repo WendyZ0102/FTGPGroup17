@@ -7,7 +7,7 @@ This repository is split into four responsibility layers:
 1. `contracts`: trusted on-chain business logic
 2. `services`: off-chain storage, indexing, signing, and aggregation APIs
 3. `frontend`: user interaction and visualization
-4. `scripts`: one-click startup and validation helpers
+4. `scripts`: validation helpers
 
 The purpose of this split is to let each layer evolve independently without mixing UI, backend, and contract changes into the same place.
 
@@ -29,11 +29,11 @@ The purpose of this split is to let each layer evolve independently without mixi
 - `src/routes/`:
   metadata, trace, evidence, admin, and timeline APIs
 - `src/indexer/contractIndexer.mjs`:
-  synchronizes on-chain events into the local database
+  synchronizes on-chain events into the hosted Postgres database
 - `src/database/database.mjs`:
-  SQLite access wrapper
-- `src/storage/localObjectStorage.mjs`:
-  local object storage, which can later be replaced by an S3/IPFS adapter
+  Postgres access wrapper for Neon
+- `src/storage/s3ObjectStorage.mjs`:
+  Cloudflare R2 object storage adapter used by the hosted deployment
 - `src/signing/evidenceSigner.mjs`:
   evidence signing and verification
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isAdminRequestAuthorizedV4 } from "../src/app.mjs";
+import { isAdminRequestAuthorizedV4, isRequestOriginAllowedV4 } from "../src/app.mjs";
 import { createConfigV4 } from "../src/config.mjs";
 import { buildTimelineQueryContextV4 } from "../src/routes/timelineRoutes.mjs";
 
@@ -60,6 +60,29 @@ test("isAdminRequestAuthorizedV4 validates bearer/header keys when ADMIN_API_KEY
   );
 });
 
+test("isRequestOriginAllowedV4 supports exact and wildcard origins for hosted frontends", () => {
+  assert.equal(
+    isRequestOriginAllowedV4("https://dpp-group17.vercel.app", [
+      "https://dpp-group17.vercel.app"
+    ]),
+    true
+  );
+
+  assert.equal(
+    isRequestOriginAllowedV4("https://dpp-group17-git-feature-branch.vercel.app", [
+      "https://dpp-group17-*.vercel.app"
+    ]),
+    true
+  );
+
+  assert.equal(
+    isRequestOriginAllowedV4("https://malicious.example.com", [
+      "https://dpp-group17-*.vercel.app"
+    ]),
+    false
+  );
+});
+
 test("buildTimelineQueryContextV4 uses configured contracts by default and query override when provided", () => {
   const config = {
     indexerCoreContractAddress: "0xCoreAddress",
@@ -92,6 +115,7 @@ test("buildTimelineQueryContextV4 uses configured contracts by default and query
 
 test("createConfigV4 accepts postgres database driver and s3 object storage config", () => {
   const originalEnv = {
+    PUBLIC_BASE_URL: process.env.PUBLIC_BASE_URL,
     DATABASE_DRIVER: process.env.DATABASE_DRIVER,
     DATABASE_URL: process.env.DATABASE_URL,
     STORAGE_DRIVER: process.env.STORAGE_DRIVER,
@@ -105,6 +129,7 @@ test("createConfigV4 accepts postgres database driver and s3 object storage conf
   };
 
   try {
+    process.env.PUBLIC_BASE_URL = "https://render.example.com";
     process.env.DATABASE_DRIVER = "postgres";
     process.env.DATABASE_URL = "postgresql://demo:demo@localhost:5432/demo?sslmode=require";
     process.env.STORAGE_DRIVER = "s3";
@@ -114,7 +139,7 @@ test("createConfigV4 accepts postgres database driver and s3 object storage conf
     process.env.STORAGE_ACCESS_KEY_ID = "demo-key";
     process.env.STORAGE_SECRET_ACCESS_KEY = "demo-secret";
     process.env.STORAGE_PUBLIC_BASE_URL = "https://pub.example.com";
-    process.env.ALLOWED_ORIGIN = "http://localhost:3000";
+    process.env.ALLOWED_ORIGIN = "https://dpp-group17.vercel.app";
 
     const config = createConfigV4();
     assert.equal(config.databaseDriver, "postgres");
@@ -122,6 +147,9 @@ test("createConfigV4 accepts postgres database driver and s3 object storage conf
     assert.equal(config.databaseUrl.includes("postgresql://"), true);
     assert.equal(config.storageBucket, "demo-bucket");
   } finally {
+    if (originalEnv.PUBLIC_BASE_URL == null) delete process.env.PUBLIC_BASE_URL;
+    else process.env.PUBLIC_BASE_URL = originalEnv.PUBLIC_BASE_URL;
+
     if (originalEnv.DATABASE_DRIVER == null) delete process.env.DATABASE_DRIVER;
     else process.env.DATABASE_DRIVER = originalEnv.DATABASE_DRIVER;
 

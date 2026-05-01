@@ -13,7 +13,13 @@ import {
   revokeRoleV4,
   unpauseContractV4
 } from "../lib/contractService";
-import { getAdminSummaryV4, getHealthV4, getProductTimelineV4, TimelineItemV4 } from "../lib/offchainService";
+import {
+  getAdminSummaryV4,
+  getHealthV4,
+  getProductTimelineV4,
+  TimelineItemV4
+} from "../lib/offchainService";
+import type { AdminSummaryResponseV4, IndexerStatusV4 } from "../lib/offchainService";
 import { buildPermissionMatrixV4, EMPTY_ROLE_PROFILE_V4 } from "../lib/roleMatrix";
 import { getOffchainBaseUrlV4, isOffchainEnabledV4 } from "../lib/runtimeConfig";
 
@@ -44,16 +50,38 @@ export default function AdminRoleManager() {
   const permissions = buildPermissionMatrixV4(currentRoleProfile);
   const offchainBaseUrl = useMemo(() => getOffchainBaseUrlV4(), []);
   const offchainEnabled = useMemo(() => isOffchainEnabledV4(), []);
+  const currentRoleTags = useMemo(() => {
+    const tags: string[] = [];
+    if (currentRoleProfile.isAdmin) tags.push("Admin");
+    if (currentRoleProfile.isManufacturer) tags.push("Manufacturer");
+    if (currentRoleProfile.isAuditor) tags.push("Auditor");
+    if (currentRoleProfile.isLogistics) tags.push("Logistics");
+    if (currentRoleProfile.isRetailer) tags.push("Retailer");
+    return tags;
+  }, [currentRoleProfile]);
+  const backendModeLabel = useMemo(() => {
+    try {
+      const hostname = new URL(offchainBaseUrl).hostname.toLowerCase();
+      return ["localhost", "127.0.0.1"].includes(hostname) ? "Local backend" : "Cloud/Public backend";
+    } catch {
+      return "Custom backend";
+    }
+  }, [offchainBaseUrl]);
 
   const [targetAddress, setTargetAddress] = useState("");
   const [targetProfile, setTargetProfile] = useState<RoleProfileV4>(EMPTY_ROLE_PROFILE_V4);
   const [contractPaused, setContractPaused] = useState<boolean | null>(null);
   const [backendHealth, setBackendHealth] = useState<string>("Not loaded");
-  const [summary, setSummary] = useState<any>(null);
-  const [indexerStatus, setIndexerStatus] = useState<any>(null);
+  const [summary, setSummary] = useState<AdminSummaryResponseV4 | null>(null);
+  const [indexerStatus, setIndexerStatus] = useState<IndexerStatusV4 | null>(null);
   const [systemTimeline, setSystemTimeline] = useState<TimelineItemV4[]>([]);
   const [feedback, setFeedback] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const getErrorMessageV4 = (error: unknown, fallback: string) => {
+    if (error instanceof Error && error.message) return error.message;
+    return fallback;
+  };
 
   const loadSystemStatus = useCallback(async () => {
     if (!offchainEnabled) {
@@ -75,8 +103,8 @@ export default function AdminRoleManager() {
         setIndexerStatus(null);
         setBackendHealth(`${health.ok ? "Healthy" : "Unhealthy"} (admin data unavailable)`);
       }
-    } catch (error: any) {
-      setBackendHealth(`Unavailable: ${error?.message || "unknown"}`);
+    } catch (error: unknown) {
+      setBackendHealth(`Unavailable: ${getErrorMessageV4(error, "unknown")}`);
     }
   }, [offchainBaseUrl, offchainEnabled]);
 
@@ -118,8 +146,8 @@ export default function AdminRoleManager() {
       const profile = await getRoleProfileV4(provider, contractAddress, targetAddress.trim());
       setTargetProfile(profile);
       setFeedback("The target address role profile was loaded successfully.");
-    } catch (error: any) {
-      setFeedback(error?.message || "Failed to load the target address role profile.");
+    } catch (error: unknown) {
+      setFeedback(getErrorMessageV4(error, "Failed to load the target address role profile."));
     } finally {
       setLoading(false);
     }
@@ -154,8 +182,12 @@ export default function AdminRoleManager() {
       if (provider && contractAddress) {
         setContractPaused(await getContractPausedStateV4(provider, contractAddress));
       }
-    } catch (error: any) {
-      setFeedback(error?.reason || error?.message || "Admin transaction failed.");
+    } catch (error: unknown) {
+      if (typeof error === "object" && error && "reason" in error && typeof error.reason === "string" && error.reason) {
+        setFeedback(error.reason);
+      } else {
+        setFeedback(getErrorMessageV4(error, "Admin transaction failed."));
+      }
     } finally {
       setLoading(false);
     }
@@ -173,9 +205,14 @@ export default function AdminRoleManager() {
       {!permissions.canManageRoles && (
         <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl flex items-start gap-3">
           <AlertCircle className="text-yellow-300 mt-0.5" size={18} />
-          <p className="text-yellow-100 text-sm">
-            The current wallet does not have admin permission. You can still view system status, but the grant/revoke and pause/unpause buttons will be disabled.
-          </p>
+          <div className="text-yellow-100 text-sm space-y-1">
+            <p>
+              The current wallet does not have admin permission. You can still view system status, but the grant/revoke and pause/unpause buttons will be disabled.
+            </p>
+            <p>
+              This does not mean the wallet has lost the manufacturer role. A manufacturer wallet should still show &quot;Not an admin&quot; here unless it also has `DEFAULT_ADMIN_ROLE`.
+            </p>
+          </div>
         </div>
       )}
 
@@ -183,10 +220,20 @@ export default function AdminRoleManager() {
         <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/40">
           <div className="flex items-center gap-2 text-slate-200 mb-2"><Shield size={16} /> Current admin status</div>
           <div className="text-sm text-slate-300">{currentRoleProfile.isAdmin ? "Has DEFAULT_ADMIN_ROLE" : "Not an admin"}</div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {currentRoleTags.length > 0 ? currentRoleTags.map((tag) => (
+              <span key={tag} className="inline-flex items-center rounded-full border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-slate-100">
+                {tag}
+              </span>
+            )) : (
+              <span className="text-xs text-slate-500">No on-chain role found for this wallet</span>
+            )}
+          </div>
         </div>
         <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/40">
           <div className="flex items-center gap-2 text-slate-200 mb-2"><ServerCog size={16} /> Backend health</div>
           <div className="text-sm text-slate-300 break-all">{backendHealth}</div>
+          <div className="mt-2 text-xs text-slate-500 break-all">{backendModeLabel}: {offchainBaseUrl}</div>
         </div>
         <div className="p-4 rounded-2xl border border-slate-800 bg-slate-900/40">
           <div className="flex items-center gap-2 text-slate-200 mb-2"><Database size={16} /> Contract pause status</div>

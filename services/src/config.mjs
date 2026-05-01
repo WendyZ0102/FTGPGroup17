@@ -16,13 +16,6 @@ function parseNumberEnvV4(rawValue, fallbackValue) {
   return Number.isFinite(parsed) ? parsed : fallbackValue;
 }
 
-function resolveProjectPathV4(inputPath, fallbackRelativePath) {
-  const candidatePath = inputPath && inputPath.trim().length > 0 ? inputPath : fallbackRelativePath;
-  return path.isAbsolute(candidatePath)
-    ? candidatePath
-    : path.resolve(projectRootDirV4, candidatePath);
-}
-
 function normalizeEnvironmentNameV4(rawValue) {
   const normalized = String(rawValue || "").trim().toLowerCase();
   if (!normalized) return "development";
@@ -45,7 +38,7 @@ function tryExtractOriginV4(rawUrl) {
 export function createConfigV4() {
   const appEnv = normalizeEnvironmentNameV4(process.env.APP_ENV || process.env.NODE_ENV || "development");
   const port = parseNumberEnvV4(process.env.PORT, 8788);
-  const publicBaseUrl = (process.env.PUBLIC_BASE_URL || `http://localhost:${port}`).replace(/\/$/, "");
+  const publicBaseUrl = (process.env.PUBLIC_BASE_URL || "").trim().replace(/\/$/, "");
   const databaseDriver = (process.env.DATABASE_DRIVER || "postgres").trim().toLowerCase();
   const databaseUrl = (process.env.DATABASE_URL || "").trim();
   const databaseDirectUrl = (
@@ -63,8 +56,8 @@ export function createConfigV4() {
   const storageSecretAccessKey = (process.env.STORAGE_SECRET_ACCESS_KEY || "").trim();
   const storagePrefix = (process.env.STORAGE_PREFIX || `${appEnv}/v4`).trim().replace(/^\/+|\/+$/g, "");
   const storageForcePathStyle = parseBooleanEnvV4(process.env.STORAGE_FORCE_PATH_STYLE, true);
-  const keyRootDir = resolveProjectPathV4("./data/keys", "./data/keys");
-  const configuredAllowedOrigins = (process.env.ALLOWED_ORIGIN || "http://localhost:3000,http://localhost:3001")
+  const keyRootDir = path.resolve(projectRootDirV4, "./data/keys");
+  const configuredAllowedOrigins = (process.env.ALLOWED_ORIGIN || "")
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
@@ -125,8 +118,16 @@ export function createConfigV4() {
     throw new Error(`STORAGE_DRIVER must be s3, got: ${config.storageDriver}`);
   }
 
+  if (!config.publicBaseUrl) {
+    throw new Error("PUBLIC_BASE_URL is required");
+  }
+
   if (!config.databaseUrl) {
     throw new Error("DATABASE_URL is required when DATABASE_DRIVER=postgres");
+  }
+
+  if (configuredAllowedOrigins.length === 0) {
+    throw new Error("ALLOWED_ORIGIN must include at least one allowed frontend origin");
   }
 
   const missingStorageVariables = [

@@ -28,7 +28,7 @@ type ChainHistoryEntryV4 = {
 };
 
 export default function ProductLookup() {
-  const { provider, contractAddress, escrowContractAddress, investmentContractAddress } = useWeb3V4();
+  const { provider, contractAddress, escrowContractAddress, investmentContractAddress, chainIdHex } = useWeb3V4();
   const [searchInput, setSearchInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [productData, setProductData] = useState<ProductViewV4 | null>(null);
@@ -41,6 +41,22 @@ export default function ProductLookup() {
 
   const offchainBaseUrl = useMemo(() => getOffchainBaseUrlV4(), []);
   const offchainEnabled = useMemo(() => isOffchainEnabledV4(), []);
+  const activeChainId = useMemo(() => {
+    if (!chainIdHex) return undefined;
+    const parsed = Number.parseInt(chainIdHex, 16);
+    return Number.isFinite(parsed) ? parsed : undefined;
+  }, [chainIdHex]);
+  const activeContractAddresses = useMemo(
+    () => [contractAddress, escrowContractAddress, investmentContractAddress].filter(Boolean),
+    [contractAddress, escrowContractAddress, investmentContractAddress]
+  );
+  const metadataUsesLocalhost = productData?.metadataURI
+    ? /https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/i.test(productData.metadataURI)
+    : false;
+  const getErrorMessageV4 = (error: unknown, fallback: string) => {
+    if (error instanceof Error && error.message) return error.message;
+    return fallback;
+  };
 
   const handleSearch = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -78,13 +94,16 @@ export default function ProductLookup() {
           [...coreHistory, ...financeHistory].sort(compareChainHistoryItemsV4) as ChainHistoryEntryV4[]
         ),
         offchainEnabled
-          ? getProductTimelineV4(offchainBaseUrl, searchInput.trim()).catch((timelineErrorValue: any) => {
-              setTimelineError(timelineErrorValue?.message || "The off-chain timeline is temporarily unavailable.");
+          ? getProductTimelineV4(offchainBaseUrl, searchInput.trim(), {
+              chainId: activeChainId,
+              contractAddress: activeContractAddresses
+            }).catch((timelineErrorValue: unknown) => {
+              setTimelineError(getErrorMessageV4(timelineErrorValue, "The off-chain timeline is temporarily unavailable."));
               return [] as TimelineItemV4[];
             })
           : Promise.resolve([] as TimelineItemV4[]),
-        verifyMetadataIntegrityFromUrlV4(product.metadataURI, product.metadataHash).catch((integrityError: any) => {
-          setMetadataIntegrityError(integrityError?.message || "Metadata verification failed.");
+        verifyMetadataIntegrityFromUrlV4(product.metadataURI, product.metadataHash).catch((integrityError: unknown) => {
+          setMetadataIntegrityError(getErrorMessageV4(integrityError, "Metadata verification failed."));
           return null;
         })
       ]);
@@ -100,8 +119,8 @@ export default function ProductLookup() {
       );
       setTimeline(offchainTimeline.length > 0 ? offchainTimeline : buildFallbackTimelineV4(chainEvents));
       setMetadataIntegrity(integrityResult);
-    } catch (searchError: any) {
-      setError(searchError?.message || "Lookup failed.");
+    } catch (searchError: unknown) {
+      setError(getErrorMessageV4(searchError, "Lookup failed."));
     } finally {
       setIsLoading(false);
     }
@@ -199,6 +218,14 @@ export default function ProductLookup() {
               </a>
             </div>
           </div>
+
+          {metadataUsesLocalhost ? (
+            <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl">
+              <p className="text-sm text-yellow-100">
+                The product metadata URL still points to `localhost`. That means this product was registered against a local backend endpoint, not a publicly reachable cloud object URL.
+              </p>
+            </div>
+          ) : null}
 
           <div className="p-4 bg-slate-900/40 rounded-xl border border-slate-700/50">
             <h3 className="font-semibold text-sm text-slate-200 mb-3">Metadata Integrity Check</h3>

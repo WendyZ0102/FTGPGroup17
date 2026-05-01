@@ -12,7 +12,7 @@ test("evidenceSignerV4 can sign and verify correctly", () => {
     productIdRaw: "SKU-001",
     productIdNormalized: "0x1234",
     operatorAddress: "0xabc",
-    evidenceUri: "http://localhost:8788/v4/storage/evidence/demo.bin",
+    evidenceUri: "https://render.example.com/v4/storage/evidence/demo.bin",
     evidenceHash: "0xdeadbeef",
     fileName: "demo.pdf",
     mimeType: "application/pdf",

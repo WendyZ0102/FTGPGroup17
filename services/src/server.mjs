@@ -35,14 +35,18 @@ const server = app.listen(config.port, () => {
   console.log(`[offchain-v4] app env: ${config.appEnv}`);
   console.log("[offchain-v4] database driver: postgres");
   console.log(`[offchain-v4] postgres database: configured`);
-  console.log("[offchain-v4] object storage driver: s3");
-  console.log(`[offchain-v4] object storage bucket: ${config.storageBucket}`);
-  console.log(`[offchain-v4] object storage endpoint: ${config.storageEndpoint}`);
+  console.log(`[offchain-v4] object storage driver: ${config.storageDriver}`);
+  if (config.storageDriver === "s3") {
+    console.log(`[offchain-v4] object storage bucket: ${config.storageBucket}`);
+    console.log(`[offchain-v4] object storage endpoint: ${config.storageEndpoint}`);
+  } else {
+    console.log(`[offchain-v4] object storage root: ${config.storageRootDir}`);
+  }
   console.log(`[offchain-v4] indexer enabled: ${indexerStatus.enabled}`);
   if (indexerStatus.enabled) {
     console.log(`[offchain-v4] indexer contracts: ${JSON.stringify(indexerStatus.contractAddresses || {})}`);
   } else {
-    console.warn("[offchain-v4] indexer is disabled. Load demo.env.local or services/.env.local with INDEXER_ENABLED=true, INDEXER_RPC_URL, and core/escrow/investment contract addresses to populate the off-chain timeline.");
+    console.warn("[offchain-v4] indexer is disabled. Configure INDEXER_ENABLED=true together with INDEXER_RPC_URL and the core/escrow/investment contract addresses to populate the off-chain timeline.");
   }
 });
 

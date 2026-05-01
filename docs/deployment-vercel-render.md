@@ -14,6 +14,12 @@ This setup runs:
 
 This is the recommended cloud deployment path for the repo.
 
+The repository now also includes:
+
+- `render.yaml` for a Render Blueprint service definition
+- `frontend/.env.production.example` for Vercel production values
+- production-safe backend env loading that only accepts hosted environment sources
+
 ## 2. Architecture
 
 - Browser -> Vercel frontend (`https://<vercel-project>.vercel.app`)
@@ -46,6 +52,10 @@ Health endpoint:
    - Start command: `npm run start`
    - Root directory: `services`
 
+Alternative:
+
+- Create the service from the included `render.yaml` Blueprint and then fill the secret values in the Render dashboard.
+
 ### 4.2 Health check
 
 - Health Check Path: `/v4/health`
@@ -64,7 +74,7 @@ Set these in Render service environment:
 | `APP_ENV` | `production` |
 | `PORT` | `8788` |
 | `PUBLIC_BASE_URL` | `https://<render-service>.onrender.com` |
-| `ALLOWED_ORIGIN` | `https://<vercel-project>.vercel.app,http://localhost:3000,http://localhost:3001` |
+| `ALLOWED_ORIGIN` | `https://<vercel-project>.vercel.app,https://<vercel-project>-*.vercel.app` |
 | `DATABASE_DRIVER` | `postgres` |
 | `DATABASE_URL` | `postgresql://<neon-pooled-url>` |
 | `DIRECT_URL` | `postgresql://<neon-direct-url>` |
@@ -110,6 +120,8 @@ Set these in Vercel Production environment:
 
 Then trigger a new deployment.
 
+You can use `frontend/.env.production.example` as the source template when copying these values into Vercel.
+
 ## 6. CORS Rules
 
 Backend CORS allows:
@@ -120,8 +132,7 @@ Backend CORS allows:
 For cloud deployment, make sure `ALLOWED_ORIGIN` includes:
 
 - `https://<vercel-project>.vercel.app`
-- `http://localhost:3000`
-- `http://localhost:3001`
+- `https://<vercel-project>-*.vercel.app`
 
 ## 7. Verification Checklist
 
@@ -136,6 +147,7 @@ For cloud deployment, make sure `ALLOWED_ORIGIN` includes:
 ### 8.1 CORS error in browser
 
 - Check `ALLOWED_ORIGIN` contains exact Vercel production domain
+- If Preview deployments should work, include a wildcard pattern such as `https://<vercel-project>-*.vercel.app`
 - Confirm no trailing slash in domain values
 
 ### 8.2 Frontend cannot reach backend

@@ -1,8 +1,8 @@
 /*
  * V4 runtime configuration.
  * Notes:
- * - Environment variables are preferred by default.
- * - If local development is not configured, the code falls back to `http://localhost:8788` to simplify backend integration.
+ * - This repository is cloud-deployment-first.
+ * - The hosted backend URL must be provided explicitly via environment variables.
  */
 
 let inMemoryAdminApiKeyV4 = "";
@@ -13,10 +13,14 @@ export function getOffchainBaseUrlV4(): string {
     return envValue.replace(/\/$/, "");
   }
 
-  return "http://localhost:8788";
+  return "";
 }
 
 export function isOffchainEnabledV4(): boolean {
+  if (!getOffchainBaseUrlV4()) {
+    return false;
+  }
+
   const envValue = process.env.NEXT_PUBLIC_OFFCHAIN_ENABLED?.trim().toLowerCase();
   if (envValue == null || envValue === "") {
     return true;
