@@ -1,5 +1,8 @@
 # Deployment Guide (Vercel + Render Only)
 
+> Legacy demo path using SQLite and local files.
+> For production-grade persistence and multi-environment deployment, use [docs/deployment-vercel-neon-r2.md](/Users/yulinqiao/Desktop/FTGPFinal/DPP_Group17/docs/deployment-vercel-neon-r2.md).
+
 ## 1. Goal and Scope
 
 This guide is the phase-1 "minimum effort cloud demo" path:

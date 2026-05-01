@@ -1,5 +1,4 @@
 import { Router } from "express";
-import fs from "node:fs";
 import multer from "multer";
 import { z } from "zod";
 import { createEvidenceManifestV4 } from "../signing/evidenceSigner.mjs";
@@ -41,7 +40,7 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner, requ
       const operatorAddress = String(req.body.operatorAddress || "").trim() || null;
       const uploadedAt = new Date().toISOString();
 
-      savedFile = storage.saveBinaryObjectV4({
+      savedFile = await storage.saveBinaryObjectV4({
         objectType: "evidence",
         productId: productIdRaw || "evidence",
         buffer: req.file.buffer,
@@ -63,8 +62,8 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner, requ
 
       const signedManifest = evidenceSigner.signEvidenceManifestV4(manifest);
       const recordId = `evidence-${savedFile.objectId}`;
-      const evidenceRecord = database.withTransactionV4(() => {
-        const objectRecord = database.insertObjectRecordV4({
+      const evidenceRecord = await database.withTransactionV4(async () => {
+        const objectRecord = await database.insertObjectRecordV4({
           id: savedFile.objectId,
           objectType: "evidence",
           productIdRaw,
@@ -83,7 +82,7 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner, requ
           createdAt: uploadedAt
         });
 
-        return database.insertEvidenceRecordV4({
+        return await database.insertEvidenceRecordV4({
           id: recordId,
           productIdRaw,
           productIdNormalized,
@@ -111,8 +110,8 @@ export function createEvidenceRouterV4({ storage, database, evidenceSigner, requ
         stored: evidenceRecord != null
       });
     } catch (error) {
-      if (savedFile?.storagePath && fs.existsSync(savedFile.storagePath)) {
-        fs.unlinkSync(savedFile.storagePath);
+      if (savedFile) {
+        await storage.deleteObjectByLocationV4(savedFile);
       }
       next(error);
     }

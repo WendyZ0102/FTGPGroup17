@@ -152,9 +152,9 @@ DPP_Group17/
 
 - `src/`: core backend code
 - `src/routes/`: HTTP API routes for health, prepare, evidence, timeline, and admin flows
-- `src/database/`: SQLite persistence layer
+- `src/database/`: Postgres (Neon) persistence layer, with optional sqlite compatibility for migration input
 - `src/indexer/`: on-chain event indexer; on a fresh database it backfills from block `0` unless `INDEXER_START_BLOCK` is set, and it can track either a single legacy registry address or the separate core / escrow / investment module addresses
-- `src/storage/`: local object storage
+- `src/storage/`: object storage layer (Cloudflare R2 via S3 API, with local fallback for development)
 - `src/signing/`: evidence signing and verification
 - `tests/`: backend unit tests
 - `data/`: local database, sample objects, and signing keys
@@ -191,18 +191,18 @@ cd /.../DPP_Group17
 ./scripts/runChecks.sh
 ```
 
-## 5. Cloud Demo (Vercel + Render Only)
+## 5. Cloud Deployment (Vercel + Neon + R2)
 
-Minimum deployment target:
+Recommended production-like target:
 
 - `frontend/` deploy to Vercel
-- `services/` deploy to Render Web Service
-- Keep `INDEXER_ENABLED=false`
-- No extra API key platform required
+- `services/` deploy to your Node host (Render/Fly/Railway/etc.)
+- `DATABASE_DRIVER=postgres` with Neon
+- `STORAGE_DRIVER=s3` with Cloudflare R2
 
 Step-by-step manual:
 
-- [docs/deployment-vercel-render.md](/Users/yulinqiao/Desktop/FTGPFinal/DPP_Group17/docs/deployment-vercel-render.md)
+- [docs/deployment-vercel-neon-r2.md](/Users/yulinqiao/Desktop/FTGPFinal/DPP_Group17/docs/deployment-vercel-neon-r2.md)
 
 Frontend production env vars on Vercel:
 
@@ -212,16 +212,19 @@ Frontend production env vars on Vercel:
 - `NEXT_PUBLIC_ESCROW_CONTRACT_ADDRESS=<escrow-address>`
 - `NEXT_PUBLIC_INVESTMENT_CONTRACT_ADDRESS=<investment-address>`
 
-Backend env vars on Render (phase-1):
+Backend env vars (core):
 
 - `PORT=8788`
-- `PUBLIC_BASE_URL=https://<render-service>.onrender.com`
+- `PUBLIC_BASE_URL=https://<service-domain>`
 - `ALLOWED_ORIGIN=https://<vercel-project>.vercel.app,http://localhost:3000,http://localhost:3001`
-- `DATABASE_DRIVER=sqlite`
-- `DATABASE_FILE_PATH=./data/dpp.sqlite`
-- `STORAGE_ROOT_DIR=./data/storage`
-- `INDEXER_ENABLED=false`
-
-Known demo limitation:
-
-- Render free tier local SQLite/file storage may be reset after restart or redeploy.
+- `DATABASE_DRIVER=postgres`
+- `DATABASE_URL=<neon pooled url>`
+- `DIRECT_URL=<neon direct url>`
+- `STORAGE_DRIVER=s3`
+- `STORAGE_ENDPOINT=https://<accountid>.r2.cloudflarestorage.com`
+- `STORAGE_REGION=auto`
+- `STORAGE_BUCKET=<r2-bucket>`
+- `STORAGE_ACCESS_KEY_ID=<r2-key-id>`
+- `STORAGE_SECRET_ACCESS_KEY=<r2-secret>`
+- `STORAGE_PUBLIC_BASE_URL=<r2 public domain>`
+- `STORAGE_PREFIX=production/v4`

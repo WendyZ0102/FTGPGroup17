@@ -23,6 +23,17 @@ function resolveProjectPathV4(inputPath, fallbackRelativePath) {
     : path.resolve(projectRootDirV4, candidatePath);
 }
 
+function normalizeEnvironmentNameV4(rawValue) {
+  const normalized = String(rawValue || "").trim().toLowerCase();
+  if (!normalized) return "development";
+  if (normalized === "prod") return "production";
+  if (normalized === "stage") return "staging";
+  if (["development", "staging", "production", "test"].includes(normalized)) {
+    return normalized;
+  }
+  return normalized;
+}
+
 function migrateLegacyDatabaseFileNameV4({ configuredPath, explicitPathFromEnv }) {
   const legacyPath = path.resolve(projectRootDirV4, "./data/offchain.sqlite");
   const defaultPath = path.resolve(projectRootDirV4, "./data/dpp.sqlite");
@@ -52,13 +63,31 @@ function tryExtractOriginV4(rawUrl) {
 }
 
 export function createConfigV4() {
+  const appEnv = normalizeEnvironmentNameV4(process.env.APP_ENV || process.env.NODE_ENV || "development");
   const port = parseNumberEnvV4(process.env.PORT, 8788);
   const publicBaseUrl = (process.env.PUBLIC_BASE_URL || `http://localhost:${port}`).replace(/\/$/, "");
-  const rawDatabaseDriver = (process.env.DATABASE_DRIVER || "sqlite").trim().toLowerCase();
-  const databaseDriver = rawDatabaseDriver === "postgres" ? "sqlite" : rawDatabaseDriver;
+  const inferredDatabaseDriver = process.env.DATABASE_URL ? "postgres" : "sqlite";
+  const databaseDriver = (process.env.DATABASE_DRIVER || inferredDatabaseDriver).trim().toLowerCase();
+  const databaseUrl = (process.env.DATABASE_URL || "").trim();
+  const databaseDirectUrl = (
+    process.env.DIRECT_URL ||
+    process.env.DATABASE_DIRECT_URL ||
+    process.env.DATABASE_URL ||
+    ""
+  ).trim();
   const databasePathFromEnv = process.env.DATABASE_FILE_PATH;
   const databaseFilePath = resolveProjectPathV4(databasePathFromEnv, "./data/dpp.sqlite");
+  const inferredStorageDriver = databaseDriver === "postgres" ? "s3" : "local";
+  const storageDriver = (process.env.STORAGE_DRIVER || inferredStorageDriver).trim().toLowerCase();
   const storageRootDir = resolveProjectPathV4(process.env.STORAGE_ROOT_DIR, "./data/storage");
+  const storagePublicBaseUrl = (process.env.STORAGE_PUBLIC_BASE_URL || "").trim().replace(/\/$/, "");
+  const storageEndpoint = (process.env.STORAGE_ENDPOINT || "").trim().replace(/\/$/, "");
+  const storageRegion = (process.env.STORAGE_REGION || "auto").trim();
+  const storageBucket = (process.env.STORAGE_BUCKET || "").trim();
+  const storageAccessKeyId = (process.env.STORAGE_ACCESS_KEY_ID || "").trim();
+  const storageSecretAccessKey = (process.env.STORAGE_SECRET_ACCESS_KEY || "").trim();
+  const storagePrefix = (process.env.STORAGE_PREFIX || `${appEnv}/v4`).trim().replace(/^\/+|\/+$/g, "");
+  const storageForcePathStyle = parseBooleanEnvV4(process.env.STORAGE_FORCE_PATH_STYLE, true);
   const keyRootDir = resolveProjectPathV4("./data/keys", "./data/keys");
   const configuredAllowedOrigins = (process.env.ALLOWED_ORIGIN || "http://localhost:3000,http://localhost:3001")
     .split(",")
@@ -82,11 +111,23 @@ export function createConfigV4() {
   );
 
   const config = {
+    appEnv,
     port,
     publicBaseUrl,
     databaseDriver,
+    databaseUrl,
+    databaseDirectUrl,
     databaseFilePath,
+    storageDriver,
     storageRootDir,
+    storagePublicBaseUrl,
+    storageEndpoint,
+    storageRegion,
+    storageBucket,
+    storageAccessKeyId,
+    storageSecretAccessKey,
+    storagePrefix,
+    storageForcePathStyle,
     keyRootDir,
     allowedOrigins,
     adminApiKey,
@@ -104,6 +145,32 @@ export function createConfigV4() {
     indexerMaxBatchesPerRun: parseNumberEnvV4(process.env.INDEXER_MAX_BATCHES_PER_RUN, 1)
   };
 
+  if (config.databaseDriver !== "postgres" && config.databaseDriver !== "sqlite") {
+    throw new Error(`Unsupported DATABASE_DRIVER: ${config.databaseDriver}`);
+  }
+  if (config.storageDriver !== "s3" && config.storageDriver !== "local") {
+    throw new Error(`Unsupported STORAGE_DRIVER: ${config.storageDriver}`);
+  }
+
+  if (config.databaseDriver === "postgres" && !config.databaseUrl) {
+    throw new Error("DATABASE_URL is required when DATABASE_DRIVER=postgres");
+  }
+
+  if (config.storageDriver === "s3") {
+    const missingStorageVariables = [
+      ["STORAGE_ENDPOINT", config.storageEndpoint],
+      ["STORAGE_BUCKET", config.storageBucket],
+      ["STORAGE_ACCESS_KEY_ID", config.storageAccessKeyId],
+      ["STORAGE_SECRET_ACCESS_KEY", config.storageSecretAccessKey],
+      ["STORAGE_PUBLIC_BASE_URL", config.storagePublicBaseUrl]
+    ].filter((entry) => !entry[1]);
+    if (missingStorageVariables.length > 0) {
+      throw new Error(
+        `Missing required storage config for STORAGE_DRIVER=s3: ${missingStorageVariables.map((entry) => entry[0]).join(", ")}`
+      );
+    }
+  }
+
   if (config.databaseDriver === "sqlite") {
     fs.mkdirSync(path.dirname(config.databaseFilePath), { recursive: true });
     migrateLegacyDatabaseFileNameV4({
@@ -111,7 +178,9 @@ export function createConfigV4() {
       explicitPathFromEnv: databasePathFromEnv
     });
   }
-  fs.mkdirSync(config.storageRootDir, { recursive: true });
+  if (config.storageDriver === "local") {
+    fs.mkdirSync(config.storageRootDir, { recursive: true });
+  }
   fs.mkdirSync(config.keyRootDir, { recursive: true });
 
   return config;

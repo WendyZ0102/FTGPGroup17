@@ -6,7 +6,7 @@ import { createDatabaseV4 } from "./database/database.mjs";
 import { createContractIndexerV4 } from "./indexer/contractIndexer.mjs";
 import { loadServiceEnvironmentV4 } from "./envLoader.mjs";
 import { createEvidenceSignerV4 } from "./signing/evidenceSigner.mjs";
-import { createLocalObjectStorageV4 } from "./storage/localObjectStorage.mjs";
+import { createObjectStorageV4 } from "./storage/objectStorage.mjs";
 
 /*
  * V4 service startup entry.
@@ -19,11 +19,13 @@ const serviceRootDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 loadServiceEnvironmentV4({ serviceRootDir });
 
 const config = createConfigV4();
-const database = createDatabaseV4({ databaseFilePath: config.databaseFilePath });
-const storage = createLocalObjectStorageV4({
-  storageRootDir: config.storageRootDir,
-  publicBaseUrl: config.publicBaseUrl
+const database = createDatabaseV4({
+  databaseDriver: config.databaseDriver,
+  databaseFilePath: config.databaseFilePath,
+  databaseUrl: config.databaseUrl
 });
+await database.initializeV4?.();
+const storage = createObjectStorageV4(config);
 const evidenceSigner = createEvidenceSignerV4({ keyRootDir: config.keyRootDir });
 const indexer = createContractIndexerV4({ config, database });
 const app = createAppV4({ config, database, storage, evidenceSigner, indexer });
@@ -31,9 +33,20 @@ const app = createAppV4({ config, database, storage, evidenceSigner, indexer });
 const server = app.listen(config.port, () => {
   const indexerStatus = indexer.getStatusV4();
   console.log(`[offchain-v4] server running at ${config.publicBaseUrl}`);
+  console.log(`[offchain-v4] app env: ${config.appEnv}`);
   console.log(`[offchain-v4] database driver: ${config.databaseDriver}`);
-  console.log(`[offchain-v4] sqlite database: ${config.databaseFilePath}`);
-  console.log(`[offchain-v4] object storage: ${config.storageRootDir}`);
+  if (config.databaseDriver === "sqlite") {
+    console.log(`[offchain-v4] sqlite database: ${config.databaseFilePath}`);
+  } else {
+    console.log(`[offchain-v4] postgres database: configured`);
+  }
+  console.log(`[offchain-v4] object storage driver: ${config.storageDriver}`);
+  if (config.storageDriver === "local") {
+    console.log(`[offchain-v4] object storage path: ${config.storageRootDir}`);
+  } else {
+    console.log(`[offchain-v4] object storage bucket: ${config.storageBucket}`);
+    console.log(`[offchain-v4] object storage endpoint: ${config.storageEndpoint}`);
+  }
   console.log(`[offchain-v4] indexer enabled: ${indexerStatus.enabled}`);
   if (indexerStatus.enabled) {
     console.log(`[offchain-v4] indexer contracts: ${JSON.stringify(indexerStatus.contractAddresses || {})}`);

@@ -1,5 +1,4 @@
 import { Router } from "express";
-import fs from "node:fs";
 import { z } from "zod";
 import { normalizeProductIdV4, toBytes32HexV4 } from "../core/hashCore.mjs";
 
@@ -7,7 +6,7 @@ import { normalizeProductIdV4, toBytes32HexV4 } from "../core/hashCore.mjs";
  * V4 metadata/trace preparation routes.
  * Notes:
  * - The frontend submits business JSON here.
- * - The backend stores the content locally, computes hashes, writes the database entry, and returns a real accessible URI.
+ * - The backend stores the content in object storage, computes hashes, writes the database entry, and returns a public URI.
  */
 
 const metadataSchemaV4 = z.object({
@@ -30,7 +29,7 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
       const payload = metadataSchemaV4.parse(req.body);
       const now = new Date().toISOString();
       const normalizedProductId = normalizeProductIdV4(payload.productId);
-      savedObject = storage.saveJsonObjectV4({
+      savedObject = await storage.saveJsonObjectV4({
         objectType: "metadata",
         productId: payload.productId,
         payload: {
@@ -42,8 +41,8 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
         }
       });
 
-      database.withTransactionV4(() => {
-        database.insertObjectRecordV4({
+      await database.withTransactionV4(async () => {
+        await database.insertObjectRecordV4({
           id: savedObject.objectId,
           objectType: "metadata",
           productIdRaw: payload.productId,
@@ -64,11 +63,11 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
         metadataURI: savedObject.objectUri,
         metadataHash: toBytes32HexV4(savedObject.digestHex),
         cid: savedObject.objectId,
-        storageMode: "local-object-storage-v4"
+        storageMode: `${storage.driver}-object-storage-v4`
       });
     } catch (error) {
-      if (savedObject?.storagePath && fs.existsSync(savedObject.storagePath)) {
-        fs.unlinkSync(savedObject.storagePath);
+      if (savedObject) {
+        await storage.deleteObjectByLocationV4(savedObject);
       }
       next(error);
     }
@@ -80,7 +79,7 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
       const payload = traceSchemaV4.parse(req.body);
       const now = new Date().toISOString();
       const normalizedProductId = normalizeProductIdV4(payload.productId);
-      savedObject = storage.saveJsonObjectV4({
+      savedObject = await storage.saveJsonObjectV4({
         objectType: "trace",
         productId: payload.productId,
         payload: {
@@ -91,8 +90,8 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
         }
       });
 
-      database.withTransactionV4(() => {
-        database.insertObjectRecordV4({
+      await database.withTransactionV4(async () => {
+        await database.insertObjectRecordV4({
           id: savedObject.objectId,
           objectType: "trace",
           productIdRaw: payload.productId,
@@ -113,18 +112,27 @@ export function createPrepareRouterV4({ storage, database, requireAdminV4 = (_re
         recordURI: savedObject.objectUri,
         recordHash: toBytes32HexV4(savedObject.digestHex),
         cid: savedObject.objectId,
-        storageMode: "local-object-storage-v4"
+        storageMode: `${storage.driver}-object-storage-v4`
       });
     } catch (error) {
-      if (savedObject?.storagePath && fs.existsSync(savedObject.storagePath)) {
-        fs.unlinkSync(savedObject.storagePath);
+      if (savedObject) {
+        await storage.deleteObjectByLocationV4(savedObject);
       }
       next(error);
     }
   });
 
-  router.get("/v4/storage/:objectType/:objectId", (req, res, next) => {
+  router.get("/v4/storage/:objectType/:objectId", async (req, res, next) => {
     try {
+      if (!storage.canServeLocallyV4()) {
+        const objectRecord = await database.getObjectRecordByIdV4(req.params.objectId);
+        if (!objectRecord?.object_uri) {
+          res.status(404).json({ message: "Object not found" });
+          return;
+        }
+        res.redirect(302, objectRecord.object_uri);
+        return;
+      }
       const filePath = storage.resolveObjectFilePathV4(req.params.objectType, req.params.objectId);
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.attachment(req.params.objectId);

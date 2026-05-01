@@ -11,9 +11,8 @@ import {
 /*
  * V4 local object storage layer.
  * Notes:
- * - The current implementation uses the local file system to simulate "real" object storage.
- * - That gives the frontend a real accessible URL instead of just a placeholder string.
- * - If we later connect S3, OSS, or IPFS, only this layer needs to be replaced.
+ * - This is a development fallback implementation for file-backed object persistence.
+ * - Production deployments should use the S3-compatible driver (for example, Cloudflare R2).
  */
 
 const ALLOWED_OBJECT_TYPES_V4 = new Set(["metadata", "trace", "evidence"]);
@@ -56,6 +55,8 @@ export function createLocalObjectStorageV4({ storageRootDir, publicBaseUrl }) {
   }
 
   return {
+    driver: "local",
+
     saveJsonObjectV4({ objectType, productId, payload }) {
       const canonicalJson = stableStringifyV4(payload);
       const digestHex = sha256HexV4(canonicalJson);
@@ -70,6 +71,7 @@ export function createLocalObjectStorageV4({ storageRootDir, publicBaseUrl }) {
         objectId,
         objectUri: buildObjectUriV4(objectType, objectId),
         storagePath,
+        objectKey: `${objectType}/${objectId}`,
         digestHex,
         mimeType: "application/json; charset=utf-8"
       };
@@ -90,10 +92,29 @@ export function createLocalObjectStorageV4({ storageRootDir, publicBaseUrl }) {
         objectId,
         objectUri: buildObjectUriV4(objectType, objectId),
         storagePath,
+        objectKey: `${objectType}/${objectId}`,
         digestHex,
         fileName: sanitizedName,
         mimeType: mimeType || "application/octet-stream"
       };
+    },
+
+    deleteObjectByRecordV4(record) {
+      if (!record?.storage_path) return;
+      if (fs.existsSync(record.storage_path)) {
+        fs.unlinkSync(record.storage_path);
+      }
+    },
+
+    deleteObjectByLocationV4(location) {
+      if (!location?.storagePath) return;
+      if (fs.existsSync(location.storagePath)) {
+        fs.unlinkSync(location.storagePath);
+      }
+    },
+
+    canServeLocallyV4() {
+      return true;
     },
 
     resolveObjectFilePathV4
