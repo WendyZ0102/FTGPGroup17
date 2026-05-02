@@ -6,7 +6,12 @@ import { Web3ProviderV4 } from "../lib/Web3Context";
 
 export const metadata: Metadata = {
   title: "Digital Product Passport",
-  description: "Frontend for wallet access, product lifecycle operations, finance, and admin control."
+  description: "Frontend for wallet access, product lifecycle operations, finance, and admin control.",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg"
+  }
 };
 
 const uiFont = Inter({
