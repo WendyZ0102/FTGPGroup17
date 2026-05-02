@@ -8,69 +8,76 @@
 
 :root,
 [data-theme="dark"] {
-  --bg-base: #050814;
-  --bg-tint-a: rgba(59, 130, 246, 0.18);
-  --bg-tint-b: rgba(14, 165, 233, 0.16);
-  --surface: rgba(8, 15, 35, 0.58);
-  --surface-soft: rgba(10, 20, 45, 0.42);
-  --surface-strong: rgba(15, 23, 42, 0.8);
-  --border: rgba(148, 163, 184, 0.2);
-  --text-main: #e6eefc;
-  --text-subtle: #96a5be;
-  --text-muted: #7687a4;
-  --brand: #6366f1;
-  --brand-strong: #4f46e5;
-  --brand-text: #f4f5ff;
+  --bg-0: #04060d;
+  --bg-1: #090f20;
+  --bg-2: #111b33;
+  --aurora-a: rgba(93, 95, 247, 0.24);
+  --aurora-b: rgba(75, 211, 247, 0.18);
+  --aurora-c: rgba(126, 145, 255, 0.18);
+  --surface: rgba(13, 19, 37, 0.62);
+  --surface-strong: rgba(14, 20, 40, 0.82);
+  --surface-faint: rgba(16, 23, 45, 0.42);
+  --line: rgba(156, 177, 215, 0.24);
+  --line-soft: rgba(156, 177, 215, 0.14);
+  --ink-main: #f3f7ff;
+  --ink-sub: #b8c5df;
+  --ink-muted: #8d9bb5;
+  --brand: #7f84f6;
+  --brand-strong: #5f6aff;
+  --brand-soft: rgba(127, 132, 246, 0.24);
 }
 
-[data-theme="light"] {
-  --bg-base: #f4f8ff;
-  --bg-tint-a: rgba(56, 189, 248, 0.2);
-  --bg-tint-b: rgba(129, 140, 248, 0.16);
-  --surface: rgba(255, 255, 255, 0.72);
-  --surface-soft: rgba(255, 255, 255, 0.55);
-  --surface-strong: rgba(255, 255, 255, 0.88);
-  --border: rgba(51, 65, 85, 0.16);
-  --text-main: #0f172a;
-  --text-subtle: #334155;
-  --text-muted: #64748b;
-  --brand: #4f46e5;
-  --brand-strong: #4338ca;
-  --brand-text: #ffffff;
+html,
+body {
+  height: 100%;
+}
+
+html {
+  color-scheme: dark;
 }
 
 .app-root {
-  color: var(--text-main);
+  color: var(--ink-main);
+  font-family:
+    var(--font-ui),
+    "SF Pro Text",
+    "SF Pro Display",
+    "Avenir Next",
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: -0.01em;
+  text-rendering: geometricPrecision;
 }
 
 body {
-  background-image: radial-gradient(circle at 15% 50%, rgba(79, 70, 229, 0.08), transparent 25%),
-    radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.08), transparent 25%);
-  background-color: var(--bg-base);
-  background-attachment: fixed;
+  margin: 0;
   min-height: 100dvh;
   overflow: hidden;
+  background:
+    radial-gradient(circle at 10% 18%, var(--aurora-a), transparent 34%),
+    radial-gradient(circle at 84% 14%, var(--aurora-b), transparent 36%),
+    radial-gradient(circle at 52% 100%, var(--aurora-c), transparent 40%),
+    linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 46%, var(--bg-2) 100%);
 }
 
-.app-root,
-.app-shell,
-.app-main {
-  color: var(--text-main);
-}
-
-[data-theme="light"] body {
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
   background-image:
-    radial-gradient(circle at 16% 22%, var(--bg-tint-a), transparent 34%),
-    radial-gradient(circle at 82% 14%, var(--bg-tint-b), transparent 30%),
-    linear-gradient(180deg, #f9fcff 0%, #eef4ff 100%);
+    linear-gradient(transparent 0%, rgba(255, 255, 255, 0.025) 100%),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.06), transparent 30%);
+  mix-blend-mode: soft-light;
 }
 
-[data-theme="dark"] body,
-:root body {
-  background-image:
-    radial-gradient(circle at 18% 28%, var(--bg-tint-a), transparent 32%),
-    radial-gradient(circle at 82% 18%, var(--bg-tint-b), transparent 30%),
-    linear-gradient(180deg, #050814 0%, #050b1f 100%);
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.8'/%3E%3C/svg%3E");
 }
 
 .app-shell {
@@ -85,110 +92,157 @@ body {
   overflow-x: hidden;
 }
 
+.app-main::-webkit-scrollbar {
+  width: 10px;
+}
+
+.app-main::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(144, 164, 205, 0.34);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+h1,
+h2,
+h3 {
+  font-family:
+    var(--font-display),
+    var(--font-ui),
+    "SF Pro Display",
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+
 @layer utilities {
   .glass-panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 1rem;
-    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.15);
-    backdrop-filter: blur(14px);
+    position: relative;
+    background: linear-gradient(180deg, rgba(26, 34, 61, 0.4) 0%, rgba(9, 13, 27, 0.62) 100%);
+    border: 1px solid var(--line-soft);
+    border-radius: 1.6rem;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 22px 60px rgba(4, 8, 22, 0.38);
+    backdrop-filter: blur(18px) saturate(1.15);
+  }
+
+  .glass-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(120deg, rgba(255, 255, 255, 0.06), transparent 35%);
   }
 
   .glass-button {
-    @apply px-4 py-2 rounded-xl font-medium transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
-    background: linear-gradient(135deg, var(--brand), var(--brand-strong));
-    border: 1px solid color-mix(in srgb, var(--brand) 60%, white 22%);
-    color: var(--brand-text);
-    box-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 35%, transparent);
+    @apply px-4 py-2 rounded-2xl font-semibold transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+    color: #f8fbff;
+    border: 1px solid rgba(145, 160, 255, 0.58);
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-strong) 100%);
+    box-shadow:
+      0 12px 28px rgba(95, 106, 255, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
   }
 
   .glass-button:hover {
-    filter: brightness(1.06);
+    transform: translateY(-1px);
+    filter: saturate(1.06) brightness(1.03);
   }
 
   .glass-button-muted {
-    @apply px-4 py-2 rounded-xl font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
-    background: var(--surface-strong);
-    border: 1px solid var(--border);
-    color: var(--text-main);
+    @apply px-4 py-2 rounded-2xl font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+    color: var(--ink-main);
+    border: 1px solid var(--line-soft);
+    background: linear-gradient(180deg, rgba(23, 31, 57, 0.74) 0%, rgba(14, 20, 40, 0.8) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
 
   .glass-button-muted:hover {
-    background: color-mix(in srgb, var(--surface-strong) 78%, var(--brand) 22%);
+    border-color: color-mix(in srgb, var(--line) 70%, var(--brand) 30%);
+    background: linear-gradient(180deg, rgba(29, 39, 70, 0.84) 0%, rgba(16, 24, 46, 0.92) 100%);
   }
 
   .glass-input {
-    @apply w-full px-4 py-3 rounded-xl focus:outline-none transition-all;
-    background: var(--surface-soft);
-    border: 1px solid var(--border);
-    color: var(--text-main);
+    @apply w-full px-4 py-3 rounded-2xl transition-all focus:outline-none;
+    color: var(--ink-main);
+    border: 1px solid var(--line-soft);
+    background: linear-gradient(180deg, rgba(13, 19, 37, 0.8), rgba(8, 13, 28, 0.78));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   }
 
   .glass-input::placeholder {
-    color: var(--text-muted);
+    color: var(--ink-muted);
   }
 
   .glass-input:focus {
-    border-color: color-mix(in srgb, var(--brand) 64%, white 18%);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 68%, transparent);
+    border-color: color-mix(in srgb, var(--brand) 60%, #d8e1ff 20%);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--brand) 55%, transparent),
+      0 0 0 7px rgba(111, 126, 255, 0.16);
   }
 
   .status-chip {
-    @apply inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium;
-    border-color: var(--border);
-    color: var(--text-main);
-    background: var(--surface-strong);
+    @apply inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold;
+    border-color: var(--line-soft);
+    color: var(--ink-main);
+    background: rgba(127, 132, 246, 0.14);
   }
 }
 
 .topbar-shell,
 .nav-shell {
-  background: var(--surface-strong);
-  border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(16px);
+  background: linear-gradient(180deg, rgba(10, 15, 30, 0.92) 0%, rgba(11, 16, 31, 0.8) 100%);
+  border-bottom: 1px solid var(--line-soft);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.topbar-shell {
+  box-shadow: 0 10px 40px rgba(4, 8, 22, 0.42);
+}
+
+.nav-link,
+.nav-link-active {
+  border-radius: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .nav-link {
-  border: 1px solid var(--border);
-  background: var(--surface-soft);
-  color: var(--text-subtle);
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, rgba(17, 24, 47, 0.65) 0%, rgba(12, 18, 36, 0.7) 100%);
+  color: var(--ink-sub);
 }
 
 .nav-link:hover {
-  border-color: color-mix(in srgb, var(--brand) 35%, var(--border));
-  color: var(--text-main);
+  border-color: var(--line);
+  color: var(--ink-main);
+  background: linear-gradient(180deg, rgba(22, 31, 61, 0.72) 0%, rgba(16, 23, 45, 0.76) 100%);
 }
 
 .nav-link-active {
-  border: 1px solid color-mix(in srgb, var(--brand) 45%, white 18%);
-  background: color-mix(in srgb, var(--brand) 22%, var(--surface-soft));
-  color: var(--text-main);
+  border: 1px solid rgba(143, 155, 255, 0.72);
+  color: #f3f6ff;
+  background:
+    linear-gradient(180deg, rgba(124, 132, 246, 0.38) 0%, rgba(88, 99, 235, 0.26) 100%),
+    rgba(17, 24, 45, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 24px rgba(88, 99, 235, 0.26);
 }
 
 .subnav-link {
-  border: 1px solid var(--border);
-  background: var(--surface-soft);
-  color: var(--text-subtle);
+  border: 1px solid var(--line-soft);
+  background: rgba(16, 23, 44, 0.62);
+  color: var(--ink-sub);
 }
 
 .subnav-link:hover {
-  color: var(--text-main);
+  color: var(--ink-main);
+  border-color: var(--line);
 }
 
 .route-badge,
 .stat-box {
-  border: 1px solid var(--border);
-  background: var(--surface-soft);
-  color: var(--text-muted);
-}
-
-.theme-toggle {
-  border: 1px solid var(--border);
-  background: var(--surface-soft);
-  color: var(--text-subtle);
-}
-
-.theme-toggle:hover {
-  color: var(--text-main);
-  border-color: color-mix(in srgb, var(--brand) 42%, var(--border));
+  border: 1px solid var(--line-soft);
+  background: rgba(16, 23, 43, 0.66);
+  color: var(--ink-muted);
 }

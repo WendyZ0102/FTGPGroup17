@@ -8,7 +8,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <Navbar />
       <PrimaryNav />
       <main className="app-main">
-        <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8">{children}</div>
+        <div className="mx-auto w-full max-w-[1280px] px-4 pb-10 pt-7 sm:px-6 sm:pb-12 sm:pt-9">{children}</div>
       </main>
     </div>
   );

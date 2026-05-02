@@ -20,14 +20,14 @@ function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-const SUBNAV_LINK_CLASS = "subnav-link rounded-md px-2 py-1";
+const SUBNAV_LINK_CLASS = "subnav-link rounded-xl px-3 py-1.5";
 
 export default function PrimaryNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="nav-shell px-4 py-3 sm:px-6">
-      <div className="mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto">
+    <nav className="nav-shell px-4 py-3.5 sm:px-6">
+      <div className="mx-auto flex w-full max-w-7xl gap-2.5 overflow-x-auto">
         {NAV_ITEMS.map((item) => {
           const active = isActivePath(pathname, item.href);
           const Icon = item.icon;
@@ -35,7 +35,7 @@ export default function PrimaryNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${active ? "nav-link-active" : "nav-link"}`}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm transition-colors ${active ? "nav-link-active" : "nav-link"}`}
             >
               <Icon size={16} />
               {item.label}
@@ -45,7 +45,7 @@ export default function PrimaryNav() {
       </div>
 
       {(pathname.startsWith("/operations/") || pathname.startsWith("/finance/")) && (
-        <div className="mx-auto mt-3 flex w-full max-w-7xl gap-2 overflow-x-auto text-xs">
+        <div className="mx-auto mt-3.5 flex w-full max-w-7xl gap-2.5 overflow-x-auto text-xs">
           {pathname.startsWith("/operations/") && (
             <>
               <Link href="/operations/metadata" className={SUBNAV_LINK_CLASS}>Metadata</Link>
@@ -60,7 +60,7 @@ export default function PrimaryNav() {
               <Link href="/finance/escrow" className={SUBNAV_LINK_CLASS}>Escrow</Link>
             </>
           )}
-          <span className="route-badge ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1">
+          <span className="route-badge ml-auto inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5">
             <ClipboardList size={12} /> Route Mode
           </span>
         </div>

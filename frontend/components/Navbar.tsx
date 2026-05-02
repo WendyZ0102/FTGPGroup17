@@ -29,12 +29,12 @@ export default function Navbar() {
   if (currentRoleProfile.isRetailer) roleTags.push("Retailer");
 
   return (
-    <header className="topbar-shell px-4 py-4 sm:px-6">
+    <header className="topbar-shell px-4 py-5 sm:px-6">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-600 to-blue-700 shadow-lg shadow-cyan-500/25 ring-1 ring-cyan-300/30">
-              <svg viewBox="0 0 24 24" className="h-6 w-6 text-white" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 via-indigo-500 to-blue-700 shadow-[0_16px_36px_rgba(86,109,255,0.36)] ring-1 ring-cyan-300/30">
+              <svg viewBox="0 0 24 24" className="h-7 w-7 text-white" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="3.5" y="5" width="12.5" height="14" rx="2.2" />
                 <path d="M9 9h4.5" />
                 <path d="M9 12h5.5" />
@@ -43,13 +43,13 @@ export default function Navbar() {
               </svg>
             </div>
             <div>
-              <span className="block bg-gradient-to-r from-cyan-200 via-sky-100 to-indigo-200 bg-clip-text text-[1.5rem] font-extrabold uppercase tracking-[0.08em] leading-none text-transparent drop-shadow-[0_0_10px_rgba(56,189,248,0.28)]">
+              <span className="block bg-gradient-to-r from-cyan-200 via-white to-indigo-200 bg-clip-text text-[clamp(1.4rem,2.8vw,2rem)] font-extrabold uppercase tracking-[0.11em] leading-none text-transparent drop-shadow-[0_0_18px_rgba(83,149,255,0.3)]">
                 DIGITAL PRODUCT PASSPORT
               </span>
             </div>
           </div>
 
-          <div className="grid w-full gap-3 md:grid-cols-[240px_auto_auto_auto] xl:w-auto">
+          <div className="grid w-full gap-3 md:grid-cols-[280px_auto_auto_auto] xl:w-auto">
             <div className="flex items-center gap-2">
               <select
                 className="glass-input !py-2.5"
@@ -73,7 +73,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => void ensureSepolia()}
-              className={`glass-button flex items-center justify-center gap-2 ${isSepolia ? "!border-emerald-600 !bg-emerald-700/70" : ""}`}
+              className={`glass-button flex items-center justify-center gap-2 ${isSepolia ? "!border-emerald-400/60 !bg-[linear-gradient(135deg,#26c58f,#1ea886)] !shadow-[0_12px_26px_rgba(30,168,134,0.35)]" : ""}`}
               title={chainIdHex ? `Current chain: ${chainIdHex}` : "No network detected"}
             >
               <Network size={16} />
@@ -92,7 +92,7 @@ export default function Navbar() {
               </button>
             )}
 
-            <div className="stat-box rounded-xl px-3 py-2 text-xs">
+            <div className="stat-box rounded-2xl px-3 py-2 text-xs">
               <div>Selected: {selectedWalletLabel || "None"}</div>
               <div>Wallets: {walletOptions.length}</div>
             </div>
@@ -100,9 +100,9 @@ export default function Navbar() {
         </div>
 
         {address && (
-          <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--text-subtle)" }}>
-            <ShieldCheck size={14} className="text-indigo-300" />
-            <span>Role Profile:</span>
+          <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: "var(--ink-sub)" }}>
+            <ShieldCheck size={14} className="text-indigo-200" />
+            <span className="uppercase tracking-[0.08em] text-[11px]">Role Profile</span>
             {roleTags.length > 0 ? (
               roleTags.map((tag) => (
                 <span key={tag} className="status-chip">
@@ -110,7 +110,7 @@ export default function Navbar() {
                 </span>
               ))
             ) : (
-              <span style={{ color: "var(--text-muted)" }}>No on-chain role found for this address</span>
+              <span style={{ color: "var(--ink-muted)" }}>No on-chain role found for this address</span>
             )}
           </div>
         )}
