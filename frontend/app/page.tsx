@@ -38,8 +38,8 @@ export default function HomePage() {
   return (
     <div className="space-y-6">
       <section className="glass-panel p-6 sm:p-8">
-        <h1 className="mb-3 bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text text-3xl font-extrabold text-transparent sm:text-4xl">
-          Digital Product Passport Workspace
+        <h1 className="max-w-5xl bg-gradient-to-r from-indigo-200 via-cyan-200 to-sky-200 bg-clip-text text-4xl font-extrabold leading-tight text-transparent sm:text-5xl">
+          Build premium electronics for every next life.
         </h1>
       </section>
 
