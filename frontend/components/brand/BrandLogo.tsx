@@ -25,7 +25,7 @@ const SIZE_STYLES: Record<
     svg: "h-8 w-8",
     chip: "px-2.5 py-1 text-[10px]",
     eyebrow: "text-[10px] sm:text-[11px]",
-    title: "text-[clamp(1.35rem,2.3vw,1.85rem)]",
+    title: "text-[clamp(1.05rem,1.55vw,1.35rem)] uppercase tracking-[0.14em]",
     subtitle: "text-xs sm:text-sm"
   },
   compact: {
@@ -111,24 +111,21 @@ export default function BrandLogo({ size = "hero", className = "" }: BrandLogoPr
       <BrandSymbol size={size} />
 
       <div className="brand-copy min-w-0">
-        <div className="brand-meta mb-1.5 flex flex-wrap items-center gap-2.5">
-          <span className={`brand-chip inline-flex items-center rounded-full font-semibold uppercase tracking-[0.22em] ${styles.chip}`}>
-            DPP
-          </span>
-          <span className={`brand-eyebrow uppercase tracking-[0.18em] ${styles.eyebrow}`}>
-            Chain-Native Product Trust
-          </span>
-        </div>
+        {size !== "hero" && (
+          <div className="brand-meta mb-1.5 flex flex-wrap items-center gap-2.5">
+            <span className={`brand-chip inline-flex items-center rounded-full font-semibold uppercase tracking-[0.22em] ${styles.chip}`}>
+              DPP
+            </span>
+            <span className={`brand-eyebrow uppercase tracking-[0.18em] ${styles.eyebrow}`}>
+              Chain-Native Product Trust
+            </span>
+          </div>
+        )}
 
         <span className={`brand-wordmark block font-semibold leading-none ${styles.title}`}>
-          Digital Product Passport
+          DIGITAL PRODUCT PASSPORT
         </span>
 
-        {size === "hero" && (
-          <p className={`brand-subline mt-2 hidden md:block ${styles.subtitle}`}>
-            Traceability, verification, and product-backed finance in one interface.
-          </p>
-        )}
       </div>
     </div>
   );
