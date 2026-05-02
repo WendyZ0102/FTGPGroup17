@@ -349,9 +349,6 @@ export default function AdminRoleManager() {
             <p>
               The current wallet does not have admin permission. You can still view system status, but the grant/revoke and pause/unpause buttons will be disabled.
             </p>
-            <p>
-              This does not mean the wallet has lost the manufacturer role. A manufacturer wallet should still show &quot;Not an admin&quot; here unless it also has `DEFAULT_ADMIN_ROLE`.
-            </p>
           </div>
         </div>
       )}
