@@ -117,12 +117,6 @@ export default function RegistrationForm() {
         </div>
       )}
 
-      {offchainEnabled ? (
-        <div className="mb-5 p-3 rounded-xl border border-emerald-600/30 bg-emerald-900/20 text-emerald-200 text-xs">
-          Backend enabled: {offchainBaseUrl}
-        </div>
-      ) : null}
-
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label className="block text-sm font-medium text-slate-300 mb-1.5">Product Identifier</label>
