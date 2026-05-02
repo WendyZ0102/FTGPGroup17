@@ -21,9 +21,11 @@ function isActivePath(pathname: string, href: string): boolean {
 }
 
 const SUBNAV_LINK_CLASS = "subnav-link rounded-xl px-3 py-1.5";
+const SUBNAV_LINK_ACTIVE_CLASS = "subnav-link-active rounded-xl px-3 py-1.5";
 
 export default function PrimaryNav() {
   const pathname = usePathname();
+  const subnavClassName = (href: string) => (isActivePath(pathname, href) ? SUBNAV_LINK_ACTIVE_CLASS : SUBNAV_LINK_CLASS);
 
   return (
     <nav className="nav-shell px-4 py-3.5 sm:px-6">
@@ -48,16 +50,16 @@ export default function PrimaryNav() {
         <div className="mx-auto mt-3.5 flex w-full max-w-7xl gap-2.5 overflow-x-auto text-xs">
           {pathname.startsWith("/operations/") && (
             <>
-              <Link href="/operations/metadata" className={SUBNAV_LINK_CLASS}>Metadata</Link>
-              <Link href="/operations/status" className={SUBNAV_LINK_CLASS}>Status</Link>
-              <Link href="/operations/verify" className={SUBNAV_LINK_CLASS}>Verify</Link>
-              <Link href="/operations/trace" className={SUBNAV_LINK_CLASS}>Trace</Link>
+              <Link href="/operations/metadata" className={subnavClassName("/operations/metadata")}>Metadata</Link>
+              <Link href="/operations/status" className={subnavClassName("/operations/status")}>Status</Link>
+              <Link href="/operations/verify" className={subnavClassName("/operations/verify")}>Verify</Link>
+              <Link href="/operations/trace" className={subnavClassName("/operations/trace")}>Trace</Link>
             </>
           )}
           {pathname.startsWith("/finance/") && (
             <>
-              <Link href="/finance/investment" className={SUBNAV_LINK_CLASS}>Investment</Link>
-              <Link href="/finance/escrow" className={SUBNAV_LINK_CLASS}>Escrow</Link>
+              <Link href="/finance/investment" className={subnavClassName("/finance/investment")}>Investment</Link>
+              <Link href="/finance/escrow" className={subnavClassName("/finance/escrow")}>Escrow</Link>
             </>
           )}
           <span className="route-badge ml-auto inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5">

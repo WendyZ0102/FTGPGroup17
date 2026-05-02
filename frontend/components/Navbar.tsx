@@ -58,10 +58,15 @@ export default function Navbar() {
             <div className="brand-mark relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl">
               <span className="brand-mark-gloss pointer-events-none absolute inset-0" />
               <svg viewBox="0 0 44 32" className="brand-mark-glyph relative h-7 w-7" fill="none" aria-hidden="true">
-                <path d="M5 5V27M5 5H11.2C15.4 5 18.2 7.8 18.2 16C18.2 24.2 15.4 27 11.2 27H5" stroke="url(#brandGlyphDpp)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M21 27V9M21 9H25.6C28.4 9 30.2 10.8 30.2 13.6C30.2 16.4 28.4 18.2 25.6 18.2H21" stroke="url(#brandGlyphDpp)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M29.4 27V9M29.4 9H34C36.8 9 38.6 10.8 38.6 13.6C38.6 16.4 36.8 18.2 34 18.2H29.4" stroke="url(#brandGlyphDpp)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+                <rect x="3.8" y="4.8" width="36.4" height="22.4" rx="2.4" stroke="url(#brandFrame)" strokeOpacity="0.64" />
+                <path d="M7 8V24M7 8H11.3C14.2 8 16.1 9.9 16.1 16C16.1 22.1 14.2 24 11.3 24H7" stroke="url(#brandGlyphDpp)" strokeWidth="2.1" strokeLinecap="square" strokeLinejoin="round" />
+                <path d="M19.2 24V10.2M19.2 10.2H23.4C25.9 10.2 27.5 11.8 27.5 14.3C27.5 16.8 25.9 18.4 23.4 18.4H19.2" stroke="url(#brandGlyphDpp)" strokeWidth="2.1" strokeLinecap="square" strokeLinejoin="round" />
+                <path d="M27.6 24V10.2M27.6 10.2H31.8C34.3 10.2 35.9 11.8 35.9 14.3C35.9 16.8 34.3 18.4 31.8 18.4H27.6" stroke="url(#brandGlyphDpp)" strokeWidth="2.1" strokeLinecap="square" strokeLinejoin="round" />
                 <defs>
+                  <linearGradient id="brandFrame" x1="3.8" y1="4.8" x2="40.2" y2="27.2" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="var(--logo-glyph-a)" />
+                    <stop offset="1" stopColor="var(--logo-glyph-b)" />
+                  </linearGradient>
                   <linearGradient id="brandGlyphDpp" x1="5" y1="5" x2="39" y2="27" gradientUnits="userSpaceOnUse">
                     <stop stopColor="var(--logo-glyph-a)" />
                     <stop offset="1" stopColor="var(--logo-glyph-b)" />

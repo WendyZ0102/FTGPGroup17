@@ -25,18 +25,18 @@
   --brand: #7082ff;
   --brand-strong: #5670ff;
   --brand-soft: rgba(112, 130, 255, 0.24);
-  --brand-wordmark-a: #d9ecff;
-  --brand-wordmark-b: #f7fbff;
-  --brand-wordmark-c: #c7d7ff;
-  --wordmark-glow: rgba(104, 150, 255, 0.28);
-  --logo-bg-a: #394768;
-  --logo-bg-b: #111d36;
-  --logo-bg-c: #060b1d;
-  --logo-outline: rgba(203, 220, 255, 0.46);
-  --logo-highlight: rgba(255, 255, 255, 0.24);
-  --logo-glyph-a: #f8fbff;
-  --logo-glyph-b: #cfddff;
-  --logo-shadow: rgba(93, 145, 255, 0.3);
+  --brand-wordmark-a: #f0e6d0;
+  --brand-wordmark-b: #e3d1ab;
+  --brand-wordmark-c: #b99f73;
+  --wordmark-glow: rgba(225, 195, 142, 0.24);
+  --logo-bg-a: #1d232f;
+  --logo-bg-b: #0f141f;
+  --logo-bg-c: #070a12;
+  --logo-outline: rgba(228, 211, 175, 0.44);
+  --logo-highlight: rgba(255, 255, 255, 0.13);
+  --logo-glyph-a: #f2e6c9;
+  --logo-glyph-b: #c5ab7b;
+  --logo-shadow: rgba(0, 0, 0, 0.35);
 }
 
 [data-theme="light"] {
@@ -57,18 +57,18 @@
   --brand: #7082ff;
   --brand-strong: #5670ff;
   --brand-soft: rgba(112, 130, 255, 0.18);
-  --brand-wordmark-a: #213452;
-  --brand-wordmark-b: #2d507a;
-  --brand-wordmark-c: #3876a5;
-  --wordmark-glow: rgba(111, 149, 214, 0.14);
-  --logo-bg-a: #eef4ff;
-  --logo-bg-b: #d8e4fa;
-  --logo-bg-c: #c4d4f4;
-  --logo-outline: rgba(62, 88, 136, 0.3);
-  --logo-highlight: rgba(255, 255, 255, 0.86);
-  --logo-glyph-a: #214064;
-  --logo-glyph-b: #2f6999;
-  --logo-shadow: rgba(88, 130, 196, 0.18);
+  --brand-wordmark-a: #f0e6d0;
+  --brand-wordmark-b: #e3d1ab;
+  --brand-wordmark-c: #b99f73;
+  --wordmark-glow: rgba(225, 195, 142, 0.24);
+  --logo-bg-a: #1d232f;
+  --logo-bg-b: #0f141f;
+  --logo-bg-c: #070a12;
+  --logo-outline: rgba(228, 211, 175, 0.44);
+  --logo-highlight: rgba(255, 255, 255, 0.13);
+  --logo-glyph-a: #f2e6c9;
+  --logo-glyph-b: #c5ab7b;
+  --logo-shadow: rgba(0, 0, 0, 0.35);
 }
 
 html,
@@ -179,6 +179,7 @@ h3 {
   background-clip: text;
   color: transparent;
   text-shadow: 0 0 14px var(--wordmark-glow);
+  -webkit-text-stroke: 0.35px rgba(15, 19, 30, 0.3);
 }
 
 .brand-mark {
@@ -186,15 +187,15 @@ h3 {
   background: linear-gradient(145deg, var(--logo-bg-a) 0%, var(--logo-bg-b) 52%, var(--logo-bg-c) 100%);
   box-shadow:
     0 16px 36px rgba(2, 6, 20, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .brand-mark-gloss {
-  background: linear-gradient(145deg, var(--logo-highlight), transparent 42%);
+  background: linear-gradient(145deg, var(--logo-highlight), transparent 46%);
 }
 
 .brand-mark-glyph {
-  filter: drop-shadow(0 1px 1px var(--logo-shadow));
+  filter: drop-shadow(0 1px 0.8px var(--logo-shadow));
 }
 
 .hero-kicker {
@@ -355,11 +356,23 @@ h3 {
   border: 1px solid var(--line-soft);
   background: rgba(16, 23, 44, 0.62);
   color: var(--ink-sub);
+  transition: all 180ms ease;
 }
 
 .subnav-link:hover {
   color: var(--ink-main);
   border-color: var(--line);
+}
+
+.subnav-link-active {
+  border: 1px solid color-mix(in srgb, var(--brand) 56%, #dce5ff 20%);
+  color: #eef3ff;
+  background:
+    linear-gradient(180deg, rgba(108, 122, 255, 0.34) 0%, rgba(81, 94, 224, 0.26) 100%),
+    rgba(17, 24, 45, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 18px rgba(81, 94, 224, 0.24);
 }
 
 .route-badge,
@@ -459,6 +472,17 @@ h3 {
   color: #1f2d45;
 }
 
+[data-theme="light"] .subnav-link-active {
+  border-color: rgba(95, 109, 182, 0.34);
+  color: #1f2f4c;
+  background:
+    linear-gradient(180deg, rgba(122, 136, 255, 0.22) 0%, rgba(106, 122, 250, 0.16) 100%),
+    rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 8px 18px rgba(95, 109, 182, 0.16);
+}
+
 [data-theme="light"] .route-badge,
 [data-theme="light"] .theme-switch {
   border-color: rgba(49, 71, 109, 0.2);
@@ -475,10 +499,6 @@ h3 {
   color: #304365;
   border-color: rgba(65, 84, 120, 0.26);
   background: rgba(118, 141, 255, 0.14);
-}
-
-[data-theme="light"] .brand-mark-glyph {
-  filter: drop-shadow(0 1px 0.8px var(--logo-shadow));
 }
 
 [data-theme="light"] .hero-kicker {
