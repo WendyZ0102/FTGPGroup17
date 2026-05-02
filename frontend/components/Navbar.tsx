@@ -69,7 +69,7 @@ export default function Navbar() {
               </svg>
             </div>
             <div>
-              <span className="block bg-gradient-to-r from-cyan-200 via-white to-indigo-200 bg-clip-text text-[clamp(1.4rem,2.8vw,2rem)] font-extrabold uppercase tracking-[0.11em] leading-none text-transparent drop-shadow-[0_0_18px_rgba(83,149,255,0.3)]">
+              <span className="brand-wordmark block text-[clamp(1.4rem,2.8vw,2rem)] font-extrabold uppercase tracking-[0.11em] leading-none">
                 DIGITAL PRODUCT PASSPORT
               </span>
             </div>
