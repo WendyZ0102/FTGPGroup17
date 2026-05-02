@@ -17,13 +17,13 @@ const SIZE_STYLES: Record<
   hero: {
     root: "gap-3.5 rounded-[1.35rem] px-2.5 py-2.5 pr-4",
     symbol: "h-11 w-11 rounded-[0.95rem]",
-    svg: "h-6 w-6",
+    svg: "h-9 w-9",
     title: "text-[clamp(1.05rem,2vw,1.45rem)]"
   },
   compact: {
     root: "gap-3 rounded-[1.1rem] px-2 py-2 pr-3.5",
     symbol: "h-9 w-9 rounded-[0.8rem]",
-    svg: "h-5 w-5",
+    svg: "h-7 w-7",
     title: "text-[0.98rem]"
   }
 };
@@ -31,7 +31,7 @@ const SIZE_STYLES: Record<
 function BrandSymbol({ size }: { size: BrandLogoSize }) {
   const symbolClassName =
     size === "icon" ? "h-9 w-9 rounded-[0.8rem]" : SIZE_STYLES[size].symbol;
-  const svgClassName = size === "icon" ? "h-5 w-5" : SIZE_STYLES[size].svg;
+  const svgClassName = size === "icon" ? "h-7 w-7" : SIZE_STYLES[size].svg;
 
   return (
     <span className={`brand-symbol relative inline-flex shrink-0 items-center justify-center overflow-hidden ${symbolClassName}`}>

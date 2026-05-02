@@ -150,7 +150,7 @@ export default function EscrowPanel() {
       <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
         <section className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Product ID</label>
+            <label className="block text-sm font-medium text-slate-300 mb-1.5">Digital Product ID</label>
             <input className="glass-input" value={productId} onChange={(event) => setProductId(event.target.value)} placeholder="EV-BATTERY-PACK-001" />
           </div>
 
