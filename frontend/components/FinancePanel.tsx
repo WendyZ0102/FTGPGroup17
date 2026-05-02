@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { parseEther } from "ethers";
-import { AlertCircle, Banknote, CircleDollarSign, ClipboardList, Loader2, RefreshCcw, TrendingUp } from "lucide-react";
+import { AlertCircle, Banknote, CircleDollarSign, Loader2, RefreshCcw, TrendingUp } from "lucide-react";
 import { useWeb3V4 } from "../lib/Web3Context";
 import { getProductV4, ProductViewV4 } from "../lib/contractService";
 import {
@@ -51,26 +51,6 @@ const EMPTY_POSITION_V5: InvestorPositionV5 = {
   totalRedeemedWei: BigInt(0)
 };
 
-const DEMO_STEPS_V5 = [
-  "Admin grants the manufacturer role to the manufacturer wallet.",
-  "Manufacturer registers EV-BATTERY-PACK-001 and prepares battery metadata.",
-  "Auditor uploads evidence and verifies the product.",
-  "Manufacturer configures the bonding curve on this Finance tab.",
-  "Investor funds production and receives investment units.",
-  "Manufacturer withdraws operating capital.",
-  "Manufacturer updates the product status to Sold on the Manage tab.",
-  "Manufacturer deposits the return pool and opens redemption.",
-  "Investor redeems investment units from the return pool."
-];
-
-const DEMO_VALUES_V5 = [
-  ["Product ID", "EV-BATTERY-PACK-001"],
-  ["Base price", "0.001 ETH"],
-  ["Slope", "0.000001 ETH"],
-  ["Investor deposit", "0.05 ETH"],
-  ["Capital withdrawal", "0.02 ETH"],
-  ["Return pool deposit", "0.06 ETH"]
-];
 export default function FinancePanel() {
   const { provider, signer, address, coreContractAddress, investmentContractAddress, isSepolia, currentRoleProfile } = useWeb3V4();
   const permissions = buildPermissionMatrixV4(currentRoleProfile);
@@ -327,36 +307,6 @@ export default function FinancePanel() {
           {loading ? <Loader2 className="animate-spin" size={16} /> : <RefreshCcw size={16} />}
           Load Finance State
         </button>
-      </div>
-
-      <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4">
-        <div className="flex items-center gap-2 text-amber-200 mb-3">
-          <ClipboardList size={18} />
-          <h3 className="font-semibold">Demo Scenario: Battery Passport Financing</h3>
-        </div>
-        <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-          <ol className="space-y-2 text-xs text-amber-50/90">
-            {DEMO_STEPS_V5.map((step, index) => (
-              <li key={step} className="flex gap-2">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-300/20 text-[11px] font-semibold text-amber-100">
-                  {index + 1}
-                </span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="rounded-xl border border-amber-300/20 bg-slate-950/40 p-3">
-            <div className="font-semibold text-amber-100 text-xs mb-2">Recommended Demo Inputs</div>
-            <div className="grid gap-2 text-xs text-amber-50/90">
-              {DEMO_VALUES_V5.map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-3">
-                  <span className="text-amber-100/70">{label}</span>
-                  <span className="font-mono text-right">{value}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr]">
