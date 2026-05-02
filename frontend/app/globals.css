@@ -25,18 +25,18 @@
   --brand: #7082ff;
   --brand-strong: #5670ff;
   --brand-soft: rgba(112, 130, 255, 0.24);
-  --brand-wordmark-a: #d9e8ff;
-  --brand-wordmark-b: #f8fbff;
-  --brand-wordmark-c: #bdd0ff;
-  --wordmark-glow: rgba(132, 164, 235, 0.28);
-  --logo-bg-a: #3a4867;
-  --logo-bg-b: #18223a;
-  --logo-bg-c: #0b1428;
-  --logo-outline: rgba(198, 215, 255, 0.45);
-  --logo-highlight: rgba(255, 255, 255, 0.22);
-  --logo-glyph-a: #ffffff;
-  --logo-glyph-b: #d4e1ff;
-  --logo-shadow: rgba(44, 76, 151, 0.34);
+  --brand-wordmark-a: #e3ecff;
+  --brand-wordmark-b: #f9fbff;
+  --brand-wordmark-c: #c8d7f7;
+  --wordmark-glow: rgba(150, 170, 210, 0.26);
+  --logo-bg-a: #313b4c;
+  --logo-bg-b: #171f2d;
+  --logo-bg-c: #0d1421;
+  --logo-outline: rgba(221, 229, 245, 0.42);
+  --logo-highlight: rgba(255, 255, 255, 0.18);
+  --logo-glyph-a: #f7fbff;
+  --logo-glyph-b: #cfd8ea;
+  --logo-shadow: rgba(12, 18, 30, 0.46);
 }
 
 [data-theme="light"] {
@@ -57,18 +57,18 @@
   --brand: #7082ff;
   --brand-strong: #5670ff;
   --brand-soft: rgba(112, 130, 255, 0.18);
-  --brand-wordmark-a: #d9e8ff;
-  --brand-wordmark-b: #f8fbff;
-  --brand-wordmark-c: #bdd0ff;
-  --wordmark-glow: rgba(132, 164, 235, 0.28);
-  --logo-bg-a: #3a4867;
-  --logo-bg-b: #18223a;
-  --logo-bg-c: #0b1428;
-  --logo-outline: rgba(198, 215, 255, 0.45);
-  --logo-highlight: rgba(255, 255, 255, 0.22);
-  --logo-glyph-a: #ffffff;
-  --logo-glyph-b: #d4e1ff;
-  --logo-shadow: rgba(44, 76, 151, 0.34);
+  --brand-wordmark-a: #e3ecff;
+  --brand-wordmark-b: #f9fbff;
+  --brand-wordmark-c: #c8d7f7;
+  --wordmark-glow: rgba(150, 170, 210, 0.26);
+  --logo-bg-a: #313b4c;
+  --logo-bg-b: #171f2d;
+  --logo-bg-c: #0d1421;
+  --logo-outline: rgba(221, 229, 245, 0.42);
+  --logo-highlight: rgba(255, 255, 255, 0.18);
+  --logo-glyph-a: #f7fbff;
+  --logo-glyph-b: #cfd8ea;
+  --logo-shadow: rgba(12, 18, 30, 0.46);
 }
 
 html,
@@ -179,7 +179,6 @@ h3 {
   background-clip: text;
   color: transparent;
   text-shadow: 0 0 14px var(--wordmark-glow);
-  -webkit-text-stroke: 0.35px rgba(15, 19, 30, 0.3);
 }
 
 .brand-mark {

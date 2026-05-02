@@ -10,19 +10,19 @@
       <stop offset="0.42" stop-color="#E6EEFF" stop-opacity="0.62"/>
       <stop offset="1" stop-color="#C3D5FF" stop-opacity="0.44"/>
     </linearGradient>
-    <linearGradient id="glyphD" x1="26" y1="24" x2="102" y2="104" gradientUnits="userSpaceOnUse">
+    <linearGradient id="glyphD" x1="18" y1="18" x2="97" y2="97" gradientUnits="userSpaceOnUse">
       <stop stop-color="#FFFFFF"/>
       <stop offset="1" stop-color="#D4E1FF"/>
     </linearGradient>
-    <linearGradient id="glyphPP" x1="49.4" y1="48.5" x2="72.6" y2="71.2" gradientUnits="userSpaceOnUse">
+    <linearGradient id="glyphPP" x1="63" y1="58.8" x2="83.5" y2="80" gradientUnits="userSpaceOnUse">
       <stop stop-color="#FFFFFF"/>
       <stop offset="1" stop-color="#D4E1FF"/>
     </linearGradient>
   </defs>
   <rect x="8" y="8" width="112" height="112" rx="32" fill="url(#bg)"/>
   <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="31.25" stroke="url(#edge)" stroke-opacity="0.58" stroke-width="1.5"/>
-  <path d="M26 24V104M26 24H58C85 24 102 39.8 102 64C102 88.2 85 104 58 104H26" stroke="url(#glyphD)" stroke-width="7.8" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="44" y="43" width="31" height="31" rx="3.2" stroke="url(#edge)" stroke-opacity="0.72" stroke-width="1.7"/>
-  <path d="M49.4 48.5V69.5M49.4 48.5H55.8C59.1 48.5 61.2 50.6 61.2 53.9C61.2 57.2 59.1 59.3 55.8 59.3H49.4" stroke="url(#glyphPP)" stroke-width="3.3" stroke-linecap="square" stroke-linejoin="round"/>
-  <path d="M59.2 50.2V71.2M59.2 50.2H65.6C68.9 50.2 71 52.3 71 55.6C71 58.9 68.9 61 65.6 61H59.2" stroke="url(#glyphPP)" stroke-width="3.3" stroke-linecap="square" stroke-linejoin="round"/>
+  <path d="M18 18V97M18 18H50.8C78.4 18 97 34.4 97 57.5C97 80.6 78.4 97 50.8 97H18" stroke="url(#glyphD)" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="58" y="55" width="34" height="28" rx="3" stroke="url(#edge)" stroke-opacity="0.72" stroke-width="1.7"/>
+  <path d="M63 60V80M63 60H69.2C73.4 60 76.1 62.7 76.1 66.9C76.1 71.1 73.4 73.8 69.2 73.8H63" stroke="url(#glyphPP)" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="round"/>
+  <path d="M70.4 58.8V78.8M70.4 58.8H76.6C80.8 58.8 83.5 61.5 83.5 65.7C83.5 69.9 80.8 72.6 76.6 72.6H70.4" stroke="url(#glyphPP)" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="round"/>
 </svg>
