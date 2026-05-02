@@ -33,12 +33,19 @@ export default function Navbar() {
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 shadow-lg shadow-indigo-500/20">
-              <Wallet className="text-white" size={20} />
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-600 to-blue-700 shadow-lg shadow-cyan-500/25 ring-1 ring-cyan-300/30">
+              <svg viewBox="0 0 24 24" className="h-6 w-6 text-white" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3.5" y="5" width="12.5" height="14" rx="2.2" />
+                <path d="M9 9h4.5" />
+                <path d="M9 12h5.5" />
+                <path d="M16 9.5h3.5a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H16" />
+                <circle cx="17.8" cy="13.7" r="0.6" />
+              </svg>
             </div>
             <div>
-              <span className="block text-xl font-bold tracking-tight">Digital Product Passport</span>
-              <span className="text-xs text-slate-400">Wallet, network, and role status</span>
+              <span className="block bg-gradient-to-r from-cyan-200 via-sky-100 to-indigo-200 bg-clip-text text-[1.5rem] font-extrabold uppercase tracking-[0.08em] leading-none text-transparent drop-shadow-[0_0_10px_rgba(56,189,248,0.28)]">
+                DIGITAL PRODUCT PASSPORT
+              </span>
             </div>
           </div>
 
