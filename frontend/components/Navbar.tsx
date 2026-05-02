@@ -55,15 +55,16 @@ export default function Navbar() {
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
         <div className="flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex items-center gap-4">
-            <div className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-slate-200/35 bg-gradient-to-br from-slate-600/60 via-slate-900 to-black shadow-[0_16px_36px_rgba(2,6,20,0.55)]">
-              <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(145deg,rgba(255,255,255,0.24),transparent_38%)]" />
-              <svg viewBox="0 0 32 32" className="relative h-7 w-7" fill="none" aria-hidden="true">
-                <path d="M7 6.5H13.6C18.571 6.5 22.6 10.529 22.6 15.5C22.6 20.471 18.571 24.5 13.6 24.5H10.6V21H13.2C16.236 21 18.7 18.536 18.7 15.5C18.7 12.464 16.236 10 13.2 10H10.6V27H7V6.5Z" fill="url(#brandGlyph)" />
-                <path d="M16.3 10.8H22.7C26.732 10.8 30 14.068 30 18.1C30 22.132 26.732 25.4 22.7 25.4H20.6V21.8H22.5C24.489 21.8 26.1 20.189 26.1 18.2C26.1 16.211 24.489 14.6 22.5 14.6H20V27H16.3V10.8Z" fill="url(#brandGlyph)" fillOpacity="0.96" />
+            <div className="brand-mark relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl">
+              <span className="brand-mark-gloss pointer-events-none absolute inset-0" />
+              <svg viewBox="0 0 44 32" className="brand-mark-glyph relative h-7 w-7" fill="none" aria-hidden="true">
+                <path d="M5 5V27M5 5H11.2C15.4 5 18.2 7.8 18.2 16C18.2 24.2 15.4 27 11.2 27H5" stroke="url(#brandGlyphDpp)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M21 27V9M21 9H25.6C28.4 9 30.2 10.8 30.2 13.6C30.2 16.4 28.4 18.2 25.6 18.2H21" stroke="url(#brandGlyphDpp)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M29.4 27V9M29.4 9H34C36.8 9 38.6 10.8 38.6 13.6C38.6 16.4 36.8 18.2 34 18.2H29.4" stroke="url(#brandGlyphDpp)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
                 <defs>
-                  <linearGradient id="brandGlyph" x1="7" y1="6.5" x2="29.5" y2="27" gradientUnits="userSpaceOnUse">
-                    <stop stopColor="#FFFFFF" />
-                    <stop offset="1" stopColor="#DEE8F8" />
+                  <linearGradient id="brandGlyphDpp" x1="5" y1="5" x2="39" y2="27" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="var(--logo-glyph-a)" />
+                    <stop offset="1" stopColor="var(--logo-glyph-b)" />
                   </linearGradient>
                 </defs>
               </svg>

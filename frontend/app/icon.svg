@@ -1,22 +1,23 @@
 <svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="14" y1="10" x2="114" y2="118" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#2A2F3D"/>
-      <stop offset="0.5" stop-color="#111520"/>
-      <stop offset="1" stop-color="#070A12"/>
+    <linearGradient id="bg" x1="12" y1="10" x2="118" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#394768"/>
+      <stop offset="0.52" stop-color="#111D36"/>
+      <stop offset="1" stop-color="#060B1D"/>
     </linearGradient>
     <linearGradient id="edge" x1="16" y1="14" x2="112" y2="112" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#F3F7FF" stop-opacity="0.7"/>
-      <stop offset="0.35" stop-color="#C6D4EE" stop-opacity="0.3"/>
-      <stop offset="1" stop-color="#8FA5CC" stop-opacity="0.2"/>
+      <stop stop-color="#F3F8FF" stop-opacity="0.72"/>
+      <stop offset="0.34" stop-color="#C8D8F4" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#97AED7" stop-opacity="0.26"/>
     </linearGradient>
-    <linearGradient id="glyph" x1="38" y1="34" x2="92" y2="92" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#DDE7FA"/>
+    <linearGradient id="glyph" x1="30" y1="34" x2="114" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FBFF"/>
+      <stop offset="1" stop-color="#CFDDFF"/>
     </linearGradient>
   </defs>
   <rect x="8" y="8" width="112" height="112" rx="32" fill="url(#bg)"/>
-  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="31.25" stroke="url(#edge)" stroke-opacity="0.55" stroke-width="1.5"/>
-  <path d="M38 34H64.5C76.9264 34 87 44.0736 87 56.5C87 68.9264 76.9264 79 64.5 79H52V66.5H63.5C69.299 66.5 74 61.799 74 56C74 50.201 69.299 45.5 63.5 45.5H50V94H38V34Z" fill="url(#glyph)"/>
-  <path d="M67 49.5H89C99.4934 49.5 108 58.0066 108 68.5C108 78.9934 99.4934 87.5 89 87.5H81V76H88.5C92.6421 76 96 72.6421 96 68.5C96 64.3579 92.6421 61 88.5 61H79V94H67V49.5Z" fill="url(#glyph)" opacity="0.96"/>
+  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="31.25" stroke="url(#edge)" stroke-opacity="0.56" stroke-width="1.5"/>
+  <path d="M30 34V94M30 34H46.8C58.8 34 66.8 42 66.8 64C66.8 86 58.8 94 46.8 94H30" stroke="url(#glyph)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M74 94V45M74 45H86.8C94.8 45 100 50.2 100 58.2C100 66.2 94.8 71.4 86.8 71.4H74" stroke="url(#glyph)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M89 94V45M89 45H101.8C109.3 45 114 49.8 114 57.3C114 64.8 109.3 69.6 101.8 69.6H89" stroke="url(#glyph)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
