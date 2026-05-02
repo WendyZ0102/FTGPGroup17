@@ -1,5 +1,3 @@
-import { useId } from "react";
-
 type BrandLogoSize = "hero" | "compact" | "icon";
 
 type BrandLogoProps = {
@@ -13,83 +11,43 @@ const SIZE_STYLES: Record<
     root: string;
     symbol: string;
     svg: string;
-    chip: string;
-    eyebrow: string;
     title: string;
-    subtitle: string;
   }
 > = {
   hero: {
-    root: "gap-4",
-    symbol: "h-14 w-14 rounded-[1.15rem]",
-    svg: "h-8 w-8",
-    chip: "px-2.5 py-1 text-[10px]",
-    eyebrow: "text-[10px] sm:text-[11px]",
-    title: "text-[clamp(1.05rem,1.55vw,1.35rem)] uppercase tracking-[0.14em]",
-    subtitle: "text-xs sm:text-sm"
+    root: "gap-3.5 rounded-[1.35rem] px-2.5 py-2.5 pr-4",
+    symbol: "h-11 w-11 rounded-[0.95rem]",
+    svg: "h-6 w-6",
+    title: "text-[clamp(1.05rem,2vw,1.45rem)]"
   },
   compact: {
-    root: "gap-3",
-    symbol: "h-10 w-10 rounded-[0.95rem]",
+    root: "gap-3 rounded-[1.1rem] px-2 py-2 pr-3.5",
+    symbol: "h-9 w-9 rounded-[0.8rem]",
     svg: "h-5 w-5",
-    chip: "px-2 py-0.5 text-[9px]",
-    eyebrow: "text-[9px]",
-    title: "text-base",
-    subtitle: "text-xs"
+    title: "text-[0.98rem]"
   }
 };
 
 function BrandSymbol({ size }: { size: BrandLogoSize }) {
-  const gradientScope = useId().replace(/:/g, "");
-  const glyphGradientId = `${gradientScope}-glyph`;
-  const panelGradientId = `${gradientScope}-panel`;
-  const slotGradientId = `${gradientScope}-slot`;
-  const orbGradientId = `${gradientScope}-orb`;
-
   const symbolClassName =
-    size === "icon" ? "h-10 w-10 rounded-[0.95rem]" : SIZE_STYLES[size].symbol;
+    size === "icon" ? "h-9 w-9 rounded-[0.8rem]" : SIZE_STYLES[size].symbol;
   const svgClassName = size === "icon" ? "h-5 w-5" : SIZE_STYLES[size].svg;
 
   return (
     <span className={`brand-symbol relative inline-flex shrink-0 items-center justify-center overflow-hidden ${symbolClassName}`}>
       <span className="brand-symbol-gloss pointer-events-none absolute inset-0" />
-      <span className="brand-symbol-bloom pointer-events-none absolute right-1 top-1" />
       <svg viewBox="0 0 64 64" className={`brand-symbol-glyph relative ${svgClassName}`} fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id={glyphGradientId} x1="14" y1="12" x2="46" y2="48" gradientUnits="userSpaceOnUse">
-            <stop stopColor="var(--logo-glyph-a)" />
-            <stop offset="1" stopColor="var(--logo-glyph-b)" />
-          </linearGradient>
-          <linearGradient id={panelGradientId} x1="31" y1="23.5" x2="43.5" y2="38.5" gradientUnits="userSpaceOnUse">
-            <stop stopColor="var(--logo-panel-a)" />
-            <stop offset="1" stopColor="var(--logo-panel-b)" />
-          </linearGradient>
-          <linearGradient id={slotGradientId} x1="34.25" y1="26.4" x2="41" y2="35" gradientUnits="userSpaceOnUse">
-            <stop stopColor="var(--logo-slot-a)" />
-            <stop offset="1" stopColor="var(--logo-slot-b)" />
-          </linearGradient>
-          <radialGradient id={orbGradientId} cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(44.75 20.75) rotate(45) scale(4.25)">
-            <stop stopColor="var(--logo-orb-a)" />
-            <stop offset="1" stopColor="var(--logo-orb-b)" />
-          </radialGradient>
-        </defs>
-
         <path
-          fill={`url(#${glyphGradientId})`}
+          fill="var(--logo-glyph)"
           fillRule="evenodd"
           clipRule="evenodd"
-          d="M14 14.75C14 13.2312 15.2312 12 16.75 12H31.4C43.3755 12 51.5 20.2472 51.5 31.5C51.5 42.7528 43.3755 51 31.4 51H16.75C15.2312 51 14 49.7688 14 48.25V14.75ZM23.5 21V42H30.9C38.0186 42 42.5 37.3972 42.5 31.5C42.5 25.6028 38.0186 21 30.9 21H23.5Z"
+          d="M16 17C16 15.3431 17.3431 14 19 14H30.4C41.6929 14 48 21.3392 48 32C48 42.6608 41.6929 50 30.4 50H19C17.3431 50 16 48.6569 16 47V17ZM25.25 22.75V41.25H30.1C36.3132 41.25 39.95 37.3488 39.95 32C39.95 26.6512 36.3132 22.75 30.1 22.75H25.25Z"
         />
-        <rect x="30.5" y="23.5" width="13" height="15" rx="4.2" fill={`url(#${panelGradientId})`} />
         <path
-          d="M34.25 27.75H38.15C39.7426 27.75 41 29.0074 41 30.6C41 32.1926 39.7426 33.45 38.15 33.45H34.25"
-          stroke={`url(#${slotGradientId})`}
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          fill="var(--logo-accent)"
+          d="M33.5 24.5C33.5 23.6716 34.1716 23 35 23H37.7C41.1794 23 44 25.8206 44 29.3V34.7C44 38.1794 41.1794 41 37.7 41H35C34.1716 41 33.5 40.3284 33.5 39.5V24.5Z"
         />
-        <path d="M36.6 26.4V35" stroke={`url(#${slotGradientId})`} strokeWidth="2.2" strokeLinecap="round" />
-        <circle cx="44.75" cy="20.75" r="2.75" fill={`url(#${orbGradientId})`} />
+        <rect x="37" y="27.9" width="2.4" height="8.2" rx="1.2" fill="var(--logo-glyph)" opacity="0.94" />
       </svg>
     </span>
   );
@@ -98,7 +56,7 @@ function BrandSymbol({ size }: { size: BrandLogoSize }) {
 export default function BrandLogo({ size = "hero", className = "" }: BrandLogoProps) {
   if (size === "icon") {
     return (
-      <span className={className}>
+      <span className={className} aria-label="Digital Product Passport">
         <BrandSymbol size="icon" />
       </span>
     );
@@ -107,25 +65,13 @@ export default function BrandLogo({ size = "hero", className = "" }: BrandLogoPr
   const styles = SIZE_STYLES[size];
 
   return (
-    <div className={`brand-lockup flex items-center ${styles.root} ${className}`.trim()}>
+    <div className={`brand-lockup inline-flex w-fit items-center ${styles.root} ${className}`.trim()} aria-label="Digital Product Passport">
       <BrandSymbol size={size} />
 
       <div className="brand-copy min-w-0">
-        {size !== "hero" && (
-          <div className="brand-meta mb-1.5 flex flex-wrap items-center gap-2.5">
-            <span className={`brand-chip inline-flex items-center rounded-full font-semibold uppercase tracking-[0.22em] ${styles.chip}`}>
-              DPP
-            </span>
-            <span className={`brand-eyebrow uppercase tracking-[0.18em] ${styles.eyebrow}`}>
-              Chain-Native Product Trust
-            </span>
-          </div>
-        )}
-
-        <span className={`brand-wordmark block font-semibold leading-none ${styles.title}`}>
-          DIGITAL PRODUCT PASSPORT
+        <span className={`brand-wordmark block whitespace-nowrap font-semibold leading-none ${styles.title}`}>
+          Digital Product Passport
         </span>
-
       </div>
     </div>
   );
