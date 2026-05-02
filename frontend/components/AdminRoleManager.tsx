@@ -427,7 +427,7 @@ export default function AdminRoleManager() {
                 {loading ? <Loader2 className="animate-spin" size={18} /> : "Load Status"}
               </button>
             </div>
-            <label className="block text-sm font-medium text-slate-300 mt-3 mb-1.5">Finance Product ID</label>
+            <label className="block text-sm font-medium text-slate-300 mt-3 mb-1.5">Digital Product ID</label>
             <input
               type="text"
               className="glass-input"
@@ -443,9 +443,6 @@ export default function AdminRoleManager() {
           <div className="overflow-hidden rounded-2xl border border-slate-800">
             <div className="border-b border-slate-800 bg-slate-950/40 px-4 py-3">
               <div className="font-semibold text-slate-100">Core Grant Roles</div>
-              <p className="mt-1 text-xs text-slate-500">
-                These are the final-demo roles that really use admin grant/revoke on the core registry.
-              </p>
             </div>
             <table className="w-full text-sm">
               <thead className="bg-slate-900/80 text-slate-200">
@@ -499,9 +496,6 @@ export default function AdminRoleManager() {
           <div className="overflow-hidden rounded-2xl border border-slate-800">
             <div className="border-b border-slate-800 bg-slate-950/40 px-4 py-3">
               <div className="font-semibold text-slate-100">Finance Participant Identities</div>
-              <p className="mt-1 text-xs text-slate-500">
-                These identities belong to the finance flow for `{productId || FINAL_DEMO_PRODUCT_ID_V4}`, not to the core registry grant table.
-              </p>
             </div>
             <table className="w-full text-sm">
               <thead className="bg-slate-900/80 text-slate-200">
@@ -578,9 +572,6 @@ export default function AdminRoleManager() {
           <div className="overflow-hidden rounded-2xl border border-slate-800">
             <div className="border-b border-slate-800 bg-slate-950/40 px-4 py-3">
               <div className="font-semibold text-slate-100">Optional Supply-Chain Roles</div>
-              <p className="mt-1 text-xs text-slate-500">
-                `Logistics` and `Retailer` remain in the core contract for the broader DPP workflow, but they are not the final-demo meanings of wallet 4 and wallet 5.
-              </p>
             </div>
             <table className="w-full text-sm">
               <thead className="bg-slate-900/80 text-slate-200">
