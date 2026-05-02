@@ -67,7 +67,6 @@ export default function PrimaryNav() {
           {pathname.startsWith("/admin/") && (
             <>
               <Link href="/admin/roles" className={SUBNAV_LINK_CLASS}>Role Console</Link>
-              <Link href="/admin/system" className={SUBNAV_LINK_CLASS}>System Settings</Link>
             </>
           )}
           <span className="ml-auto inline-flex items-center gap-1 rounded-md border border-slate-800 px-2 py-1 text-slate-400">

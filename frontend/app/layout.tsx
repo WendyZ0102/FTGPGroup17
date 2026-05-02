@@ -4,7 +4,7 @@ import AppShell from "../components/layout/AppShell";
 import { Web3ProviderV4 } from "../lib/Web3Context";
 
 export const metadata: Metadata = {
-  title: "Product Passport Registry",
+  title: "Digital Product Passport",
   description: "Frontend for wallet access, product lifecycle operations, finance, and admin control."
 };
 
