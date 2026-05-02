@@ -438,16 +438,6 @@ export default function AdminRoleManager() {
                 setTargetFinanceState(EMPTY_FINANCE_IDENTITY_STATE_V4);
               }}
             />
-            <p className="mt-2 text-xs text-slate-500">
-              `Customer` and `Investor` are product-scoped finance identities. They are not part of the core grant/revoke role profile.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-cyan-500/20 bg-cyan-500/5 p-4 text-sm text-cyan-100">
-            <p className="font-semibold text-cyan-200">Final demo role model</p>
-            <p className="mt-2 text-cyan-100/85">
-              `Manufacturer` and `Auditor` are granted on the core registry. `Customer` is bound per product in escrow, and `Investor` appears automatically after the wallet funds the investment module.
-            </p>
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-slate-800">
