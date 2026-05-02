@@ -20,13 +20,13 @@ function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-const SUBNAV_LINK_CLASS = "rounded-md border border-slate-800 px-2 py-1 text-slate-300 hover:text-white";
+const SUBNAV_LINK_CLASS = "subnav-link rounded-md px-2 py-1";
 
 export default function PrimaryNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="border-b border-slate-800/80 bg-slate-950/75 px-4 py-3 backdrop-blur-md sm:px-6">
+    <nav className="nav-shell px-4 py-3 sm:px-6">
       <div className="mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto">
         {NAV_ITEMS.map((item) => {
           const active = isActivePath(pathname, item.href);
@@ -35,11 +35,7 @@ export default function PrimaryNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors ${
-                active
-                  ? "border-indigo-500/50 bg-indigo-500/15 text-indigo-100"
-                  : "border-slate-800 bg-slate-900/40 text-slate-300 hover:border-slate-700 hover:text-white"
-              }`}
+              className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${active ? "nav-link-active" : "nav-link"}`}
             >
               <Icon size={16} />
               {item.label}
@@ -64,7 +60,7 @@ export default function PrimaryNav() {
               <Link href="/finance/escrow" className={SUBNAV_LINK_CLASS}>Escrow</Link>
             </>
           )}
-          <span className="ml-auto inline-flex items-center gap-1 rounded-md border border-slate-800 px-2 py-1 text-slate-400">
+          <span className="route-badge ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1">
             <ClipboardList size={12} /> Route Mode
           </span>
         </div>

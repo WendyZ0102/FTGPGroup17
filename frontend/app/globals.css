@@ -6,41 +6,71 @@
   --color-slate-950: #020617;
 }
 
-/*
- * V4 frontend global styles.
- * Notes:
- * - The design keeps the glassmorphism feel while preserving a consistent visual language for admin panels and system status cards.
- * - Shared inputs, buttons, and panels are defined here centrally to avoid repeating styles across components.
- */
-@layer utilities {
-  .glass-panel {
-    @apply bg-slate-900/50 backdrop-blur-md border border-slate-800 rounded-2xl shadow-xl;
-  }
-
-  .glass-button {
-    @apply px-4 py-2 bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-500/50 rounded-xl text-white font-medium transition-all duration-200 active:scale-95 shadow-lg shadow-indigo-500/20 disabled:opacity-50 disabled:cursor-not-allowed;
-  }
-
-  .glass-button-muted {
-    @apply px-4 py-2 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 rounded-xl text-slate-100 font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
-  }
-
-  .glass-input {
-    @apply w-full px-4 py-3 bg-slate-950/50 border border-slate-800 rounded-xl focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all text-slate-200 placeholder:text-slate-500;
-  }
-
-  .status-chip {
-    @apply inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium;
-  }
+:root,
+[data-theme="dark"] {
+  --bg-base: #050814;
+  --bg-tint-a: rgba(59, 130, 246, 0.18);
+  --bg-tint-b: rgba(14, 165, 233, 0.16);
+  --surface: rgba(8, 15, 35, 0.58);
+  --surface-soft: rgba(10, 20, 45, 0.42);
+  --surface-strong: rgba(15, 23, 42, 0.8);
+  --border: rgba(148, 163, 184, 0.2);
+  --text-main: #e6eefc;
+  --text-subtle: #96a5be;
+  --text-muted: #7687a4;
+  --brand: #6366f1;
+  --brand-strong: #4f46e5;
+  --brand-text: #f4f5ff;
 }
 
-/* The page background uses two soft gradients to avoid a flat single-color look. */
+[data-theme="light"] {
+  --bg-base: #f4f8ff;
+  --bg-tint-a: rgba(56, 189, 248, 0.2);
+  --bg-tint-b: rgba(129, 140, 248, 0.16);
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-soft: rgba(255, 255, 255, 0.55);
+  --surface-strong: rgba(255, 255, 255, 0.88);
+  --border: rgba(51, 65, 85, 0.16);
+  --text-main: #0f172a;
+  --text-subtle: #334155;
+  --text-muted: #64748b;
+  --brand: #4f46e5;
+  --brand-strong: #4338ca;
+  --brand-text: #ffffff;
+}
+
+.app-root {
+  color: var(--text-main);
+}
+
 body {
   background-image: radial-gradient(circle at 15% 50%, rgba(79, 70, 229, 0.08), transparent 25%),
     radial-gradient(circle at 85% 30%, rgba(56, 189, 248, 0.08), transparent 25%);
+  background-color: var(--bg-base);
   background-attachment: fixed;
   min-height: 100dvh;
   overflow: hidden;
+}
+
+.app-root,
+.app-shell,
+.app-main {
+  color: var(--text-main);
+}
+
+[data-theme="light"] body {
+  background-image:
+    radial-gradient(circle at 16% 22%, var(--bg-tint-a), transparent 34%),
+    radial-gradient(circle at 82% 14%, var(--bg-tint-b), transparent 30%),
+    linear-gradient(180deg, #f9fcff 0%, #eef4ff 100%);
+}
+
+[data-theme="dark"] body,
+:root body {
+  background-image:
+    radial-gradient(circle at 18% 28%, var(--bg-tint-a), transparent 32%),
+    radial-gradient(circle at 82% 18%, var(--bg-tint-b), transparent 30%),
+    linear-gradient(180deg, #050814 0%, #050b1f 100%);
 }
 
 .app-shell {
@@ -53,4 +83,112 @@ body {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
+}
+
+@layer utilities {
+  .glass-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.15);
+    backdrop-filter: blur(14px);
+  }
+
+  .glass-button {
+    @apply px-4 py-2 rounded-xl font-medium transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+    background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+    border: 1px solid color-mix(in srgb, var(--brand) 60%, white 22%);
+    color: var(--brand-text);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--brand) 35%, transparent);
+  }
+
+  .glass-button:hover {
+    filter: brightness(1.06);
+  }
+
+  .glass-button-muted {
+    @apply px-4 py-2 rounded-xl font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+  }
+
+  .glass-button-muted:hover {
+    background: color-mix(in srgb, var(--surface-strong) 78%, var(--brand) 22%);
+  }
+
+  .glass-input {
+    @apply w-full px-4 py-3 rounded-xl focus:outline-none transition-all;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+  }
+
+  .glass-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .glass-input:focus {
+    border-color: color-mix(in srgb, var(--brand) 64%, white 18%);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 68%, transparent);
+  }
+
+  .status-chip {
+    @apply inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium;
+    border-color: var(--border);
+    color: var(--text-main);
+    background: var(--surface-strong);
+  }
+}
+
+.topbar-shell,
+.nav-shell {
+  background: var(--surface-strong);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+}
+
+.nav-link {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-subtle);
+}
+
+.nav-link:hover {
+  border-color: color-mix(in srgb, var(--brand) 35%, var(--border));
+  color: var(--text-main);
+}
+
+.nav-link-active {
+  border: 1px solid color-mix(in srgb, var(--brand) 45%, white 18%);
+  background: color-mix(in srgb, var(--brand) 22%, var(--surface-soft));
+  color: var(--text-main);
+}
+
+.subnav-link {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-subtle);
+}
+
+.subnav-link:hover {
+  color: var(--text-main);
+}
+
+.route-badge,
+.stat-box {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-muted);
+}
+
+.theme-toggle {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-subtle);
+}
+
+.theme-toggle:hover {
+  color: var(--text-main);
+  border-color: color-mix(in srgb, var(--brand) 42%, var(--border));
 }
