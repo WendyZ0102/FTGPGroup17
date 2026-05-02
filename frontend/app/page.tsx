@@ -41,9 +41,6 @@ export default function HomePage() {
         <h1 className="mb-3 bg-gradient-to-r from-indigo-300 to-cyan-300 bg-clip-text text-3xl font-extrabold text-transparent sm:text-4xl">
           Digital Product Passport Workspace
         </h1>
-        <p className="max-w-3xl text-sm text-slate-300 sm:text-base">
-          This UI is route-based, with focused pages, lighter header controls, and cleaner navigation.
-        </p>
       </section>
 
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

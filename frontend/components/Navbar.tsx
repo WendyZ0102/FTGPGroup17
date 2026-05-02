@@ -37,7 +37,7 @@ export default function Navbar() {
               <Wallet className="text-white" size={20} />
             </div>
             <div>
-              <span className="block text-xl font-bold tracking-tight">Digital Passport Registry</span>
+              <span className="block text-xl font-bold tracking-tight">Digital Product Passport</span>
               <span className="text-xs text-slate-400">Wallet, network, and role status</span>
             </div>
           </div>
