@@ -48,7 +48,7 @@ export default function PrimaryNav() {
         })}
       </div>
 
-      {(pathname.startsWith("/operations/") || pathname.startsWith("/finance/") || pathname.startsWith("/admin/")) && (
+      {(pathname.startsWith("/operations/") || pathname.startsWith("/finance/")) && (
         <div className="mx-auto mt-3 flex w-full max-w-7xl gap-2 overflow-x-auto text-xs">
           {pathname.startsWith("/operations/") && (
             <>
@@ -62,11 +62,6 @@ export default function PrimaryNav() {
             <>
               <Link href="/finance/investment" className={SUBNAV_LINK_CLASS}>Investment</Link>
               <Link href="/finance/escrow" className={SUBNAV_LINK_CLASS}>Escrow</Link>
-            </>
-          )}
-          {pathname.startsWith("/admin/") && (
-            <>
-              <Link href="/admin/roles" className={SUBNAV_LINK_CLASS}>Role Console</Link>
             </>
           )}
           <span className="ml-auto inline-flex items-center gap-1 rounded-md border border-slate-800 px-2 py-1 text-slate-400">
