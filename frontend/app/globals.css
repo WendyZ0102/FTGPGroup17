@@ -27,6 +27,26 @@
   --brand-soft: rgba(127, 132, 246, 0.24);
 }
 
+[data-theme="light"] {
+  --bg-0: #f7f9fe;
+  --bg-1: #eef3fb;
+  --bg-2: #e8effa;
+  --aurora-a: rgba(139, 154, 255, 0.2);
+  --aurora-b: rgba(89, 198, 245, 0.16);
+  --aurora-c: rgba(143, 224, 240, 0.16);
+  --surface: rgba(255, 255, 255, 0.74);
+  --surface-strong: rgba(255, 255, 255, 0.9);
+  --surface-faint: rgba(246, 250, 255, 0.75);
+  --line: rgba(49, 71, 109, 0.24);
+  --line-soft: rgba(49, 71, 109, 0.14);
+  --ink-main: #111a2b;
+  --ink-sub: #405270;
+  --ink-muted: #647996;
+  --brand: #5f6aff;
+  --brand-strong: #4e59f0;
+  --brand-soft: rgba(95, 106, 255, 0.18);
+}
+
 html,
 body {
   height: 100%;
@@ -34,6 +54,10 @@ body {
 
 html {
   color-scheme: dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
 }
 
 .app-root {
@@ -78,6 +102,17 @@ body::after {
   pointer-events: none;
   opacity: 0.06;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.8'/%3E%3C/svg%3E");
+}
+
+[data-theme="light"] body::before {
+  background-image:
+    linear-gradient(transparent 0%, rgba(255, 255, 255, 0.5) 100%),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.45), transparent 32%);
+  mix-blend-mode: normal;
+}
+
+[data-theme="light"] body::after {
+  opacity: 0.025;
 }
 
 .app-shell {
@@ -245,4 +280,150 @@ h3 {
   border: 1px solid var(--line-soft);
   background: rgba(16, 23, 43, 0.66);
   color: var(--ink-muted);
+}
+
+.theme-switch {
+  border: 1px solid var(--line-soft);
+  background: linear-gradient(180deg, rgba(16, 23, 43, 0.7), rgba(12, 18, 34, 0.76));
+  color: var(--ink-main);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.theme-switch:hover {
+  border-color: color-mix(in srgb, var(--line) 62%, var(--brand) 38%);
+  background: linear-gradient(180deg, rgba(24, 34, 63, 0.78), rgba(15, 22, 43, 0.85));
+}
+
+[data-theme="light"] .topbar-shell,
+[data-theme="light"] .nav-shell {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(245, 249, 255, 0.88) 100%);
+  border-bottom-color: rgba(43, 63, 99, 0.16);
+}
+
+[data-theme="light"] .topbar-shell {
+  box-shadow: 0 12px 34px rgba(86, 103, 136, 0.15);
+}
+
+[data-theme="light"] .glass-panel {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.93) 0%, rgba(244, 248, 255, 0.86) 100%);
+  border-color: rgba(40, 61, 95, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 18px 38px rgba(88, 105, 138, 0.14);
+}
+
+[data-theme="light"] .glass-panel::before {
+  background: linear-gradient(125deg, rgba(102, 126, 255, 0.12), transparent 42%);
+}
+
+[data-theme="light"] .glass-button-muted {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(243, 247, 255, 0.88) 100%);
+  border-color: rgba(45, 65, 102, 0.2);
+  color: var(--ink-sub);
+  box-shadow: 0 8px 18px rgba(87, 104, 136, 0.12);
+}
+
+[data-theme="light"] .glass-button-muted:hover {
+  background: linear-gradient(180deg, rgba(250, 252, 255, 0.98) 0%, rgba(238, 244, 255, 0.94) 100%);
+  color: var(--ink-main);
+}
+
+[data-theme="light"] .glass-button {
+  border-color: rgba(90, 107, 255, 0.52);
+  box-shadow:
+    0 12px 24px rgba(84, 99, 228, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+[data-theme="light"] .glass-input {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(246, 250, 255, 0.93));
+  border-color: rgba(45, 67, 103, 0.2);
+  color: var(--ink-main);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+[data-theme="light"] .nav-link {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(245, 249, 255, 0.92) 100%);
+  border-color: rgba(48, 69, 103, 0.18);
+  color: #415373;
+}
+
+[data-theme="light"] .nav-link:hover {
+  background: linear-gradient(180deg, rgba(251, 253, 255, 1) 0%, rgba(241, 246, 255, 0.98) 100%);
+  color: #1e2a40;
+}
+
+[data-theme="light"] .nav-link-active {
+  color: #1d2550;
+  border-color: rgba(92, 109, 255, 0.44);
+  background:
+    linear-gradient(180deg, rgba(131, 144, 255, 0.18) 0%, rgba(105, 123, 255, 0.12) 100%),
+    rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 10px 20px rgba(95, 109, 182, 0.14);
+}
+
+[data-theme="light"] .subnav-link {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(49, 71, 109, 0.2);
+  color: #4a5d7f;
+}
+
+[data-theme="light"] .subnav-link:hover {
+  color: #1f2d45;
+}
+
+[data-theme="light"] .route-badge,
+[data-theme="light"] .theme-switch {
+  border-color: rgba(49, 71, 109, 0.2);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(243, 247, 255, 0.88));
+  color: #4a5e7f;
+  box-shadow: 0 8px 16px rgba(89, 105, 136, 0.12);
+}
+
+[data-theme="light"] .theme-switch:hover {
+  color: #1f2c46;
+}
+
+[data-theme="light"] .status-chip {
+  color: #304365;
+  border-color: rgba(65, 84, 120, 0.26);
+  background: rgba(118, 141, 255, 0.14);
+}
+
+[data-theme="light"] .text-white {
+  color: #142036 !important;
+}
+
+[data-theme="light"] .text-slate-500 {
+  color: #6e7f99 !important;
+}
+
+[data-theme="light"] .text-slate-400 {
+  color: #5f7290 !important;
+}
+
+[data-theme="light"] .text-slate-300 {
+  color: #4c5e7c !important;
+}
+
+[data-theme="light"] .text-slate-200,
+[data-theme="light"] .text-slate-100 {
+  color: #22334f !important;
+}
+
+[data-theme="light"] .border-slate-800,
+[data-theme="light"] .border-slate-700 {
+  border-color: rgba(49, 71, 109, 0.18) !important;
+}
+
+[data-theme="light"] .bg-slate-950\/50,
+[data-theme="light"] .bg-slate-950\/40,
+[data-theme="light"] .bg-slate-900\/80,
+[data-theme="light"] .bg-slate-900\/60,
+[data-theme="light"] .bg-slate-900\/50,
+[data-theme="light"] .bg-slate-900\/40,
+[data-theme="light"] .bg-slate-900\/30,
+[data-theme="light"] .bg-slate-800\/50,
+[data-theme="light"] .bg-slate-800 {
+  background-color: rgba(248, 251, 255, 0.78) !important;
 }

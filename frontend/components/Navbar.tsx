@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { LogOut, Network, RefreshCcw, ShieldCheck, Wallet } from "lucide-react";
+import { LogOut, MoonStar, Network, RefreshCcw, ShieldCheck, SunMedium, Wallet } from "lucide-react";
 import { useWeb3V4 } from "../lib/Web3Context";
 import { shortAddressV4 } from "../lib/walletService";
 
@@ -9,7 +9,6 @@ export default function Navbar() {
   const {
     walletOptions,
     selectedWalletId,
-    selectedWalletLabel,
     setSelectedWalletId,
     refreshWalletOptions,
     address,
@@ -27,6 +26,29 @@ export default function Navbar() {
   if (currentRoleProfile.isAuditor) roleTags.push("Auditor");
   if (currentRoleProfile.isLogistics) roleTags.push("Logistics");
   if (currentRoleProfile.isRetailer) roleTags.push("Retailer");
+
+  const [theme, setTheme] = React.useState<"dark" | "light">("dark");
+
+  React.useEffect(() => {
+    const savedTheme = window.localStorage.getItem("dpp-theme");
+    const preferredDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const initialTheme = savedTheme === "light" || savedTheme === "dark"
+      ? savedTheme
+      : preferredDark
+        ? "dark"
+        : "light";
+    document.documentElement.setAttribute("data-theme", initialTheme);
+    document.documentElement.style.colorScheme = initialTheme;
+    setTheme(initialTheme);
+  }, []);
+
+  const handleThemeToggle = React.useCallback(() => {
+    const nextTheme: "dark" | "light" = theme === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", nextTheme);
+    document.documentElement.style.colorScheme = nextTheme;
+    window.localStorage.setItem("dpp-theme", nextTheme);
+    setTheme(nextTheme);
+  }, [theme]);
 
   return (
     <header className="topbar-shell px-4 py-5 sm:px-6">
@@ -96,10 +118,16 @@ export default function Navbar() {
               </button>
             )}
 
-            <div className="stat-box rounded-2xl px-3 py-2 text-xs">
-              <div>Selected: {selectedWalletLabel || "None"}</div>
-              <div>Wallets: {walletOptions.length}</div>
-            </div>
+            <button
+              type="button"
+              onClick={handleThemeToggle}
+              className="theme-switch inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2 text-sm font-semibold"
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              {theme === "dark" ? <SunMedium size={16} /> : <MoonStar size={16} />}
+              {theme === "dark" ? "Light Mode" : "Dark Mode"}
+            </button>
           </div>
         </div>
 
