@@ -1,28 +1,37 @@
 <svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="12" y1="10" x2="118" y2="120" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#3A4867"/>
-      <stop offset="0.52" stop-color="#18223A"/>
-      <stop offset="1" stop-color="#0B1428"/>
+    <linearGradient id="bg" x1="10" y1="12" x2="118" y2="118" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#10223E"/>
+      <stop offset="0.56" stop-color="#0A162C"/>
+      <stop offset="1" stop-color="#08111F"/>
     </linearGradient>
-    <linearGradient id="edge" x1="16" y1="14" x2="112" y2="112" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFFFFF" stop-opacity="0.88"/>
-      <stop offset="0.42" stop-color="#E6EEFF" stop-opacity="0.62"/>
-      <stop offset="1" stop-color="#C3D5FF" stop-opacity="0.44"/>
+    <linearGradient id="edge" x1="12" y1="12" x2="114" y2="114" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="0.4" stop-color="#B5D7FF" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#7AB5FF" stop-opacity="0.16"/>
     </linearGradient>
-    <linearGradient id="glyphD" x1="18" y1="18" x2="97" y2="97" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#D4E1FF"/>
+    <linearGradient id="glyph" x1="37" y1="34" x2="85" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8FBFF"/>
+      <stop offset="1" stop-color="#BCDCFF"/>
     </linearGradient>
-    <linearGradient id="glyphPP" x1="63" y1="58.8" x2="83.5" y2="80" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#FFFFFF"/>
-      <stop offset="1" stop-color="#D4E1FF"/>
+    <linearGradient id="panel" x1="61.75" y1="51.25" x2="80.5" y2="73.75" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B1E39"/>
+      <stop offset="1" stop-color="#124878"/>
     </linearGradient>
+    <linearGradient id="slot" x1="67.375" y1="55.6" x2="77.5" y2="68.5" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E8F4FF"/>
+      <stop offset="1" stop-color="#76E1FF"/>
+    </linearGradient>
+    <radialGradient id="orb" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(83.125 46.125) rotate(45) scale(6.375)">
+      <stop stop-color="#8FE8FF"/>
+      <stop offset="1" stop-color="#296DFF"/>
+    </radialGradient>
   </defs>
-  <rect x="8" y="8" width="112" height="112" rx="32" fill="url(#bg)"/>
-  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="31.25" stroke="url(#edge)" stroke-opacity="0.58" stroke-width="1.5"/>
-  <path d="M18 18V97M18 18H50.8C78.4 18 97 34.4 97 57.5C97 80.6 78.4 97 50.8 97H18" stroke="url(#glyphD)" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="58" y="55" width="34" height="28" rx="3" stroke="url(#edge)" stroke-opacity="0.72" stroke-width="1.7"/>
-  <path d="M63 60V80M63 60H69.2C73.4 60 76.1 62.7 76.1 66.9C76.1 71.1 73.4 73.8 69.2 73.8H63" stroke="url(#glyphPP)" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="round"/>
-  <path d="M70.4 58.8V78.8M70.4 58.8H76.6C80.8 58.8 83.5 61.5 83.5 65.7C83.5 69.9 80.8 72.6 76.6 72.6H70.4" stroke="url(#glyphPP)" stroke-width="2.8" stroke-linecap="square" stroke-linejoin="round"/>
+  <rect x="8" y="8" width="112" height="112" rx="34" fill="url(#bg)"/>
+  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="33.25" stroke="url(#edge)" stroke-width="1.5"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M29 30.125C29 27.8468 30.8468 26 33.125 26H55.1C73.0632 26 85.25 38.3708 85.25 55.25C85.25 72.1292 73.0632 84.5 55.1 84.5H33.125C30.8468 84.5 29 82.6532 29 80.375V30.125ZM43.25 39.5V71H54.35C65.0279 71 71.75 64.0958 71.75 55.25C71.75 46.4042 65.0279 39.5 54.35 39.5H43.25Z" fill="url(#glyph)"/>
+  <rect x="53.75" y="51.25" width="19.5" height="22.5" rx="6.3" fill="url(#panel)"/>
+  <path d="M59.375 57.625H65.225C67.6139 57.625 69.5 59.5111 69.5 61.9C69.5 64.2889 67.6139 66.175 65.225 66.175H59.375" stroke="url(#slot)" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M62.9 55.6V68.5" stroke="url(#slot)" stroke-width="3.3" stroke-linecap="round"/>
+  <circle cx="83.125" cy="46.125" r="4.125" fill="url(#orb)"/>
 </svg>
