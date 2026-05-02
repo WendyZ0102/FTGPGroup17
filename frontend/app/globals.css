@@ -25,18 +25,18 @@
   --brand: #7082ff;
   --brand-strong: #5670ff;
   --brand-soft: rgba(112, 130, 255, 0.24);
-  --brand-wordmark-a: #f0e6d0;
-  --brand-wordmark-b: #e3d1ab;
-  --brand-wordmark-c: #b99f73;
-  --wordmark-glow: rgba(225, 195, 142, 0.24);
-  --logo-bg-a: #1d232f;
-  --logo-bg-b: #0f141f;
-  --logo-bg-c: #070a12;
-  --logo-outline: rgba(228, 211, 175, 0.44);
-  --logo-highlight: rgba(255, 255, 255, 0.13);
-  --logo-glyph-a: #f2e6c9;
-  --logo-glyph-b: #c5ab7b;
-  --logo-shadow: rgba(0, 0, 0, 0.35);
+  --brand-wordmark-a: #d9e8ff;
+  --brand-wordmark-b: #f8fbff;
+  --brand-wordmark-c: #bdd0ff;
+  --wordmark-glow: rgba(132, 164, 235, 0.28);
+  --logo-bg-a: #3a4867;
+  --logo-bg-b: #18223a;
+  --logo-bg-c: #0b1428;
+  --logo-outline: rgba(198, 215, 255, 0.45);
+  --logo-highlight: rgba(255, 255, 255, 0.22);
+  --logo-glyph-a: #ffffff;
+  --logo-glyph-b: #d4e1ff;
+  --logo-shadow: rgba(44, 76, 151, 0.34);
 }
 
 [data-theme="light"] {
@@ -57,18 +57,18 @@
   --brand: #7082ff;
   --brand-strong: #5670ff;
   --brand-soft: rgba(112, 130, 255, 0.18);
-  --brand-wordmark-a: #f0e6d0;
-  --brand-wordmark-b: #e3d1ab;
-  --brand-wordmark-c: #b99f73;
-  --wordmark-glow: rgba(225, 195, 142, 0.24);
-  --logo-bg-a: #1d232f;
-  --logo-bg-b: #0f141f;
-  --logo-bg-c: #070a12;
-  --logo-outline: rgba(228, 211, 175, 0.44);
-  --logo-highlight: rgba(255, 255, 255, 0.13);
-  --logo-glyph-a: #f2e6c9;
-  --logo-glyph-b: #c5ab7b;
-  --logo-shadow: rgba(0, 0, 0, 0.35);
+  --brand-wordmark-a: #d9e8ff;
+  --brand-wordmark-b: #f8fbff;
+  --brand-wordmark-c: #bdd0ff;
+  --wordmark-glow: rgba(132, 164, 235, 0.28);
+  --logo-bg-a: #3a4867;
+  --logo-bg-b: #18223a;
+  --logo-bg-c: #0b1428;
+  --logo-outline: rgba(198, 215, 255, 0.45);
+  --logo-highlight: rgba(255, 255, 255, 0.22);
+  --logo-glyph-a: #ffffff;
+  --logo-glyph-b: #d4e1ff;
+  --logo-shadow: rgba(44, 76, 151, 0.34);
 }
 
 html,

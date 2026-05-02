@@ -58,16 +58,20 @@ export default function Navbar() {
             <div className="brand-mark relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl">
               <span className="brand-mark-gloss pointer-events-none absolute inset-0" />
               <svg viewBox="0 0 44 32" className="brand-mark-glyph relative h-7 w-7" fill="none" aria-hidden="true">
-                <rect x="3.8" y="4.8" width="36.4" height="22.4" rx="2.4" stroke="url(#brandFrame)" strokeOpacity="0.64" />
-                <path d="M7 8V24M7 8H11.3C14.2 8 16.1 9.9 16.1 16C16.1 22.1 14.2 24 11.3 24H7" stroke="url(#brandGlyphDpp)" strokeWidth="2.1" strokeLinecap="square" strokeLinejoin="round" />
-                <path d="M19.2 24V10.2M19.2 10.2H23.4C25.9 10.2 27.5 11.8 27.5 14.3C27.5 16.8 25.9 18.4 23.4 18.4H19.2" stroke="url(#brandGlyphDpp)" strokeWidth="2.1" strokeLinecap="square" strokeLinejoin="round" />
-                <path d="M27.6 24V10.2M27.6 10.2H31.8C34.3 10.2 35.9 11.8 35.9 14.3C35.9 16.8 34.3 18.4 31.8 18.4H27.6" stroke="url(#brandGlyphDpp)" strokeWidth="2.1" strokeLinecap="square" strokeLinejoin="round" />
+                <path d="M4.8 4.2V27.8M4.8 4.2H15.8C24.1 4.2 29.6 9 29.6 16C29.6 23 24.1 27.8 15.8 27.8H4.8" stroke="url(#brandOuterD)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+                <rect x="10.9" y="9.1" width="14.2" height="13.8" rx="1.6" stroke="url(#brandFrame)" strokeOpacity="0.74" />
+                <path d="M13.2 11.4V20.8M13.2 11.4H15.9C17.6 11.4 18.7 12.5 18.7 14.2C18.7 15.9 17.6 17 15.9 17H13.2" stroke="url(#brandGlyphDpp)" strokeWidth="1.4" strokeLinecap="square" strokeLinejoin="round" />
+                <path d="M17.8 12.2V21.6M17.8 12.2H20.5C22.2 12.2 23.3 13.3 23.3 15C23.3 16.7 22.2 17.8 20.5 17.8H17.8" stroke="url(#brandGlyphDpp)" strokeWidth="1.4" strokeLinecap="square" strokeLinejoin="round" />
                 <defs>
-                  <linearGradient id="brandFrame" x1="3.8" y1="4.8" x2="40.2" y2="27.2" gradientUnits="userSpaceOnUse">
+                  <linearGradient id="brandOuterD" x1="4.8" y1="4.2" x2="29.6" y2="27.8" gradientUnits="userSpaceOnUse">
                     <stop stopColor="var(--logo-glyph-a)" />
                     <stop offset="1" stopColor="var(--logo-glyph-b)" />
                   </linearGradient>
-                  <linearGradient id="brandGlyphDpp" x1="5" y1="5" x2="39" y2="27" gradientUnits="userSpaceOnUse">
+                  <linearGradient id="brandFrame" x1="10.9" y1="9.1" x2="25.1" y2="22.9" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="var(--logo-glyph-a)" />
+                    <stop offset="1" stopColor="var(--logo-glyph-b)" />
+                  </linearGradient>
+                  <linearGradient id="brandGlyphDpp" x1="12.2" y1="11.4" x2="23.3" y2="21.6" gradientUnits="userSpaceOnUse">
                     <stop stopColor="var(--logo-glyph-a)" />
                     <stop offset="1" stopColor="var(--logo-glyph-b)" />
                   </linearGradient>
