@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { LogOut, MoonStar, Network, RefreshCcw, ShieldCheck, SunMedium, Wallet } from "lucide-react";
+import { LogOut, Network, RefreshCcw, ShieldCheck, Wallet } from "lucide-react";
 import { useWeb3V4 } from "../lib/Web3Context";
 import { shortAddressV4 } from "../lib/walletService";
 
@@ -28,25 +28,6 @@ export default function Navbar() {
   if (currentRoleProfile.isLogistics) roleTags.push("Logistics");
   if (currentRoleProfile.isRetailer) roleTags.push("Retailer");
 
-  const [theme, setTheme] = React.useState<"light" | "dark">("dark");
-
-  React.useEffect(() => {
-    const storedTheme = typeof window !== "undefined" ? window.localStorage.getItem("dpp-theme") : null;
-    const preferredDark = typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initialTheme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : preferredDark ? "dark" : "light";
-    document.documentElement.setAttribute("data-theme", initialTheme);
-    document.documentElement.style.colorScheme = initialTheme;
-    setTheme(initialTheme);
-  }, []);
-
-  const toggleTheme = React.useCallback(() => {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", nextTheme);
-    document.documentElement.style.colorScheme = nextTheme;
-    window.localStorage.setItem("dpp-theme", nextTheme);
-    setTheme(nextTheme);
-  }, [theme]);
-
   return (
     <header className="topbar-shell px-4 py-4 sm:px-6">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
@@ -68,7 +49,7 @@ export default function Navbar() {
             </div>
           </div>
 
-          <div className="grid w-full gap-3 md:grid-cols-[240px_auto_auto_auto_auto] xl:w-auto">
+          <div className="grid w-full gap-3 md:grid-cols-[240px_auto_auto_auto] xl:w-auto">
             <div className="flex items-center gap-2">
               <select
                 className="glass-input !py-2.5"
@@ -89,12 +70,6 @@ export default function Navbar() {
                 <RefreshCcw size={16} />
               </button>
             </div>
-
-            <button type="button" onClick={toggleTheme} className="theme-toggle inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 font-medium">
-              {theme === "dark" ? <SunMedium size={16} /> : <MoonStar size={16} />}
-              {theme === "dark" ? "Light" : "Dark"}
-            </button>
-
             <button
               type="button"
               onClick={() => void ensureSepolia()}

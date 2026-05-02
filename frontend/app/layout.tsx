@@ -16,7 +16,7 @@ export const metadata: Metadata = {
  */
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
       <body className="app-root selection:bg-indigo-500/30">
         <Web3ProviderV4>
           <AppShell>{children}</AppShell>
