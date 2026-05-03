@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-This repository contains a Digital Product Passport (DPP) system split into four layers:
+This repository contains a Digital Product Passport (DPP) system split into these layers:
 
 - `contracts/` for on-chain business logic
 - `services/` for off-chain storage, indexing, signing, and aggregation APIs
@@ -31,8 +31,7 @@ DPP_Group17/
 ├─ frontend/
 │  ├─ app/
 │  │  ├─ admin/
-│  │  │  ├─ roles/page.tsx
-│  │  │  └─ system/page.tsx
+│  │  │  └─ roles/page.tsx
 │  │  ├─ finance/
 │  │  │  ├─ escrow/page.tsx
 │  │  │  └─ investment/page.tsx
@@ -111,10 +110,6 @@ DPP_Group17/
 ├─ scripts/
 │  └─ runChecks.sh
 ├─ render.yaml
-├─ docs/
-│  ├─ deployment-vercel-render.md
-│  ├─ final-demo-addresses.md
-│  └─ project-structure.md
 ├─ .github/workflows/ci.yml
 ├─ LICENSE
 └─ remix.config.json
@@ -135,7 +130,7 @@ DPP_Group17/
 
 ### 3.2 `frontend/` - UI and interaction layer
 
-- `app/`: Next.js entry pages and global styles, including `/admin/system` for wallet and contract settings
+- `app/`: Next.js entry pages and global styles, including admin role management, product operations, lookup, registration, and finance pages
 - `components/`: feature-oriented UI components for lookup, registration, management, settings, finance, and administration
 - `lib/`: wallet integration, contract calls, off-chain API calls, role matrix, finance helpers, hashing utilities, and in-memory admin-key helpers
 - `types/ethereumGlobal.d.ts`: browser wallet injection type definitions
@@ -152,15 +147,3 @@ DPP_Group17/
 - `tests/`: backend unit tests
 - `data/`: signing keys used by the hosted backend
 
-
-### 3.4 `scripts/` - Project-level helpers
-
-- `runChecks.sh`: run backend tests and frontend TypeScript type checking
-- `render.yaml`: Render Blueprint for the hosted backend service
-
-
-### 3.5 `docs/` - Project documentation
-
-- `project-structure.md`: detailed explanation of the directory layout and module responsibilities
-- `deployment-vercel-render.md`: Vercel + Render + Neon + R2 deployment guide
-- `final-demo-addresses.md`: Sepolia contract and role mapping used by the project

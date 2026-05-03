@@ -6,6 +6,11 @@
   --color-slate-950: #020617;
 }
 
+:root {
+  --font-ui: "SF Pro Text", "SF Pro Display", "Avenir Next", "Segoe UI", sans-serif;
+  --font-display: "SF Pro Display", "Avenir Next", "Segoe UI", sans-serif;
+}
+
 :root,
 [data-theme="dark"] {
   --bg-0: #030712;
